@@ -278,8 +278,8 @@ test("Chat: textos de tope, marca de persona y rutas sin chat", () => {
   assert.match(mensajeTope({ con_plan: false, tope: 5, periodo: "total" }), /Ya usaste tus 5 preguntas/);
   assert.deepEqual(separarMarcaPersona(`Hola ${MARCA_PERSONA}`), { texto: "Hola", persona: true });
   assert.deepEqual(separarMarcaPersona("Hola"), { texto: "Hola", persona: false });
-  for (const r of ["/", "/login", "/hato", "/hato/abc", "/privacidad", "/campos"]) assert.equal(chatVisibleEn(r), true, r);
-  for (const r of ["/campo", "/admin", "/admin/asistente"]) assert.equal(chatVisibleEn(r), false, r);
+  for (const r of ["/", "/login", "/hato", "/hato/abc", "/privacidad", "/campos", "/admin", "/admin/asistente"]) assert.equal(chatVisibleEn(r), true, r);
+  for (const r of ["/campo", "/campo/ordeno"]) assert.equal(chatVisibleEn(r), false, r);
 });
 
 test("Puente con la IA: solo https (o localhost), clave obligatoria, contrato de entrada y salida", async () => {

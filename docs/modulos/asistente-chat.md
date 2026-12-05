@@ -12,7 +12,7 @@ No ve ni responde nada de los datos de una finca (eso es del MCP, `mcp.md`).
 
 ## Dónde se ve
 
-Un solo componente, `components/AsistenteChat.tsx`, montado **una vez en el layout raíz** (`app/layout.tsx`): se ve en las pantallas de la app, en la pantalla de entrada/login y en las páginas públicas (términos, privacidad, registro…) y conserva la conversación mientras la persona navega. No se ofrece en `/campo` (modo sin señal: no hay red) ni en `/admin` (`chatVisibleEn`, `lib/asistente/chat.ts`).
+Un solo componente, `components/AsistenteChat.tsx`, montado **una vez en el layout raíz** (`app/layout.tsx`): se ve en las pantallas de la app, en la pantalla de entrada/login y en las páginas públicas (términos, privacidad, registro…) y conserva la conversación mientras la persona navega. No se ofrece en `/campo` (modo sin señal: no hay red; `chatVisibleEn`, `lib/asistente/chat.ts`). Sí está en `/admin`: ahí llega el administrador de la plataforma al iniciar sesión.
 
 - **Botón flotante** de 48 px (≥ 44 px), abajo a la derecha. En el celular, en pantallas con la barra inferior (`BottomNav` lleva `data-barra-inferior`) el botón sube para quedar **encima de la barra** y sin tapar «Al grano» (que está al centro); desde `lg` baja a la esquina. La regla es CSS (`.asistente-flotante` en `globals.css`), sin JavaScript.
 - **Hoja** (`Sheet`): mensajes arriba, campo de 16 px y botón de enviar abajo, «Hablar con una persona» y cuántas preguntas le quedan. Enter envía; Mayús + Enter, línea nueva.
