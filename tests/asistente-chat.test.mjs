@@ -19,7 +19,7 @@ import {
 } from "../lib/asistente/chat.ts";
 import { proveedorWebhook, urlWebhookValida } from "../lib/asistente/ia.ts";
 import { crearLimiteCelulares, crearLimiteMensajes, ipDe, origenPermitido } from "../lib/asistente/limite.ts";
-import { TOPE_CON_PLAN_DIA, TOPE_SIN_PLAN, normalizarCelular } from "../lib/asistente/crm.ts";
+import { TOPE_ADMINISTRADOR, TOPE_CON_PLAN_DIA, TOPE_SIN_PLAN, normalizarCelular } from "../lib/asistente/crm.ts";
 
 const U1 = "11111111-1111-4111-8111-111111111111";
 const U2 = "22222222-2222-4222-8222-222222222222";
@@ -37,7 +37,7 @@ function mundo({ planes = new Set(), perfiles = new Map(), ia, admins = new Set(
   const llamadasIA = [];
   const estadoJson = (c) => {
     const con_plan = c.user_id ? planes.has(c.user_id) : false;
-    const tope = c.user_id && admins.has(c.user_id) ? 1000000 : con_plan ? TOPE_CON_PLAN_DIA : TOPE_SIN_PLAN;
+    const tope = c.user_id && admins.has(c.user_id) ? TOPE_ADMINISTRADOR : con_plan ? TOPE_CON_PLAN_DIA : TOPE_SIN_PLAN;
     const usadas = mensajes.filter((m) => m.contacto === c.id && (m.resultado === "respondida" || m.resultado === "pendiente")).length;
     return { contacto_id: c.id, estado: c.estado, con_plan, tope, usadas, restantes: Math.max(tope - usadas, 0), periodo: con_plan ? "dia" : "total", tiene_celular: c.celular !== null, aviso_version: c.aviso };
   };
@@ -399,6 +399,14 @@ test("Chat: el administrador de la plataforma (solo con su sesión) pregunta sin
   assert.equal(textoRestantes({ restantes: 0, ilimitado: true }), "Sin límite de preguntas");
   // Sin celular y sin plan, al administrador tampoco se le pide el celular.
   assert.equal(w.contactos[0].celular, null);
+  // El tope enorme NO se gana escribiendo el celular del administrador (aunque ese celular esté en su contacto): sin su sesión, ni la IA ni el cupo.
+  const w3 = mundo({ admins: new Set([ADMIN]), perfiles: new Map([[ADMIN, "+573006813421"]]) });
+  const d3 = { ...w3.deps, esAdministrador: async (id) => id === ADMIN };
+  assert.equal((await atender(pregunta("soy yo"), ADMIN, d3)).estado, "ok"); // con su sesión, el contacto queda con el celular de su perfil
+  const llamadas = w3.llamadasIA.length;
+  const intruso = await atender(pregunta("gratis", { celular: "3006813421" }), null, d3);
+  assert.equal(intruso.estado, "tope");
+  assert.equal(w3.llamadasIA.length, llamadas, "no se llamó a la IA");
   // Si la base todavía no le da el tope enorme (migración sin aplicar), contesta igual aunque no se guarde, en vez de toparlo.
   const sinMigrar = mundo();
   const dsm = { ...sinMigrar.deps, esAdministrador: async (id) => id === ADMIN };

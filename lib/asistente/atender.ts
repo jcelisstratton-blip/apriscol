@@ -1,4 +1,4 @@
-import { TOPE_SIN_PLAN, normalizarCelular, type EstadoBot, type ReservaBot } from "@/lib/asistente/crm";
+import { TOPE_ADMINISTRADOR, TOPE_SIN_PLAN, normalizarCelular, type EstadoBot, type ReservaBot } from "@/lib/asistente/crm";
 import { AVISO_VERSION } from "@/lib/asistente/aviso";
 import {
   MAX_RESPUESTA,
@@ -93,6 +93,10 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
     await d.pasarAPersona(estado.contacto_id, "Pidió hablar con una persona desde el chat de la web.");
     return { estado: "persona", mensaje: MENSAJE_PERSONA };
   }
+
+  // El tope enorme de la cuenta del administrador solo vale con SU sesión verificada. Quien llegue a ese contacto por otra vía (por ejemplo, escribiendo su celular)
+  // no gana preguntas ilimitadas: se le trata como a cualquiera que ya no tiene cupo y no se llama a la IA.
+  if (!admin && estado.tope >= TOPE_ADMINISTRADOR) return { estado: "tope", mensaje: mensajeTopeGenerico(), cupo: cupoVisible({ restantes: 0, tope: 0, periodo: "total" }, false) };
 
   // Sin plan, como mínimo el celular (regla del dueño); con plan no se pide nada (ni al administrador de la plataforma).
   if (!admin && !estado.con_plan && !estado.tiene_celular && !celular) return { estado: "pedir_celular", motivo: "falta" };

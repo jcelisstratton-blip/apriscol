@@ -9,6 +9,8 @@ import { escena, type EscenaDef } from "@/lib/escenas";
 /** Cupo del bot (decisión del dueño, 5 dic 2026). Espejo de `private.bot_cupo`: sin plan, 5 preguntas en total; con plan, 15 por día de Colombia. */
 export const TOPE_SIN_PLAN = 5;
 export const TOPE_CON_PLAN_DIA = 15;
+/** Tope que `private.bot_cupo` le da a una cuenta del administrador de la plataforma. Solo vale con su sesión verificada: nadie lo gana escribiendo su celular. */
+export const TOPE_ADMINISTRADOR = 1_000_000;
 
 /**
  * Celular en formato internacional («+573001234567»). Espejo de `private.normalizar_celular`: acepta «300 123 4567», «+57 300-123-4567», «573001234567» y
