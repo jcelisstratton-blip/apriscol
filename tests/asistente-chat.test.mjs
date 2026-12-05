@@ -30,14 +30,14 @@ const cuenta = (n) => `0000000${n}-0000-4000-8000-000000000000`;
  * Una base de mentira en memoria que se porta como las funciones `bot_*` (mismas reglas que la migración: cupo de 5 en total sin plan, 15 al día con plan,
  * las `error` no cuentan, idempotencia por `client_request_id`, el celular se completa en el contacto).
  */
-function mundo({ planes = new Set(), perfiles = new Map(), ia } = {}) {
+function mundo({ planes = new Set(), perfiles = new Map(), ia, admins = new Set() } = {}) {
   const contactos = [];
   const mensajes = [];
   const notas = [];
   const llamadasIA = [];
   const estadoJson = (c) => {
     const con_plan = c.user_id ? planes.has(c.user_id) : false;
-    const tope = con_plan ? TOPE_CON_PLAN_DIA : TOPE_SIN_PLAN;
+    const tope = c.user_id && admins.has(c.user_id) ? 1000000 : con_plan ? TOPE_CON_PLAN_DIA : TOPE_SIN_PLAN;
     const usadas = mensajes.filter((m) => m.contacto === c.id && (m.resultado === "respondida" || m.resultado === "pendiente")).length;
     return { contacto_id: c.id, estado: c.estado, con_plan, tope, usadas, restantes: Math.max(tope - usadas, 0), periodo: con_plan ? "dia" : "total", tiene_celular: c.celular !== null, aviso_version: c.aviso };
   };
@@ -151,6 +151,10 @@ test("Chat: la sexta pregunta sin plan recibe el mensaje de tope y NO llama a la
   assert.match(r.mensaje, new RegExp(CORREO_SOPORTE));
   assert.deepEqual(r.cupo, { restantes: 0 });
   assert.equal(w.llamadasIA.length, TOPE_SIN_PLAN, "no se llamó a la IA");
+  // Lo que escribió quien ya no tiene cupo también queda en el CRM (como «sin cupo»), para poder verlo y atenderlo.
+  const guardada = w.mensajes.find((m) => m.pregunta === "una más");
+  assert.equal(guardada?.resultado, "sin_cupo");
+  assert.equal(w.mensajes.length, TOPE_SIN_PLAN + 1);
 });
 
 test("Chat: quien solo da un celular no puede saber si ese número tiene plan (ni por el cupo ni por el mensaje de tope)", async () => {
@@ -378,20 +382,30 @@ test("Respuesta del chat: un bloque largo se parte en párrafos cortos sin corta
   assert.equal(partirEnParrafos("a".repeat(400)), "a".repeat(400));
 });
 
-test("Chat: el administrador de la plataforma (solo con su sesión) pregunta sin tope y sin pasar por el CRM; los demás conservan su cupo", async () => {
+test("Chat: el administrador de la plataforma (solo con su sesión) pregunta sin tope y su conversación SÍ queda en el CRM; los demás conservan su cupo", async () => {
   const ADMIN = "99999999-9999-4999-8999-999999999999";
-  const w = mundo();
+  const w = mundo({ admins: new Set([ADMIN]) });
   const deps = { ...w.deps, esAdministrador: async (id) => id === ADMIN };
-  // Muchas más de 5 y de 15: todas responden, no gastan cupo y no dejan contactos ni mensajes en el CRM.
+  // Muchas más de 5 y de 15: todas responden, el cupo se ve ilimitado y todas quedan guardadas (con su respuesta) para revisarlas en el panel.
   for (let i = 0; i < 20; i++) {
     const r = await atender(pregunta(`admin ${i}`), ADMIN, deps);
     assert.equal(r.estado, "ok");
     assert.deepEqual(r.cupo, { restantes: 0, ilimitado: true });
   }
   assert.equal(w.llamadasIA.length, 20);
-  assert.equal(w.contactos.length, 0);
-  assert.equal(w.mensajes.length, 0);
+  assert.equal(w.contactos.length, 1);
+  assert.equal(w.mensajes.length, 20);
+  assert.ok(w.mensajes.every((m) => m.resultado === "respondida" && m.respuesta));
   assert.equal(textoRestantes({ restantes: 0, ilimitado: true }), "Sin límite de preguntas");
+  // Sin celular y sin plan, al administrador tampoco se le pide el celular.
+  assert.equal(w.contactos[0].celular, null);
+  // Si la base todavía no le da el tope enorme (migración sin aplicar), contesta igual aunque no se guarde, en vez de toparlo.
+  const sinMigrar = mundo();
+  const dsm = { ...sinMigrar.deps, esAdministrador: async (id) => id === ADMIN };
+  for (let i = 0; i < TOPE_SIN_PLAN + 3; i++) assert.equal((await atender(pregunta(`a${i}`), ADMIN, dsm)).estado, "ok");
+  // Si la base falla del todo, el administrador igual recibe su respuesta.
+  const rota = { ...w.deps, identificar: async () => { throw new Error("base caída"); }, esAdministrador: async () => true };
+  assert.equal((await atender(pregunta("hola"), ADMIN, rota)).estado, "ok");
   // Otra persona con sesión: su cupo de siempre (sin plan, 5 en total).
   for (let i = 0; i < TOPE_SIN_PLAN; i++) assert.equal((await atender(pregunta(`u${i}`, { celular: "3001234567" }), U1, deps)).estado, "ok");
   assert.equal((await atender(pregunta("una más", { celular: "3001234567" }), U1, deps)).estado, "tope");
@@ -401,12 +415,29 @@ test("Chat: el administrador de la plataforma (solo con su sesión) pregunta sin
   // Si no se puede comprobar si es administrador, se trata como una persona más.
   const fallando = { ...w.deps, esAdministrador: async () => { throw new Error("sin red"); } };
   assert.equal((await atender(pregunta("x", { celular: "3009990000" }), U2, fallando)).estado, "ok");
-  // Si la IA falla con el administrador: aviso amable, sin pasar a una persona ni tocar el CRM.
-  const caida = mundo({ ia: async () => { throw new Error("caída"); } });
+  // Si la IA falla con el administrador: aviso amable, la pregunta queda como «error» y NO lo pasa a una persona ni deja notas.
+  const caida = mundo({ ia: async () => { throw new Error("caída"); }, admins: new Set([ADMIN]) });
   const r = await atender(pregunta("hola"), ADMIN, { ...caida.deps, esAdministrador: async () => true });
   assert.equal(r.estado, "error");
-  assert.equal(caida.contactos.length, 0);
+  assert.equal(caida.mensajes[0].resultado, "error");
+  assert.equal(caida.notas.length, 0);
   // La ruta comprueba al administrador con la sesión de la persona, no con la llave de servicio.
   const ruta = readFileSync(new URL("../app/api/asistente/route.ts", import.meta.url), "utf8");
   assert.match(ruta, /from\("plataforma_admins"\)/);
+});
+
+test("Chat: si guardar la respuesta falla una vez, se reintenta y la conversación queda completa", async () => {
+  const w = mundo();
+  let intentos = 0;
+  const guardar = w.deps.guardarRespuesta;
+  const deps = { ...w.deps, guardarRespuesta: async (...a) => { if (++intentos === 1) throw new Error("red"); return guardar(...a); } };
+  const r = await atender(pregunta("hola", { celular: "3001234567" }), null, deps);
+  assert.equal(r.estado, "ok");
+  assert.equal(intentos, 2);
+  assert.equal(w.mensajes[0].resultado, "respondida");
+  // Si falla las dos veces, igual recibe su respuesta (la pregunta queda pendiente).
+  const w2 = mundo();
+  const deps2 = { ...w2.deps, guardarRespuesta: async () => { throw new Error("red"); } };
+  assert.equal((await atender(pregunta("hola", { celular: "3001234567" }), null, deps2)).estado, "ok");
+  assert.equal(w2.mensajes[0].resultado, "pendiente");
 });
