@@ -12,6 +12,7 @@ import {
   chatVisibleEn,
   limpiarTexto,
   mensajeTope,
+  mensajeTopeGenerico,
   separarMarcaPersona,
   textoRestantes,
 } from "../lib/asistente/chat.ts";
@@ -53,7 +54,9 @@ function mundo({ planes = new Set(), perfiles = new Map(), ia } = {}) {
       const cel = celular ?? celPerfil;
       if (!c && cel) c = contactos.find((x) => x.celular === cel && (!userId || !x.user_id || x.user_id === userId));
       if (!c) {
-        c = { id: cuenta(contactos.length + 1), celular: cel, user_id: userId, estado: "nuevo", aviso: avisoVersion };
+        // Sin sesión se busca una cuenta con ese celular en su perfil (como `bot_identificar`).
+        const dePerfil = !userId && cel ? ([...perfiles].find(([, t]) => t === cel)?.[0] ?? null) : null;
+        c = { id: cuenta(contactos.length + 1), celular: cel, user_id: userId ?? dePerfil, estado: "nuevo", aviso: avisoVersion };
         contactos.push(c);
       } else {
         if (!c.celular && cel) c.celular = cel;
@@ -143,10 +146,34 @@ test("Chat: la sexta pregunta sin plan recibe el mensaje de tope y NO llama a la
   assert.equal(w.llamadasIA.length, TOPE_SIN_PLAN);
   const r = await atender(pregunta("una más", { celular: "3001234567" }), null, w.deps);
   assert.equal(r.estado, "tope");
-  assert.equal(r.mensaje, mensajeTope({ con_plan: false, tope: 5, periodo: "total" }));
+  assert.equal(r.mensaje, mensajeTopeGenerico());
   assert.match(r.mensaje, new RegExp(CORREO_SOPORTE));
   assert.deepEqual(r.cupo, { restantes: 0 });
   assert.equal(w.llamadasIA.length, TOPE_SIN_PLAN, "no se llamó a la IA");
+});
+
+test("Chat: quien solo da un celular no puede saber si ese número tiene plan (ni por el cupo ni por el mensaje de tope)", async () => {
+  const tel = "+573001234567";
+  const conPlan = mundo({ planes: new Set([U1]), perfiles: new Map([[U1, tel]]) });
+  const sinPlan = mundo();
+  const a = await atender(pregunta("hola", { celular: "3001234567" }), null, conPlan.deps);
+  const b = await atender(pregunta("hola", { celular: "3001234567" }), null, sinPlan.deps);
+  assert.equal(a.estado, "ok");
+  assert.deepEqual(a.cupo, { restantes: 5 }); // (14 reales) mismo aspecto que un contacto sin plan que no ha preguntado
+  assert.deepEqual(Object.keys(a.cupo), Object.keys(b.cupo));
+  // Agotado el cupo, el mensaje es el mismo y no dice «15», «hoy» ni «en total».
+  const topeMensajes = new Set();
+  for (const w of [conPlan, sinPlan]) {
+    for (let i = 0; i < 20; i++) {
+      const r = await atender(pregunta(`p${i}`, { celular: "3001234567" }), null, w.deps);
+      if (r.estado === "tope") {
+        topeMensajes.add(r.mensaje);
+        break;
+      }
+    }
+  }
+  assert.equal(topeMensajes.size, 1);
+  assert.doesNotMatch([...topeMensajes][0], /15|Hoy|en total/);
 });
 
 test("Chat: con plan (por sesión) no pide celular y da 15 al día; el cupo se detalla solo con sesión", async () => {
@@ -238,6 +265,7 @@ test("Chat: un doble envío (mismo idPeticion) no gasta otra pregunta ni vuelve 
 test("Chat: el cupo visible no revela tope ni periodo a quien solo dio un celular", () => {
   const e = { restantes: 3, tope: 15, periodo: "dia" };
   assert.deepEqual(cupoVisible(e, false), { restantes: 3 });
+  assert.deepEqual(cupoVisible({ ...e, restantes: 14 }, false), { restantes: 5 }, "un celular con plan no se distingue de uno sin plan");
   assert.deepEqual(cupoVisible(e, true), { restantes: 3, tope: 15, periodo: "dia" });
   assert.deepEqual(cupoVisible({ ...e, restantes: -1 }, false), { restantes: 0 });
   assert.equal(textoRestantes({ restantes: 1 }), "Te quedan 1 pregunta");

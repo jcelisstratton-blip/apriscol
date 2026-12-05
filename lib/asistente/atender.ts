@@ -1,4 +1,4 @@
-import { normalizarCelular, type EstadoBot, type ReservaBot } from "@/lib/asistente/crm";
+import { TOPE_SIN_PLAN, normalizarCelular, type EstadoBot, type ReservaBot } from "@/lib/asistente/crm";
 import { AVISO_VERSION } from "@/lib/asistente/aviso";
 import {
   MAX_RESPUESTA,
@@ -6,6 +6,7 @@ import {
   MENSAJE_ERROR,
   MENSAJE_PERSONA,
   mensajeTope,
+  mensajeTopeGenerico,
   separarMarcaPersona,
   limpiarTexto,
   type CupoChat,
@@ -32,11 +33,17 @@ export type Dependencias = {
   registrar?(marca: string, detalle: string): void;
 };
 
-/** El cupo que se muestra: con sesión, completo; solo con el celular (que no se verifica), nada más cuántas le quedan. */
+/**
+ * El cupo que se muestra: con sesión, completo. Solo con el celular (que no se verifica) no se debe poder saber si ese número tiene un plan: se dicen las que le quedan
+ * sin pasar de las 5 de quien no lo tiene, y sin tope ni periodo.
+ */
 export function cupoVisible(e: Pick<EstadoBot, "restantes" | "tope" | "periodo">, conSesion: boolean): CupoChat {
   const restantes = Math.max(e.restantes, 0);
-  return conSesion ? { restantes, tope: e.tope, periodo: e.periodo } : { restantes };
+  return conSesion ? { restantes, tope: e.tope, periodo: e.periodo } : { restantes: Math.min(restantes, TOPE_SIN_PLAN) };
 }
+
+const textoTope = (e: Pick<EstadoBot, "con_plan" | "tope" | "periodo">, conSesion: boolean) =>
+  conSesion ? mensajeTope({ con_plan: e.con_plan, tope: e.tope, periodo: e.periodo }) : mensajeTopeGenerico();
 
 export async function atender(entrada: EntradaChat, userId: string | null, d: Dependencias): Promise<RespuestaChat> {
   const aviso = (m: string, e: unknown) => d.registrar?.(m, e instanceof Error ? e.message : String(e));
@@ -62,11 +69,10 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
   if (!estado.con_plan && !estado.tiene_celular && !celular) return { estado: "pedir_celular", motivo: "falta" };
 
   // 3. Sin preguntas: el mensaje de tope, sin llamar a la IA.
-  const tope = { con_plan: estado.con_plan, tope: estado.tope, periodo: estado.periodo };
-  if (estado.restantes <= 0) return { estado: "tope", mensaje: mensajeTope(tope), cupo: cupoVisible(estado, conSesion) };
+  if (estado.restantes <= 0) return { estado: "tope", mensaje: textoTope(estado, conSesion), cupo: cupoVisible(estado, conSesion) };
 
   const reserva = await d.reservarPregunta({ contactoId: estado.contacto_id, conversacion: entrada.conversacion, canal: "web", pregunta: entrada.mensaje, clientRequestId: entrada.idPeticion });
-  if (!reserva.permitida) return { estado: "tope", mensaje: mensajeTope(tope), cupo: cupoVisible(reserva, conSesion) };
+  if (!reserva.permitida) return { estado: "tope", mensaje: textoTope(reserva, conSesion), cupo: cupoVisible(reserva, conSesion) };
   if (reserva.repetida) return { estado: "en_curso", mensaje: MENSAJE_EN_CURSO };
 
   // 4. La IA. Si falla, la pregunta vuelve al cupo y el caso pasa a una persona.

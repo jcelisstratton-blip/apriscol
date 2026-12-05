@@ -68,6 +68,14 @@ export function mensajeTope(cupo: { con_plan: boolean; tope: number; periodo: "d
   return `Ya usaste tus ${cupo.tope} preguntas del asistente. Con una finca con plan tienes más preguntas cada día: entra con tu cuenta y sigue por aquí. ${ayuda}`;
 }
 
+/**
+ * El tope para quien solo dio un celular (que no se verifica): no dice cuántas preguntas da su cupo ni si es por día o en total, para que escribir el número de otra
+ * persona no revele si tiene un plan. Quien tiene sesión recibe el de `mensajeTope`.
+ */
+export function mensajeTopeGenerico(): string {
+  return `Ya usaste las preguntas que tienes disponibles por ahora. Si tienes una finca con plan, entra con tu cuenta para seguir. Para más ayuda, escríbele al equipo a ${CORREO_SOPORTE} (${HORARIO_SOPORTE}).`;
+}
+
 /** «Te quedan 4 preguntas» / «Hoy te quedan 14 de 15». */
 export function textoRestantes(c: CupoChat): string {
   const n = Math.max(c.restantes, 0);
