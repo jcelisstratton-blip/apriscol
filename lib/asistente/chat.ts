@@ -1,0 +1,93 @@
+import { z } from "zod";
+
+/**
+ * Chat de la web del asistente de atención al cliente: reglas y textos compartidos por la ruta del servidor (`/api/asistente`), la orquestación
+ * (`lib/asistente/atender.ts`) y la hoja del navegador. Nada aquí toca la base ni la IA. Ver `docs/modulos/asistente-chat.md`.
+ */
+
+/** Soporte humano (base de conocimiento, sección 13): por correo, en horario de oficina. */
+export const CORREO_SOPORTE = "apriscol.oficial@gmail.com";
+export const HORARIO_SOPORTE = "de 8 a. m. a 5 p. m.";
+
+/** Lo más largo que puede ser una pregunta (la base del CRM recorta a 2.000, pero el chat es de mensajes cortos). */
+export const MAX_PREGUNTA = 600;
+/** Cuántos turnos anteriores viajan a la IA para que entienda «¿y eso cuánto cuesta?». Los guarda el navegador, no la base. */
+export const MAX_HISTORIAL = 8;
+export const MAX_TEXTO_HISTORIAL = 1200;
+/** Lo más largo que se acepta de una respuesta de la IA. */
+export const MAX_RESPUESTA = 2000;
+
+export const SALUDO = `Hola, soy el asistente virtual de Apriscol (una IA). Te ayudo con lo que hace Apriscol y cómo se usa. Puedo equivocarme: si es algo importante, escríbele al equipo a ${CORREO_SOPORTE}.`;
+
+export type TurnoChat = { rol: "usuario" | "asistente"; texto: string };
+
+/** Quita caracteres de control (Postgres no admite el NUL) y espacios sobrantes; deja los saltos de línea. */
+export function limpiarTexto(t: string): string {
+  return t.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").replace(/\r\n?/g, "\n").trim();
+}
+
+const texto = (max: number) => z.string().transform(limpiarTexto).pipe(z.string().min(1).max(max));
+
+const base = {
+  conversacion: z.uuid(),
+  idPeticion: z.uuid(),
+  celular: z.string().max(40).optional(),
+  avisoVersion: z.string().max(60).optional(),
+};
+const turno = z.object({ rol: z.enum(["usuario", "asistente"]), texto: z.string().transform(limpiarTexto).pipe(z.string().max(MAX_TEXTO_HISTORIAL)) });
+
+/** Lo que manda el navegador. El `userId` NUNCA viaja aquí: sale de la sesión verificada en el servidor. */
+export const EntradaChat = z.discriminatedUnion("accion", [
+  z.object({ accion: z.literal("preguntar"), mensaje: texto(MAX_PREGUNTA), historial: z.array(turno).max(MAX_HISTORIAL).default([]), ...base }),
+  z.object({ accion: z.literal("persona"), ...base }),
+]);
+export type EntradaChat = z.infer<typeof EntradaChat>;
+
+/** El cupo que se le dice a quien chatea. Solo con sesión se detalla (tope y periodo); con el celular solo cuántas le quedan. */
+export type CupoChat = { restantes: number; tope?: number; periodo?: "dia" | "total" };
+
+export type RespuestaChat =
+  | { estado: "ok"; respuesta: string; persona: boolean; cupo: CupoChat }
+  | { estado: "tope"; mensaje: string; cupo: CupoChat }
+  | { estado: "pedir_celular"; motivo: "falta" | "invalido" }
+  | { estado: "persona"; mensaje: string }
+  | { estado: "error"; mensaje: string }
+  | { estado: "en_curso"; mensaje: string }
+  | { estado: "no_disponible"; mensaje: string };
+
+export const MENSAJE_PERSONA = "Anoté que quieres hablar con una persona. La atención es por correo y en horario de oficina: escríbele al equipo y te responden por ahí.";
+export const MENSAJE_NO_DISPONIBLE = `El asistente no está disponible por ahora. Escríbele al equipo a ${CORREO_SOPORTE} (${HORARIO_SOPORTE}).`;
+export const MENSAJE_ERROR = `No pude responderte en este momento. Inténtalo de nuevo en un rato o escríbele al equipo a ${CORREO_SOPORTE} (${HORARIO_SOPORTE}).`;
+export const MENSAJE_EN_CURSO = "Ya estoy respondiendo esa pregunta. Dame un momento.";
+export const MENSAJE_DEMASIADAS = "Estás escribiendo muy seguido. Espera un momento y vuelve a intentar.";
+
+/** El mensaje cuando se acaban las preguntas. Se responde sin llamar a la IA. */
+export function mensajeTope(cupo: { con_plan: boolean; tope: number; periodo: "dia" | "total" }): string {
+  const ayuda = `Para más ayuda, escríbele al equipo a ${CORREO_SOPORTE} (${HORARIO_SOPORTE}).`;
+  if (cupo.periodo === "dia") return `Hoy ya usaste tus ${cupo.tope} preguntas. Mañana puedes volver a preguntar. ${ayuda}`;
+  return `Ya usaste tus ${cupo.tope} preguntas del asistente. Con una finca con plan tienes más preguntas cada día: entra con tu cuenta y sigue por aquí. ${ayuda}`;
+}
+
+/** «Te quedan 4 preguntas» / «Hoy te quedan 14 de 15». */
+export function textoRestantes(c: CupoChat): string {
+  const n = Math.max(c.restantes, 0);
+  const cuantas = n === 1 ? "1 pregunta" : `${n} preguntas`;
+  if (c.periodo === "dia" && c.tope) return `Hoy te quedan ${n} de ${c.tope}`;
+  return `Te quedan ${cuantas}`;
+}
+
+/** La IA puede cerrar su respuesta con esta marca cuando el caso es de una persona (reclamo, pagos, problema para entrar…). Se quita antes de mostrarla. */
+export const MARCA_PERSONA = "[[PERSONA]]";
+
+/** Separa el texto de la respuesta de la marca de «pasar a una persona». */
+export function separarMarcaPersona(t: string): { texto: string; persona: boolean } {
+  const persona = t.includes(MARCA_PERSONA);
+  return { texto: t.split(MARCA_PERSONA).join("").trim(), persona };
+}
+
+/** Rutas donde el chat no se ofrece: el modo sin señal (no hay red) y el espacio del superadmin. */
+export const RUTAS_SIN_CHAT = ["/campo", "/admin"];
+
+export function chatVisibleEn(ruta: string): boolean {
+  return !RUTAS_SIN_CHAT.some((r) => ruta === r || ruta.startsWith(`${r}/`));
+}
