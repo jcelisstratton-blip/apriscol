@@ -13,7 +13,7 @@ export function secretoValido(recibido: string | null | undefined, esperado: str
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-export type Comando = { comando: "start" | "hoy" | "pausar" | "reanudar" | "ayuda" | "desconocido" | null; argumento: string };
+export type Comando = { comando: "start" | "hoy" | "pausar" | "reanudar" | "ayuda" | "clave" | "desconocido" | null; argumento: string };
 
 /** «/start@apriscolbot AB12CD34» → { comando: "start", argumento: "AB12CD34" }. Un texto que no empieza por «/» no es un comando. */
 export function interpretarComando(texto: string | undefined): Comando {
@@ -31,6 +31,10 @@ export function interpretarComando(texto: string | undefined): Comando {
       return { comando: nombre, argumento };
     case "help":
       return { comando: "ayuda", argumento };
+    // Elegir contraseña nueva sin el correo (Telegram no admite «ñ» ni tildes en un comando).
+    case "clave":
+    case "contrasena":
+      return { comando: "clave", argumento };
     default:
       return { comando: "desconocido", argumento };
   }
