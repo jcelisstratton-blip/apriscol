@@ -1,6 +1,7 @@
 import { ETIQUETA_AREA, type AreaSemaforo, type ItemSenal, type Senal } from "@/lib/semaforos";
 import { formatoFecha } from "@/lib/fechas";
-import { rutaInternaSegura } from "@/lib/notificaciones/destinos";
+import { CORREO_SOPORTE } from "@/lib/contacto";
+import { DESTINO_CAMBIAR_CLAVE, rutaInternaSegura } from "@/lib/notificaciones/destinos";
 import { LIMITE_MENSAJE, escaparHtml, type Boton } from "@/lib/notificaciones/telegram";
 
 export type NivelMinimo = "rojo" | "ambar";
@@ -215,4 +216,27 @@ export function armarDetalleArea(e: EntradaResumen & { area: AreaSemaforo }): Re
     return boton.length > 0 ? [boton] : [];
   });
   return { texto, botones: [...botonesTarea, [...verArea, volver]], rojos: a.rojos, ambar: a.ambar };
+}
+
+/** Una cuenta a la que está vinculado el chat: la persona y una de sus fincas (el botón necesita una finca para comprobar el vínculo). */
+export type CuentaVinculada = { userId: string; fincaId: string; finca: string };
+
+/**
+ * Lo que responde el bot a /clave: un botón por cuenta vinculada a ese chat que abre «Elegir contraseña nueva» dentro de Telegram, con la sesión de esa persona. Sirve
+ * a quien ya no puede abrir su correo. Sin dirección https (desarrollo) no hay botón y se dice. Un chat puede estar en dos cuentas (personas de fincas distintas):
+ * entonces cada botón dice de qué finca es.
+ */
+export function armarRespuestaClave(cuentas: CuentaVinculada[], urlBase?: string): { texto: string; botones: Boton[][] } {
+  if (cuentas.length === 0) {
+    return { texto: `Todavía no estás vinculado, así que no puedo cambiar tu contraseña desde aquí. Escríbenos a ${CORREO_SOPORTE} desde otro correo y te ayudamos.`, botones: [] };
+  }
+  if (!esHttps(urlBase)) return { texto: "No puedo abrir la app desde aquí ahora. Intenta de nuevo más tarde.", botones: [] };
+  const varias = cuentas.length > 1;
+  const botones: Boton[][] = cuentas.map((c) => [
+    { texto: varias ? `Contraseña nueva · ${c.finca}`.slice(0, 60) : "Elegir contraseña nueva", miniApp: `${urlBase}/telegram/entrar?f=${c.fincaId}&d=${DESTINO_CAMBIAR_CLAVE}` },
+  ]);
+  const texto =
+    "<b>¿Perdiste el acceso a tu correo?</b>\n\nToca el botón, elige tu contraseña nueva y después entra a Apriscol con tu correo y esa contraseña.\n\n" +
+    "Si no fuiste tú quien lo pidió, no toques nada: tu contraseña sigue igual.";
+  return { texto, botones };
 }

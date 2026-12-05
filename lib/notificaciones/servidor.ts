@@ -5,7 +5,8 @@ import { hoyBogota } from "@/lib/fechas";
 import { saludo } from "@/lib/animal";
 import { leerAjustesFinca } from "@/lib/ajustes-servidor";
 import { cargarSemaforos } from "@/lib/semaforos-servidor";
-import { armarDetalleArea, armarResumen, leerAccion, type EntradaResumen, type NivelMinimo, type Resumen } from "@/lib/notificaciones/mensajes";
+import { ARGUMENTO_CLAVE } from "@/lib/notificaciones/enlace";
+import { armarDetalleArea, armarRespuestaClave, armarResumen, leerAccion, type EntradaResumen, type NivelMinimo, type Resumen } from "@/lib/notificaciones/mensajes";
 import { editarTelegram, enviarTelegram, escaparHtml, interpretarComando, responderAccion, type Boton, type EventoTelegram } from "@/lib/notificaciones/telegram";
 import type { Database, RolFinca } from "@/lib/tipos";
 
@@ -167,6 +168,27 @@ async function atenderAccion(evento: Extract<EventoTelegram, { tipo: "accion" }>
   }
 }
 
+/**
+ * /clave: busca las cuentas vinculadas a este chat (una por persona, con una de sus fincas para que el botón pueda comprobar el vínculo) y manda el botón que abre
+ * «Elegir contraseña nueva». No cambia nada por sí solo: la contraseña la cambia la persona en la app, con la sesión que se abre tras validar la firma de Telegram.
+ */
+async function responderClave(chatId: number, servicio: ReturnType<typeof clienteServicio>, responder: (texto: string, botones?: Boton[][]) => Promise<unknown>): Promise<void> {
+  const { data: vinculos, error } = await servicio.from("telegram_vinculos").select("finca_id, user_id").eq("chat_id", chatId).neq("estado", "pendiente").order("finca_id").limit(10);
+  if (error) {
+    console.error("[apriscol:telegram] /clave consulta:", recorte(error.message));
+    await responder("No pude consultar tu cuenta ahora. Intenta de nuevo en unos minutos.");
+    return;
+  }
+  const porPersona = new Map<string, string>();
+  for (const v of vinculos ?? []) if (!porPersona.has(v.user_id)) porPersona.set(v.user_id, v.finca_id);
+  const fincaIds = [...porPersona.values()];
+  const { data: fincas } = fincaIds.length > 0 ? await servicio.from("fincas").select("id, nombre").in("id", fincaIds) : { data: [] };
+  const nombre = new Map((fincas ?? []).map((f) => [f.id, f.nombre]));
+  const cuentas = [...porPersona].map(([userId, fincaId]) => ({ userId, fincaId, finca: nombre.get(fincaId) ?? "tu finca" }));
+  const r = armarRespuestaClave(cuentas, SITE_URL);
+  await responder(r.texto, r.botones);
+}
+
 /** Atiende lo que llega al webhook: vincular con el código, pedir el resumen, pausar o reanudar. Siempre responde algo a una persona; nunca lanza hacia Telegram. */
 export async function atenderEvento(evento: EventoTelegram, entorno: Entorno): Promise<void> {
   if (evento.tipo === "otro") return;
@@ -194,6 +216,11 @@ export async function atenderEvento(evento: EventoTelegram, entorno: Entorno): P
     case "start": {
       if (!argumento) {
         await responder(AYUDA);
+        return;
+      }
+      // Enlace «Abrir Telegram» de la pantalla de entrada (t.me/<bot>?start=clave). Un código de vinculación tiene 8 caracteres: no se confunde.
+      if (argumento.toLowerCase() === ARGUMENTO_CLAVE) {
+        await responderClave(evento.chatId, servicio, responder);
         return;
       }
       const { data, error } = await servicio.rpc("telegram_vincular", { p_codigo: argumento.slice(0, 32), p_chat_id: evento.chatId });
@@ -240,6 +267,9 @@ export async function atenderEvento(evento: EventoTelegram, entorno: Entorno): P
       }
       return;
     }
+    case "clave":
+      await responderClave(evento.chatId, servicio, responder);
+      return;
     default:
       await responder(AYUDA);
   }

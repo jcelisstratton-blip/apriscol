@@ -2,15 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { escaparHtml, interpretarComando, leerEvento, secretoValido, enviarTelegram, editarTelegram, responderAccion, LIMITE_MENSAJE } from "../lib/notificaciones/telegram.ts";
 import { validarParametros, horaCorta } from "../lib/notificaciones/parametros.ts";
+import { enlaceClave, ARGUMENTO_CLAVE } from "../lib/notificaciones/enlace.ts";
 import { createHmac } from "node:crypto";
 import { verificarInitData, rutaDeDestino, rutaInternaSegura, DESTINOS_CLAVE, MAX_EDAD_FIRMA_SEG } from "../lib/notificaciones/miniapp.ts";
-import { armarDetalleArea, armarResumen, datosArea, datosResumen, leerAccion, lapso } from "../lib/notificaciones/mensajes.ts";
+import { armarDetalleArea, armarRespuestaClave, armarResumen, datosArea, datosResumen, leerAccion, lapso } from "../lib/notificaciones/mensajes.ts";
 
 test("Telegram: comandos, secreto y eventos", () => {
   assert.deepEqual(interpretarComando("/start AB12CD34"), { comando: "start", argumento: "AB12CD34" });
   assert.deepEqual(interpretarComando("/start@apriscolbot ab12cd34 "), { comando: "start", argumento: "ab12cd34" });
   assert.equal(interpretarComando("/HOY").comando, "hoy");
   assert.equal(interpretarComando("/help").comando, "ayuda");
+  assert.equal(interpretarComando("/clave").comando, "clave");
+  assert.equal(interpretarComando("/Contrasena@apriscolbot").comando, "clave");
   assert.equal(interpretarComando("/borrar").comando, "desconocido");
   assert.equal(interpretarComando("hola").comando, null);
   assert.equal(interpretarComando(undefined).comando, null);
@@ -310,5 +313,30 @@ test("Mini App: el botón solo puede llevar a rutas internas permitidas", () => 
   const malas = ["", "https://malo.example", "//malo.example", "/\\malo.example", "javascript:alert(1)", "/../admin", "/hato/../x", "/hato/%2e%2e/x", "/hato/a:b", "/hato/a b", "/api/telegram/sesion", "/telegram/entrar", "/admin/fincas", "/login", "/auth/callback", "/cambiar-clave", "__proto__", "toString", "constructor", "SANIDAD", "/" + "a".repeat(400)];
   for (const mala of malas) assert.equal(rutaDeDestino(mala), null, mala);
   assert.equal(rutaDeDestino(undefined), null);
+});
+
+test("Recuperar sin correo: solo la clave «clave» lleva a elegir contraseña, y el bot manda el botón a la cuenta vinculada", () => {
+  // La única puerta a /cambiar-clave es la clave fija; una ruta libre sigue prohibida (arriba) y la clave no se cuela por mayúsculas ni con más texto.
+  assert.equal(rutaDeDestino("clave"), "/cambiar-clave?desde=telegram");
+  for (const mala of ["CLAVE", "clave ", "/cambiar-clave?desde=telegram", "/cambiar-clave"]) assert.equal(rutaDeDestino(mala), null, mala);
+  // El enlace de la pantalla de entrada abre el bot con «/start clave»; un código de vinculación tiene 8 caracteres y no se confunde.
+  assert.equal(enlaceClave("apriscolbot"), "https://t.me/apriscolbot?start=clave");
+  assert.notEqual(ARGUMENTO_CLAVE.length, 8);
+
+  const URL = "https://apriscol.shop";
+  const una = armarRespuestaClave([{ userId: "u1", fincaId: "f1", finca: "La Esperanza" }], URL);
+  assert.equal(una.botones.length, 1);
+  assert.deepEqual(una.botones[0][0], { texto: "Elegir contraseña nueva", miniApp: "https://apriscol.shop/telegram/entrar?f=f1&d=clave" });
+  assert.match(una.texto, /no toques nada/);
+
+  // Un chat vinculado a dos personas (fincas distintas): un botón por cuenta, cada uno con su finca.
+  const dos = armarRespuestaClave([{ userId: "u1", fincaId: "f1", finca: "La Esperanza" }, { userId: "u2", fincaId: "f2", finca: "El Roble" }], URL);
+  assert.deepEqual(dos.botones.map((f) => f[0].texto), ["Contraseña nueva · La Esperanza", "Contraseña nueva · El Roble"]);
+
+  // Sin vínculo: no hay botón y se da el correo de soporte. Sin https (desarrollo): tampoco hay botón.
+  const nadie = armarRespuestaClave([], URL);
+  assert.equal(nadie.botones.length, 0);
+  assert.match(nadie.texto, /apriscol\.oficial@gmail\.com/);
+  assert.equal(armarRespuestaClave([{ userId: "u1", fincaId: "f1", finca: "x" }], "http://localhost:3000").botones.length, 0);
 });
 

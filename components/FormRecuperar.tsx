@@ -41,11 +41,14 @@ export function FormRecuperar({ errorInicial }: { errorInicial?: string }) {
         {enviado ? "Enviar de nuevo" : "Enviar enlace"}
       </Boton>
 
-      <p className="text-center">
+      <div className="flex flex-col items-center">
+        <Link href="/recuperar/telegram" className="inline-flex min-h-11 items-center px-2 text-[0.9375rem] font-semibold text-musgo underline-offset-4 hover:underline">
+          No tengo acceso a mi correo
+        </Link>
         <Link href="/login" className="inline-flex min-h-11 items-center px-2 text-[0.9375rem] font-semibold text-musgo underline-offset-4 hover:underline">
           Volver a entrar
         </Link>
-      </p>
+      </div>
     </form>
   );
 }

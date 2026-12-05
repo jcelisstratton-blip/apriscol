@@ -25,7 +25,7 @@ Probado con transacciones que se deshacen (propietario, ajeno, superadministrado
 ## Servidor del bot (`lib/notificaciones/`, `app/api/telegram`, `app/api/notificaciones`)
 
 - `telegram.ts` (comandos, secreto, envío con detección de bloqueo); `mensajes.ts` (`armarResumen`: rojo primero, ámbar según el nivel mínimo, hasta 12 casos con enlace al punto exacto, 4096 caracteres como tope); `servidor.ts` (`despachar`, `atenderEvento`, `simularResumen`). Pruebas en `tests/notificaciones.test.mjs`.
-- `POST /api/telegram/webhook`: exige `X-Telegram-Bot-Api-Secret-Token` = `TELEGRAM_WEBHOOK_SECRET`. Atiende `/start CODIGO` (vincula), `/hoy`, `/pausar`, `/reanudar` y `/ayuda`; solo chat privado. Un 403 al enviar o un `kicked` pausan el vínculo como `bloqueado`.
+- `POST /api/telegram/webhook`: exige `X-Telegram-Bot-Api-Secret-Token` = `TELEGRAM_WEBHOOK_SECRET`. Atiende `/start CODIGO` (vincula), `/hoy`, `/pausar`, `/reanudar`, `/clave` (también `/start clave` y `/contrasena`; ver «Recuperar la cuenta sin el correo») y `/ayuda`; solo chat privado. Un 403 al enviar o un `kicked` pausan el vínculo como `bloqueado`.
 - `POST /api/notificaciones/despachar`: exige `Bearer DESPACHO_SECRET`. Sin cuerpo manda lo que toca ahora; con `{"simular":{"finca_id","user_id"}}` devuelve el resumen de esa persona **sin enviarlo ni anotarlo** (para probar el circuito).
 - Rutas públicas para el filtro de sesión (`lib/supabase/proxy.ts`): las protege su secreto. Si falta una variable, responden 503. Errores en los registros de Vercel con la marca `[apriscol:telegram]`.
 - **Variables (solo servidor, Vercel y nunca en el repo):** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `DESPACHO_SECRET`, `SUPABASE_SECRET_KEY` (Supabase → API Keys → Secret keys; ve todo, tratarla como el token) y, público y opcional, `NEXT_PUBLIC_TELEGRAM_BOT` (por defecto `apriscolbot`).
@@ -64,6 +64,17 @@ Probado con transacciones que se deshacen (propietario, ajeno, superadministrado
 - **Contador:** compras por pagar y ventas por cobrar. Nada del hato.
 
 Reglas contra el ruido: una alerta no se repite si no cambió, tope diario por persona, silencio nocturno (salvo un rojo crítico), hasta 5 aretes más «y N más» con enlace al punto exacto, y el nombre de la finca cuando la persona está en varias.
+
+## Recuperar la cuenta sin el correo (decisión del dueño del producto, 5 dic 2026)
+
+Para quien ya no puede abrir su correo y por eso no recibe el enlace de «¿Olvidaste tu contraseña?». Se eligió Telegram y no WhatsApp: el bot ya existe, cada persona ya está
+vinculada a su chat con un código, y WhatsApp exigiría Meta Business, una plantilla de autenticación aprobada y un costo por mensaje.
+
+- **Dónde:** `/recuperar` → «No tengo acceso a mi correo» → `/recuperar/telegram` (pasos, botón «Abrir Telegram» = `t.me/<bot>?start=clave`, y el correo de soporte de `lib/contacto.ts` para quien nunca conectó Telegram). La pantalla no pide el correo, así que no revela si una cuenta existe.
+- **El bot** responde a `/clave` (o `/start clave`) con un botón «Elegir contraseña nueva» **por cada cuenta** vinculada a ese chat (si un chat está en dos personas de fincas distintas, cada botón dice su finca). Sin vínculo, da el correo de soporte. El texto avisa que si no lo pidió no toque nada.
+- **El botón** es una Mini App a `/telegram/entrar?f=<finca>&d=clave`: `/api/telegram/sesion` comprueba la firma de Telegram y el vínculo de ese chat con esa finca, abre la sesión de esa persona y la lleva a `/cambiar-clave?desde=telegram`, donde elige la contraseña (el subtítulo le recuerda entrar luego desde su navegador).
+- **Excepción deliberada en `destinos.ts`:** una ruta libre a `/cambiar-clave` sigue prohibida para cualquier botón; solo la clave fija `clave` (`DESTINO_CAMBIAR_CLAVE`) lleva ahí. Lo prueba `tests/notificaciones.test.mjs`.
+- **Lo que esto supone:** quien tenga en la mano el Telegram vinculado puede elegir una contraseña nueva para esa cuenta (igual que ya podía abrir la app con los botones del resumen). La cuenta sigue con el mismo correo; cambiarlo es otro paso, todavía no hecho.
 
 ## Pendiente
 

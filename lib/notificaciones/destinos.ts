@@ -25,9 +25,18 @@ export function rutaInternaSegura(ruta: string): string | null {
   return ruta;
 }
 
+/**
+ * «Elegir contraseña nueva» para quien perdió el acceso a su correo: SOLO por esta clave, que solo pone el botón que el bot manda cuando la persona escribe /clave
+ * en su chat privado. Una ruta libre a `/cambiar-clave` sigue prohibida, así que ningún otro botón (ni uno armado a mano) lleva ahí. Quien la abre ya pasó la firma de
+ * Telegram y el vínculo de ese chat con la cuenta (`/api/telegram/sesion`).
+ */
+export const DESTINO_CAMBIAR_CLAVE = "clave";
+const RUTA_CAMBIAR_CLAVE = "/cambiar-clave?desde=telegram";
+
 /** La ruta a la que lleva un destino pedido (clave antigua o ruta interna), o null si no se puede. */
 export function rutaDeDestino(destino: string): string | null {
   if (typeof destino !== "string") return null;
+  if (destino === DESTINO_CAMBIAR_CLAVE) return RUTA_CAMBIAR_CLAVE;
   if (Object.hasOwn(DESTINOS_CLAVE, destino)) return DESTINOS_CLAVE[destino];
   return rutaInternaSegura(destino);
 }

@@ -1,6 +1,10 @@
 /** El enlace que abre el bot con el código ya puesto: Telegram lo manda como «/start CODIGO». */
 export const enlaceBot = (bot: string, codigo: string): string => `https://t.me/${bot}?start=${encodeURIComponent(codigo)}`;
 
+/** Lo que manda el enlace «Abrir Telegram» de «No tengo acceso a mi correo»: el bot responde como a /clave. Un código de vinculación tiene 8 caracteres, así que no se cruzan. */
+export const ARGUMENTO_CLAVE = "clave";
+export const enlaceClave = (bot: string): string => enlaceBot(bot, ARGUMENTO_CLAVE);
+
 /** Cuánto vale un código de vinculación (minutos): el mismo plazo que pone la base de datos. */
 export const MINUTOS_CODIGO = 15;
 
