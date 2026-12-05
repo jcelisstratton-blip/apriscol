@@ -36,6 +36,7 @@ export type Database = {
           soporte_path: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           client_request_id?: string | null
@@ -118,7 +119,6 @@ export type Database = {
       }
       animales: {
         Row: {
-          importacion_id: string | null
           ceba_pospuesto_hasta: string | null
           chip: string | null
           client_request_id: string | null
@@ -136,6 +136,7 @@ export type Database = {
           finca_id: string
           foto_path: string | null
           id: string
+          importacion_id: string | null
           libro_id: string | null
           lote_ceba_id: string | null
           lote_id: string | null
@@ -160,8 +161,8 @@ export type Database = {
           valor_compra: number | null
           vocacion: Database["public"]["Enums"]["vocacion_animal"]
         }
+        ComputedFields: never
         Insert: {
-          importacion_id?: string | null
           ceba_pospuesto_hasta?: string | null
           chip?: string | null
           client_request_id?: string | null
@@ -179,6 +180,7 @@ export type Database = {
           finca_id: string
           foto_path?: string | null
           id?: string
+          importacion_id?: string | null
           libro_id?: string | null
           lote_ceba_id?: string | null
           lote_id?: string | null
@@ -204,7 +206,6 @@ export type Database = {
           vocacion?: Database["public"]["Enums"]["vocacion_animal"]
         }
         Update: {
-          importacion_id?: string | null
           ceba_pospuesto_hasta?: string | null
           chip?: string | null
           client_request_id?: string | null
@@ -222,6 +223,7 @@ export type Database = {
           finca_id?: string
           foto_path?: string | null
           id?: string
+          importacion_id?: string | null
           libro_id?: string | null
           lote_ceba_id?: string | null
           lote_id?: string | null
@@ -248,18 +250,18 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "animales_importacion_fk"
-            columns: ["importacion_id", "finca_id"]
-            isOneToOne: false
-            referencedRelation: "importaciones"
-            referencedColumns: ["id", "finca_id"]
-          },
-          {
             foreignKeyName: "animales_finca_id_fkey"
             columns: ["finca_id"]
             isOneToOne: false
             referencedRelation: "fincas"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "animales_importacion_fk"
+            columns: ["importacion_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "importaciones"
+            referencedColumns: ["id", "finca_id"]
           },
           {
             foreignKeyName: "animales_libro_id_fkey"
@@ -353,17 +355,18 @@ export type Database = {
           actor_email: string
           actor_id: string | null
           created_at: string
-          detalle: Json
+          detalle: NonNullable<Json>
           finca_id: string | null
           finca_nombre: string | null
           id: number
         }
+        ComputedFields: never
         Insert: {
           accion: string
           actor_email?: string
           actor_id?: string | null
           created_at?: string
-          detalle?: Json
+          detalle?: NonNullable<Json>
           finca_id?: string | null
           finca_nombre?: string | null
           id?: never
@@ -373,7 +376,7 @@ export type Database = {
           actor_email?: string
           actor_id?: string | null
           created_at?: string
-          detalle?: Json
+          detalle?: NonNullable<Json>
           finca_id?: string | null
           finca_nombre?: string | null
           id?: never
@@ -382,11 +385,9 @@ export type Database = {
       }
       bajas: {
         Row: {
-          iva_tarifa: number | null
-          iva_valor: number | null
           animal_id: string
-          cobrado_en: string | null
           client_request_id: string | null
+          cobrado_en: string | null
           cobro_vence: string | null
           comprador: string | null
           created_at: string
@@ -398,6 +399,8 @@ export type Database = {
           finca_id: string
           guia_movilizacion: string | null
           id: string
+          iva_tarifa: number | null
+          iva_valor: number | null
           motivo: string | null
           peso_kg: number | null
           tercero_id: string | null
@@ -405,12 +408,11 @@ export type Database = {
           updated_at: string
           valor: number | null
         }
+        ComputedFields: never
         Insert: {
-          iva_tarifa?: number | null
-          iva_valor?: number | null
           animal_id: string
-          cobrado_en?: string | null
           client_request_id?: string | null
+          cobrado_en?: string | null
           cobro_vence?: string | null
           comprador?: string | null
           created_at?: string
@@ -422,6 +424,8 @@ export type Database = {
           finca_id: string
           guia_movilizacion?: string | null
           id?: string
+          iva_tarifa?: number | null
+          iva_valor?: never
           motivo?: string | null
           peso_kg?: number | null
           tercero_id?: string | null
@@ -430,11 +434,9 @@ export type Database = {
           valor?: number | null
         }
         Update: {
-          iva_tarifa?: number | null
-          iva_valor?: number | null
           animal_id?: string
-          cobrado_en?: string | null
           client_request_id?: string | null
+          cobrado_en?: string | null
           cobro_vence?: string | null
           comprador?: string | null
           created_at?: string
@@ -446,6 +448,8 @@ export type Database = {
           finca_id?: string
           guia_movilizacion?: string | null
           id?: string
+          iva_tarifa?: number | null
+          iva_valor?: never
           motivo?: string | null
           peso_kg?: number | null
           tercero_id?: string | null
@@ -498,6 +502,145 @@ export type Database = {
           },
         ]
       }
+      bot_contactos: {
+        Row: {
+          aviso_aceptado_en: string | null
+          aviso_canal: string | null
+          aviso_version: string | null
+          canal_origen: string
+          celular: string | null
+          created_at: string
+          estado: string
+          id: string
+          nombre: string | null
+          primera_vez: string
+          ultima_vez: string
+          updated_at: string
+          user_id: string | null
+          vinculo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          aviso_aceptado_en?: string | null
+          aviso_canal?: string | null
+          aviso_version?: string | null
+          canal_origen: string
+          celular?: string | null
+          created_at?: string
+          estado?: string
+          id?: string
+          nombre?: string | null
+          primera_vez?: string
+          ultima_vez?: string
+          updated_at?: string
+          user_id?: string | null
+          vinculo?: string | null
+        }
+        Update: {
+          aviso_aceptado_en?: string | null
+          aviso_canal?: string | null
+          aviso_version?: string | null
+          canal_origen?: string
+          celular?: string | null
+          created_at?: string
+          estado?: string
+          id?: string
+          nombre?: string | null
+          primera_vez?: string
+          ultima_vez?: string
+          updated_at?: string
+          user_id?: string | null
+          vinculo?: string | null
+        }
+        Relationships: []
+      }
+      bot_mensajes: {
+        Row: {
+          canal: string
+          client_request_id: string | null
+          contacto_id: string
+          conversacion: string
+          created_at: string
+          error: string | null
+          id: string
+          pregunta: string
+          respondida_en: string | null
+          respuesta: string | null
+          resultado: string
+        }
+        ComputedFields: never
+        Insert: {
+          canal: string
+          client_request_id?: string | null
+          contacto_id: string
+          conversacion: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          pregunta: string
+          respondida_en?: string | null
+          respuesta?: string | null
+          resultado?: string
+        }
+        Update: {
+          canal?: string
+          client_request_id?: string | null
+          contacto_id?: string
+          conversacion?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          pregunta?: string
+          respondida_en?: string | null
+          respuesta?: string | null
+          resultado?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bot_mensajes_contacto_id_fkey"
+            columns: ["contacto_id"]
+            isOneToOne: false
+            referencedRelation: "bot_contactos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bot_notas: {
+        Row: {
+          autor_email: string
+          autor_id: string | null
+          contacto_id: string
+          created_at: string
+          id: string
+          texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          autor_email?: string
+          autor_id?: string | null
+          contacto_id: string
+          created_at?: string
+          id?: string
+          texto: string
+        }
+        Update: {
+          autor_email?: string
+          autor_id?: string | null
+          contacto_id?: string
+          created_at?: string
+          id?: string
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bot_notas_contacto_id_fkey"
+            columns: ["contacto_id"]
+            isOneToOne: false
+            referencedRelation: "bot_contactos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       canales: {
         Row: {
           animal_id: string
@@ -519,6 +662,7 @@ export type Database = {
           tipo_baja: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           client_request_id?: string | null
@@ -536,7 +680,7 @@ export type Database = {
           peso_canal_fria_kg?: number | null
           peso_vivo_kg?: number | null
           planta?: string | null
-          tipo_baja?: string | null
+          tipo_baja?: never
           updated_at?: string
         }
         Update: {
@@ -556,7 +700,7 @@ export type Database = {
           peso_canal_fria_kg?: number | null
           peso_vivo_kg?: number | null
           planta?: string | null
-          tipo_baja?: string | null
+          tipo_baja?: never
           updated_at?: string
         }
         Relationships: [
@@ -615,6 +759,7 @@ export type Database = {
           observaciones: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -685,6 +830,7 @@ export type Database = {
           referido_id: string
           referidor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           desde?: string
@@ -733,6 +879,7 @@ export type Database = {
           producto_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alimento?: string | null
           client_request_id?: string | null
@@ -806,6 +953,7 @@ export type Database = {
           updated_at: string
           valor: number | null
         }
+        ComputedFields: never
         Insert: {
           analisis_id?: string | null
           animal_id?: string | null
@@ -923,6 +1071,7 @@ export type Database = {
           temperatura_c: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_request_id?: string | null
           created_at?: string
@@ -974,6 +1123,7 @@ export type Database = {
           updated_at: string
           vivo: boolean
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           created_at?: string
@@ -1045,8 +1195,6 @@ export type Database = {
       }
       despachos_leche: {
         Row: {
-          iva_tarifa: number | null
-          iva_valor: number | null
           client_request_id: string | null
           cobrado_en: string | null
           cobro_vence: string | null
@@ -1058,6 +1206,8 @@ export type Database = {
           finca_id: string
           guia: string | null
           id: string
+          iva_tarifa: number | null
+          iva_valor: number | null
           litros: number
           observaciones: string | null
           precio_litro: number | null
@@ -1067,9 +1217,8 @@ export type Database = {
           updated_at: string
           valor_total: number | null
         }
+        ComputedFields: never
         Insert: {
-          iva_tarifa?: number | null
-          iva_valor?: number | null
           client_request_id?: string | null
           cobrado_en?: string | null
           cobro_vence?: string | null
@@ -1081,6 +1230,8 @@ export type Database = {
           finca_id: string
           guia?: string | null
           id?: string
+          iva_tarifa?: number | null
+          iva_valor?: never
           litros: number
           observaciones?: string | null
           precio_litro?: number | null
@@ -1088,11 +1239,9 @@ export type Database = {
           temperatura_c?: number | null
           tercero_id?: string | null
           updated_at?: string
-          valor_total?: number | null
+          valor_total?: never
         }
         Update: {
-          iva_tarifa?: number | null
-          iva_valor?: number | null
           client_request_id?: string | null
           cobrado_en?: string | null
           cobro_vence?: string | null
@@ -1104,6 +1253,8 @@ export type Database = {
           finca_id?: string
           guia?: string | null
           id?: string
+          iva_tarifa?: number | null
+          iva_valor?: never
           litros?: number
           observaciones?: string | null
           precio_litro?: number | null
@@ -1111,7 +1262,7 @@ export type Database = {
           temperatura_c?: number | null
           tercero_id?: string | null
           updated_at?: string
-          valor_total?: number | null
+          valor_total?: never
         }
         Relationships: [
           {
@@ -1132,9 +1283,9 @@ export type Database = {
       }
       diagnosticos_gestacion: {
         Row: {
-          created_at: string
-          condicion_corporal: number | null
           client_request_id: string | null
+          condicion_corporal: number | null
+          created_at: string
           created_by: string | null
           dias_gestacion: number | null
           fecha: string
@@ -1153,10 +1304,11 @@ export type Database = {
           updated_at: string
           viabilidad_fetal: string | null
         }
+        ComputedFields: never
         Insert: {
-          created_at?: string
-          condicion_corporal?: number | null
           client_request_id?: string | null
+          condicion_corporal?: number | null
+          created_at?: string
           created_by?: string | null
           dias_gestacion?: number | null
           fecha?: string
@@ -1169,15 +1321,16 @@ export type Database = {
           observaciones?: string | null
           prueba_nombre?: string | null
           prueba_resultado?: string | null
+          responsable?: string | null
           resultado: string
           servicio_id?: string | null
           updated_at?: string
           viabilidad_fetal?: string | null
         }
         Update: {
-          created_at?: string
-          condicion_corporal?: number | null
           client_request_id?: string | null
+          condicion_corporal?: number | null
+          created_at?: string
           created_by?: string | null
           dias_gestacion?: number | null
           fecha?: string
@@ -1253,6 +1406,7 @@ export type Database = {
           codigo: string
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           nombre: string
@@ -1270,6 +1424,7 @@ export type Database = {
           nombre: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           codigo: string
           departamento_codigo: string
@@ -1304,6 +1459,7 @@ export type Database = {
           id: string
           macho_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1388,6 +1544,7 @@ export type Database = {
           macho_id: string
           num_hembras: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1443,6 +1600,7 @@ export type Database = {
           peso_min_kg: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cc_min?: number
           cerrado_en?: string | null
@@ -1491,174 +1649,6 @@ export type Database = {
           },
         ]
       }
-      novedades: {
-        Row: {
-          anestesia: string | null
-          animal_id: string | null
-          categoria: string | null
-          categoria_producto: string | null
-          client_request_id: string | null
-          created_at: string
-          cojera: number | null
-          created_by: string | null
-          enviada_por_nombre: string
-          compra_producto_id: string | null
-          compra_producto_nombre: string | null
-          estado: string
-          etapa: string | null
-          fecha: string
-          finca_id: string
-          grupo_compra: string | null
-          id: string
-          lote: string | null
-          motivo: string | null
-          observaciones: string | null
-          producto_id: string | null
-          producto_nombre: string | null
-          prueba: string | null
-          puntaje: number | null
-          resultado_prueba: string | null
-          revisada_en: string | null
-          revisada_por: string | null
-          tipo: string
-          tipo_evento: string | null
-          tipo_muestra: string | null
-          updated_at: string
-          via: string | null
-        }
-        Insert: {
-          anestesia?: string | null
-          animal_id?: string | null
-          categoria?: string | null
-          categoria_producto?: string | null
-          client_request_id?: string | null
-          created_at?: string
-          cojera?: number | null
-          created_by?: string | null
-          enviada_por_nombre: string
-          compra_producto_id?: string | null
-          compra_producto_nombre?: string | null
-          estado?: string
-          etapa?: string | null
-          fecha: string
-          finca_id: string
-          grupo_compra?: string | null
-          id?: string
-          lote?: string | null
-          motivo?: string | null
-          observaciones?: string | null
-          producto_id?: string | null
-          producto_nombre?: string | null
-          prueba?: string | null
-          puntaje?: number | null
-          resultado_prueba?: string | null
-          revisada_en?: string | null
-          revisada_por?: string | null
-          tipo: string
-          tipo_evento?: string | null
-          tipo_muestra?: string | null
-          updated_at?: string
-          via?: string | null
-        }
-        Update: {
-          anestesia?: string | null
-          animal_id?: string | null
-          categoria?: string | null
-          categoria_producto?: string | null
-          client_request_id?: string | null
-          created_at?: string
-          cojera?: number | null
-          created_by?: string | null
-          enviada_por_nombre?: string
-          compra_producto_id?: string | null
-          compra_producto_nombre?: string | null
-          estado?: string
-          etapa?: string | null
-          fecha?: string
-          finca_id?: string
-          grupo_compra?: string | null
-          id?: string
-          lote?: string | null
-          motivo?: string | null
-          observaciones?: string | null
-          producto_id?: string | null
-          producto_nombre?: string | null
-          prueba?: string | null
-          puntaje?: number | null
-          resultado_prueba?: string | null
-          revisada_en?: string | null
-          revisada_por?: string | null
-          tipo?: string
-          tipo_evento?: string | null
-          tipo_muestra?: string | null
-          updated_at?: string
-          via?: string | null
-        }
-        Relationships: []
-      }
-      examenes_coprologicos: {
-        Row: {
-          animal_id: string
-          client_request_id: string | null
-          created_at: string
-          created_by: string | null
-          evento_id: string | null
-          fecha: string
-          finca_id: string
-          hpg: number | null
-          id: string
-          laboratorio: string | null
-          momento: string
-          observaciones: string | null
-          opg: number | null
-          otros_parasitos: string[]
-          tecnica: string
-          tipo_muestra: string | null
-          tomada_por: string | null
-          updated_at: string
-        }
-        Insert: {
-          animal_id: string
-          client_request_id?: string | null
-          created_at?: string
-          created_by?: string | null
-          evento_id?: string | null
-          fecha: string
-          finca_id: string
-          hpg?: number | null
-          id?: string
-          laboratorio?: string | null
-          momento?: string
-          observaciones?: string | null
-          opg?: number | null
-          otros_parasitos?: string[]
-          tecnica?: string
-          tipo_muestra?: string | null
-          tomada_por?: string | null
-          updated_at?: string
-        }
-        Update: {
-          animal_id?: string
-          client_request_id?: string | null
-          created_at?: string
-          created_by?: string | null
-          evento_id?: string | null
-          fecha?: string
-          finca_id?: string
-          hpg?: number | null
-          id?: string
-          laboratorio?: string | null
-          momento?: string
-          observaciones?: string | null
-          opg?: number | null
-          otros_parasitos?: string[]
-          tecnica?: string
-          tipo_muestra?: string | null
-          tomada_por?: string | null
-          updated_at?: string
-        }
-        Relationships: []
-      }
       esquila_animales: {
         Row: {
           animal_id: string
@@ -1669,6 +1659,7 @@ export type Database = {
           peso_vellon_kg: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           created_at?: string
@@ -1694,6 +1685,27 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "animales"
             referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "esquila_animales_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_pediluvio_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "esquila_animales_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_podologia_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "esquila_animales_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_repro_hembras"
+            referencedColumns: ["animal_id", "finca_id"]
           },
           {
             foreignKeyName: "esquila_animales_esquila_fk"
@@ -1725,6 +1737,7 @@ export type Database = {
           notas: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           anulada_en?: string | null
           client_request_id?: string | null
@@ -1773,6 +1786,7 @@ export type Database = {
           puntaje: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           created_at?: string
@@ -1839,6 +1853,7 @@ export type Database = {
           evento_id: string
           finca_id: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           evento_id: string
@@ -1910,28 +1925,28 @@ export type Database = {
       }
       eventos_sanitarios: {
         Row: {
-          importacion_id: string | null
           anestesia: string | null
           categoria: string | null
+          client_request_id: string | null
           cojera: number | null
           concentracion_pct: number | null
-          dias_tratamiento: number | null
-          etapa: string | null
-          minutos: number | null
-          motivo: string | null
-          client_request_id: string | null
           costo: number | null
           created_at: string
           created_by: string | null
           diagnostico: string | null
+          dias_tratamiento: number | null
           dosis: number | null
+          etapa: string | null
           fecha: string
           fecha_vencimiento: string | null
           fin_retiro_carne: string | null
           fin_retiro_leche: string | null
           finca_id: string
           id: string
+          importacion_id: string | null
           lote_producto: string | null
+          minutos: number | null
+          motivo: string | null
           observaciones: string | null
           producto_id: string | null
           producto_nombre: string | null
@@ -1944,29 +1959,30 @@ export type Database = {
           updated_at: string
           via: string | null
         }
+        ComputedFields: never
         Insert: {
-          importacion_id?: string | null
           anestesia?: string | null
           categoria?: string | null
+          client_request_id?: string | null
           cojera?: number | null
           concentracion_pct?: number | null
-          dias_tratamiento?: number | null
-          etapa?: string | null
-          minutos?: number | null
-          motivo?: string | null
-          client_request_id?: string | null
           costo?: number | null
           created_at?: string
           created_by?: string | null
           diagnostico?: string | null
+          dias_tratamiento?: number | null
           dosis?: number | null
+          etapa?: string | null
           fecha?: string
           fecha_vencimiento?: string | null
-          fin_retiro_carne?: string | null
-          fin_retiro_leche?: string | null
+          fin_retiro_carne?: never
+          fin_retiro_leche?: never
           finca_id: string
           id?: string
+          importacion_id?: string | null
           lote_producto?: string | null
+          minutos?: number | null
+          motivo?: string | null
           observaciones?: string | null
           producto_id?: string | null
           producto_nombre?: string | null
@@ -1980,28 +1996,28 @@ export type Database = {
           via?: string | null
         }
         Update: {
-          importacion_id?: string | null
           anestesia?: string | null
           categoria?: string | null
+          client_request_id?: string | null
           cojera?: number | null
           concentracion_pct?: number | null
-          dias_tratamiento?: number | null
-          etapa?: string | null
-          minutos?: number | null
-          motivo?: string | null
-          client_request_id?: string | null
           costo?: number | null
           created_at?: string
           created_by?: string | null
           diagnostico?: string | null
+          dias_tratamiento?: number | null
           dosis?: number | null
+          etapa?: string | null
           fecha?: string
           fecha_vencimiento?: string | null
-          fin_retiro_carne?: string | null
-          fin_retiro_leche?: string | null
+          fin_retiro_carne?: never
+          fin_retiro_leche?: never
           finca_id?: string
           id?: string
+          importacion_id?: string | null
           lote_producto?: string | null
+          minutos?: number | null
+          motivo?: string | null
           observaciones?: string | null
           producto_id?: string | null
           producto_nombre?: string | null
@@ -2023,11 +2039,139 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "eventos_sanitarios_importacion_fk"
+            columns: ["importacion_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "importaciones"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
             foreignKeyName: "eventos_sanitarios_producto_fk"
             columns: ["producto_id", "finca_id"]
             isOneToOne: false
             referencedRelation: "productos_veterinarios"
             referencedColumns: ["id", "finca_id"]
+          },
+        ]
+      }
+      examenes_coprologicos: {
+        Row: {
+          animal_id: string
+          client_request_id: string | null
+          created_at: string
+          created_by: string | null
+          evento_id: string | null
+          fecha: string
+          finca_id: string
+          hpg: number | null
+          id: string
+          laboratorio: string | null
+          momento: string
+          observaciones: string | null
+          opg: number | null
+          otros_parasitos: string[]
+          tecnica: string
+          tipo_muestra: string | null
+          tomada_por: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          animal_id: string
+          client_request_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          evento_id?: string | null
+          fecha: string
+          finca_id: string
+          hpg?: number | null
+          id?: string
+          laboratorio?: string | null
+          momento?: string
+          observaciones?: string | null
+          opg?: number | null
+          otros_parasitos?: string[]
+          tecnica?: string
+          tipo_muestra?: string | null
+          tomada_por?: string | null
+          updated_at?: string
+        }
+        Update: {
+          animal_id?: string
+          client_request_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          evento_id?: string | null
+          fecha?: string
+          finca_id?: string
+          hpg?: number | null
+          id?: string
+          laboratorio?: string | null
+          momento?: string
+          observaciones?: string | null
+          opg?: number | null
+          otros_parasitos?: string[]
+          tecnica?: string
+          tipo_muestra?: string | null
+          tomada_por?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coprologico_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "animales"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "coprologico_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_pediluvio_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "coprologico_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_podologia_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "coprologico_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_repro_hembras"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "coprologico_evento_fk"
+            columns: ["evento_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "eventos_sanitarios"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "coprologico_evento_fk"
+            columns: ["evento_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_eventos_animal"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "coprologico_evento_fk"
+            columns: ["evento_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_eventos_sanitarios"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "examenes_coprologicos_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2043,15 +2187,16 @@ export type Database = {
           id: string
           municipio: string | null
           municipio_dane: string | null
+          nivel: string
           nivel1_codigo: string | null
           nivel2_codigo: string | null
-          pais: string
-          nivel: string
           nombre: string
           notas: string | null
           organizador: string | null
+          pais: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -2063,13 +2208,13 @@ export type Database = {
           id?: string
           municipio?: string | null
           municipio_dane?: string | null
+          nivel?: string
           nivel1_codigo?: string | null
           nivel2_codigo?: string | null
-          pais?: string
-          nivel?: string
           nombre: string
           notas?: string | null
           organizador?: string | null
+          pais?: string
           updated_at?: string
         }
         Update: {
@@ -2083,16 +2228,37 @@ export type Database = {
           id?: string
           municipio?: string | null
           municipio_dane?: string | null
+          nivel?: string
           nivel1_codigo?: string | null
           nivel2_codigo?: string | null
-          pais?: string
-          nivel?: string
           nombre?: string
           notas?: string | null
           organizador?: string | null
+          pais?: string
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "ferias_departamento_dane_fkey"
+            columns: ["departamento_dane"]
+            isOneToOne: false
+            referencedRelation: "divipola_departamentos"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "ferias_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ferias_municipio_dane_fkey"
+            columns: ["municipio_dane"]
+            isOneToOne: false
+            referencedRelation: "divipola_municipios"
+            referencedColumns: ["codigo"]
+          },
           {
             foreignKeyName: "ferias_nivel1_fkey"
             columns: ["pais", "nivel1_codigo"]
@@ -2114,49 +2280,30 @@ export type Database = {
             referencedRelation: "geo_paises"
             referencedColumns: ["codigo"]
           },
-          {
-            foreignKeyName: "ferias_departamento_dane_fkey"
-            columns: ["departamento_dane"]
-            isOneToOne: false
-            referencedRelation: "divipola_departamentos"
-            referencedColumns: ["codigo"]
-          },
-          {
-            foreignKeyName: "ferias_municipio_dane_fkey"
-            columns: ["municipio_dane"]
-            isOneToOne: false
-            referencedRelation: "divipola_municipios"
-            referencedColumns: ["codigo"]
-          },
-          {
-            foreignKeyName: "ferias_finca_id_fkey"
-            columns: ["finca_id"]
-            isOneToOne: false
-            referencedRelation: "fincas"
-            referencedColumns: ["id"]
-          },
         ]
       }
       finca_ajustes: {
         Row: {
-          iva_tarifa_defecto: number | null
           cc_venta_max: number
           cc_venta_min: number
           ccs_limite_miles_ml: number
+          corral_razon_peso: number
           created_at: string
+          destete_dias: number
           dx_prenez_dia_desde: number
           dx_prenez_dia_hasta: number
+          esquila_aviso_dias: number
+          esquila_cada_meses: number
           factor_prestacional: number
           finca_id: string
           gdp_minima_g: number
+          iva_tarifa_defecto: number | null
           meses_lluvia: number[]
           ms_mantenimiento_pct: number
           ms_produccion_max_pct: number
           ms_produccion_min_pct: number
           parto_preparar_dias: number
           parto_vigilar_dias: number
-          esquila_aviso_dias: number
-          esquila_cada_meses: number
           pediluvio_dias: number
           pediluvio_dias_lluvia: number
           podologia_inspeccion_dias: number
@@ -2170,30 +2317,31 @@ export type Database = {
           updated_by: string | null
           vacia_aviso_dias: number
           vacia_urgente_dias: number
-          destete_dias: number
-          corral_razon_peso: number
           vacuna_clostridiosis_dias: number | null
           vacuna_rabia_dias: number | null
         }
+        ComputedFields: never
         Insert: {
-          iva_tarifa_defecto?: number | null
           cc_venta_max?: number
           cc_venta_min?: number
           ccs_limite_miles_ml?: number
+          corral_razon_peso?: number
           created_at?: string
+          destete_dias?: number
           dx_prenez_dia_desde?: number
           dx_prenez_dia_hasta?: number
+          esquila_aviso_dias?: number
+          esquila_cada_meses?: number
           factor_prestacional?: number
           finca_id: string
           gdp_minima_g?: number
+          iva_tarifa_defecto?: number | null
           meses_lluvia?: number[]
           ms_mantenimiento_pct?: number
           ms_produccion_max_pct?: number
           ms_produccion_min_pct?: number
           parto_preparar_dias?: number
           parto_vigilar_dias?: number
-          esquila_aviso_dias?: number
-          esquila_cada_meses?: number
           pediluvio_dias?: number
           pediluvio_dias_lluvia?: number
           podologia_inspeccion_dias?: number
@@ -2207,30 +2355,30 @@ export type Database = {
           updated_by?: string | null
           vacia_aviso_dias?: number
           vacia_urgente_dias?: number
-          destete_dias?: number
-          corral_razon_peso?: number
           vacuna_clostridiosis_dias?: number | null
           vacuna_rabia_dias?: number | null
         }
         Update: {
-          iva_tarifa_defecto?: number | null
           cc_venta_max?: number
           cc_venta_min?: number
           ccs_limite_miles_ml?: number
+          corral_razon_peso?: number
           created_at?: string
+          destete_dias?: number
           dx_prenez_dia_desde?: number
           dx_prenez_dia_hasta?: number
+          esquila_aviso_dias?: number
+          esquila_cada_meses?: number
           factor_prestacional?: number
           finca_id?: string
           gdp_minima_g?: number
+          iva_tarifa_defecto?: number | null
           meses_lluvia?: number[]
           ms_mantenimiento_pct?: number
           ms_produccion_max_pct?: number
           ms_produccion_min_pct?: number
           parto_preparar_dias?: number
           parto_vigilar_dias?: number
-          esquila_aviso_dias?: number
-          esquila_cada_meses?: number
           pediluvio_dias?: number
           pediluvio_dias_lluvia?: number
           podologia_inspeccion_dias?: number
@@ -2244,8 +2392,6 @@ export type Database = {
           updated_by?: string | null
           vacia_aviso_dias?: number
           vacia_urgente_dias?: number
-          destete_dias?: number
-          corral_razon_peso?: number
           vacuna_clostridiosis_dias?: number | null
           vacuna_rabia_dias?: number | null
         }
@@ -2275,6 +2421,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           especie: Database["public"]["Enums"]["especie"]
@@ -2322,6 +2469,7 @@ export type Database = {
           rol: Database["public"]["Enums"]["rol_finca"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           finca_id: string
@@ -2350,6 +2498,7 @@ export type Database = {
           finca_id: string
           modulo: Database["public"]["Enums"]["modulo_app"]
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           finca_id: string
@@ -2372,13 +2521,13 @@ export type Database = {
       }
       finca_productos: {
         Row: {
-          importacion_id: string | null
           activo: boolean
           automatico: boolean
           clave: string | null
           created_at: string
           finca_id: string
           id: string
+          importacion_id: string | null
           kg_por_unidad: number | null
           linea: string | null
           nombre: string
@@ -2389,14 +2538,15 @@ export type Database = {
           unidad: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          importacion_id?: string | null
           activo?: boolean
           automatico?: boolean
           clave?: string | null
           created_at?: string
           finca_id: string
           id?: string
+          importacion_id?: string | null
           kg_por_unidad?: number | null
           linea?: string | null
           nombre: string
@@ -2408,13 +2558,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          importacion_id?: string | null
           activo?: boolean
           automatico?: boolean
           clave?: string | null
           created_at?: string
           finca_id?: string
           id?: string
+          importacion_id?: string | null
           kg_por_unidad?: number | null
           linea?: string | null
           nombre?: string
@@ -2433,6 +2583,13 @@ export type Database = {
             referencedRelation: "fincas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "finca_productos_importacion_fk"
+            columns: ["importacion_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "importaciones"
+            referencedColumns: ["id", "finca_id"]
+          },
         ]
       }
       finca_terceros: {
@@ -2445,6 +2602,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -2475,7 +2633,6 @@ export type Database = {
       }
       fincas: {
         Row: {
-          moneda: string
           activada_en: string | null
           created_at: string
           created_by: string | null
@@ -2486,12 +2643,13 @@ export type Database = {
           latitud: number | null
           logo_path: string | null
           longitud: number | null
+          moneda: string
           municipio: string | null
           municipio_dane: string | null
           nivel1_codigo: string | null
           nivel2_codigo: string | null
-          pais: string
           nombre: string
+          pais: string
           plan: string
           plan_vence_en: string | null
           proposito: Database["public"]["Enums"]["vocacion_animal"]
@@ -2500,8 +2658,8 @@ export type Database = {
           vereda: string | null
           zona_horaria: string
         }
+        ComputedFields: never
         Insert: {
-          moneda?: string
           activada_en?: string | null
           created_at?: string
           created_by?: string | null
@@ -2512,12 +2670,13 @@ export type Database = {
           latitud?: number | null
           logo_path?: string | null
           longitud?: number | null
+          moneda?: string
           municipio?: string | null
           municipio_dane?: string | null
           nivel1_codigo?: string | null
           nivel2_codigo?: string | null
-          pais?: string
           nombre: string
+          pais?: string
           plan?: string
           plan_vence_en?: string | null
           proposito?: Database["public"]["Enums"]["vocacion_animal"]
@@ -2527,7 +2686,6 @@ export type Database = {
           zona_horaria?: string
         }
         Update: {
-          moneda?: string
           activada_en?: string | null
           created_at?: string
           created_by?: string | null
@@ -2538,12 +2696,13 @@ export type Database = {
           latitud?: number | null
           logo_path?: string | null
           longitud?: number | null
+          moneda?: string
           municipio?: string | null
           municipio_dane?: string | null
           nivel1_codigo?: string | null
           nivel2_codigo?: string | null
-          pais?: string
           nombre?: string
+          pais?: string
           plan?: string
           plan_vence_en?: string | null
           proposito?: Database["public"]["Enums"]["vocacion_animal"]
@@ -2553,6 +2712,20 @@ export type Database = {
           zona_horaria?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "fincas_departamento_dane_fkey"
+            columns: ["departamento_dane"]
+            isOneToOne: false
+            referencedRelation: "divipola_departamentos"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "fincas_municipio_dane_fkey"
+            columns: ["municipio_dane"]
+            isOneToOne: false
+            referencedRelation: "divipola_municipios"
+            referencedColumns: ["codigo"]
+          },
           {
             foreignKeyName: "fincas_nivel1_fkey"
             columns: ["pais", "nivel1_codigo"]
@@ -2574,122 +2747,7 @@ export type Database = {
             referencedRelation: "geo_paises"
             referencedColumns: ["codigo"]
           },
-          {
-            foreignKeyName: "fincas_departamento_dane_fkey"
-            columns: ["departamento_dane"]
-            isOneToOne: false
-            referencedRelation: "divipola_departamentos"
-            referencedColumns: ["codigo"]
-          },
-          {
-            foreignKeyName: "fincas_municipio_dane_fkey"
-            columns: ["municipio_dane"]
-            isOneToOne: false
-            referencedRelation: "divipola_municipios"
-            referencedColumns: ["codigo"]
-          },
         ]
-      }
-      geo_alias: {
-        Row: {
-          alias: string
-          codigo: string
-          pais: string
-        }
-        Insert: {
-          alias: string
-          codigo: string
-          pais: string
-        }
-        Update: {
-          alias?: string
-          codigo?: string
-          pais?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "geo_alias_pais_codigo_fkey"
-            columns: ["pais", "codigo"]
-            isOneToOne: false
-            referencedRelation: "geo_divisiones"
-            referencedColumns: ["pais", "codigo"]
-          },
-        ]
-      }
-      geo_divisiones: {
-        Row: {
-          codigo: string
-          nivel: number
-          nombre: string
-          padre_codigo: string | null
-          pais: string
-          tipo: string | null
-        }
-        Insert: {
-          codigo: string
-          nivel: number
-          nombre: string
-          padre_codigo?: string | null
-          pais: string
-          tipo?: string | null
-        }
-        Update: {
-          codigo?: string
-          nivel?: number
-          nombre?: string
-          padre_codigo?: string | null
-          pais?: string
-          tipo?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "geo_divisiones_pais_fkey"
-            columns: ["pais"]
-            isOneToOne: false
-            referencedRelation: "geo_paises"
-            referencedColumns: ["codigo"]
-          },
-          {
-            foreignKeyName: "geo_divisiones_pais_padre_codigo_fkey"
-            columns: ["pais", "padre_codigo"]
-            isOneToOne: false
-            referencedRelation: "geo_divisiones"
-            referencedColumns: ["pais", "codigo"]
-          },
-        ]
-      }
-      geo_paises: {
-        Row: {
-          activo: boolean
-          codigo: string
-          fuente: string
-          moneda_defecto: string
-          nivel1_nombre: string
-          nivel2_nombre: string
-          nombre: string
-          zona_horaria: string
-        }
-        Insert: {
-          activo?: boolean
-          codigo: string
-          fuente: string
-          moneda_defecto: string
-          nivel1_nombre: string
-          nivel2_nombre: string
-          nombre: string
-          zona_horaria: string
-        }
-        Update: {
-          activo?: boolean
-          codigo?: string
-          fuente?: string
-          moneda_defecto?: string
-          nivel1_nombre?: string
-          nivel2_nombre?: string
-          nombre?: string
-          zona_horaria?: string
-        }
-        Relationships: []
       }
       gastos: {
         Row: {
@@ -2704,16 +2762,16 @@ export type Database = {
           fecha: string
           finca_id: string
           id: string
+          iva_tarifa: number | null
+          iva_valor: number | null
           lote_id: string | null
           lote_producto: string | null
           lote_vencimiento: string | null
           monto: number
-          iva_tarifa: number | null
-          iva_valor: number | null
-          producto_vet_id: string | null
           observaciones: string | null
           pagado_en: string | null
           producto_id: string | null
+          producto_vet_id: string | null
           proveedor: string | null
           rubro: string
           soporte_path: string | null
@@ -2723,6 +2781,7 @@ export type Database = {
           updated_at: string
           vence: string | null
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           cantidad?: number | null
@@ -2735,16 +2794,16 @@ export type Database = {
           fecha: string
           finca_id: string
           id?: string
+          iva_tarifa?: number | null
+          iva_valor?: never
           lote_id?: string | null
           lote_producto?: string | null
           lote_vencimiento?: string | null
           monto: number
-          iva_tarifa: number | null
-          iva_valor: number | null
-          producto_vet_id?: string | null
           observaciones?: string | null
           pagado_en?: string | null
           producto_id?: string | null
+          producto_vet_id?: string | null
           proveedor?: string | null
           rubro: string
           soporte_path?: string | null
@@ -2766,16 +2825,16 @@ export type Database = {
           fecha?: string
           finca_id?: string
           id?: string
+          iva_tarifa?: number | null
+          iva_valor?: never
           lote_id?: string | null
           lote_producto?: string | null
           lote_vencimiento?: string | null
           monto?: number
-          iva_tarifa?: number | null
-          iva_valor?: number | null
-          producto_vet_id?: string | null
           observaciones?: string | null
           pagado_en?: string | null
           producto_id?: string | null
+          producto_vet_id?: string | null
           proveedor?: string | null
           rubro?: string
           soporte_path?: string | null
@@ -2836,6 +2895,13 @@ export type Database = {
             referencedColumns: ["id", "finca_id"]
           },
           {
+            foreignKeyName: "gastos_producto_vet_fk"
+            columns: ["producto_vet_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "productos_veterinarios"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
             foreignKeyName: "gastos_tercero_fk"
             columns: ["tercero_id", "finca_id"]
             isOneToOne: false
@@ -2858,6 +2924,176 @@ export type Database = {
           },
         ]
       }
+      geo_alias: {
+        Row: {
+          alias: string
+          codigo: string
+          pais: string
+        }
+        ComputedFields: never
+        Insert: {
+          alias: string
+          codigo: string
+          pais: string
+        }
+        Update: {
+          alias?: string
+          codigo?: string
+          pais?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "geo_alias_pais_codigo_fkey"
+            columns: ["pais", "codigo"]
+            isOneToOne: false
+            referencedRelation: "geo_divisiones"
+            referencedColumns: ["pais", "codigo"]
+          },
+        ]
+      }
+      geo_divisiones: {
+        Row: {
+          codigo: string
+          nivel: number
+          nombre: string
+          padre_codigo: string | null
+          pais: string
+          tipo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          codigo: string
+          nivel: number
+          nombre: string
+          padre_codigo?: string | null
+          pais: string
+          tipo?: string | null
+        }
+        Update: {
+          codigo?: string
+          nivel?: number
+          nombre?: string
+          padre_codigo?: string | null
+          pais?: string
+          tipo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "geo_divisiones_pais_fkey"
+            columns: ["pais"]
+            isOneToOne: false
+            referencedRelation: "geo_paises"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "geo_divisiones_pais_padre_codigo_fkey"
+            columns: ["pais", "padre_codigo"]
+            isOneToOne: false
+            referencedRelation: "geo_divisiones"
+            referencedColumns: ["pais", "codigo"]
+          },
+        ]
+      }
+      geo_paises: {
+        Row: {
+          activo: boolean
+          codigo: string
+          fuente: string
+          moneda_defecto: string
+          nivel1_nombre: string
+          nivel2_nombre: string
+          nombre: string
+          zona_horaria: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          codigo: string
+          fuente: string
+          moneda_defecto: string
+          nivel1_nombre: string
+          nivel2_nombre: string
+          nombre: string
+          zona_horaria: string
+        }
+        Update: {
+          activo?: boolean
+          codigo?: string
+          fuente?: string
+          moneda_defecto?: string
+          nivel1_nombre?: string
+          nivel2_nombre?: string
+          nombre?: string
+          zona_horaria?: string
+        }
+        Relationships: []
+      }
+      importaciones: {
+        Row: {
+          actualizados: number
+          archivo: string | null
+          cambios: NonNullable<Json>
+          creados: number
+          created_at: string
+          created_by: string | null
+          deshecha_en: string | null
+          deshecha_por: string | null
+          estado: string
+          finca_id: string
+          grupo: string | null
+          id: string
+          modo: string
+          omitidos: number
+          orden: number
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          actualizados?: number
+          archivo?: string | null
+          cambios?: NonNullable<Json>
+          creados?: number
+          created_at?: string
+          created_by?: string | null
+          deshecha_en?: string | null
+          deshecha_por?: string | null
+          estado?: string
+          finca_id: string
+          grupo?: string | null
+          id?: string
+          modo: string
+          omitidos?: number
+          orden?: never
+          tipo?: string
+        }
+        Update: {
+          actualizados?: number
+          archivo?: string | null
+          cambios?: NonNullable<Json>
+          creados?: number
+          created_at?: string
+          created_by?: string | null
+          deshecha_en?: string | null
+          deshecha_por?: string | null
+          estado?: string
+          finca_id?: string
+          grupo?: string | null
+          id?: string
+          modo?: string
+          omitidos?: number
+          orden?: never
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "importaciones_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       intentos_reclamo: {
         Row: {
           created_at: string
@@ -2866,6 +3102,7 @@ export type Database = {
           titular_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           encontrado: boolean
@@ -2890,74 +3127,8 @@ export type Database = {
           },
         ]
       }
-      importaciones: {
-        Row: {
-          grupo: string | null
-          orden: number
-          archivo: string | null
-          cambios: Json
-          created_at: string
-          created_by: string | null
-          creados: number
-          deshecha_en: string | null
-          deshecha_por: string | null
-          estado: string
-          actualizados: number
-          finca_id: string
-          id: string
-          modo: string
-          omitidos: number
-          tipo: string
-        }
-        Insert: {
-          grupo?: string | null
-          orden?: never
-          archivo?: string | null
-          cambios?: Json
-          created_at?: string
-          created_by?: string | null
-          creados?: number
-          deshecha_en?: string | null
-          deshecha_por?: string | null
-          estado?: string
-          actualizados?: number
-          finca_id: string
-          id?: string
-          modo: string
-          omitidos?: number
-          tipo?: string
-        }
-        Update: {
-          grupo?: string | null
-          orden?: never
-          archivo?: string | null
-          cambios?: Json
-          created_at?: string
-          created_by?: string | null
-          creados?: number
-          deshecha_en?: string | null
-          deshecha_por?: string | null
-          estado?: string
-          actualizados?: number
-          finca_id?: string
-          id?: string
-          modo?: string
-          omitidos?: number
-          tipo?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "importaciones_finca_id_fkey"
-            columns: ["finca_id"]
-            isOneToOne: false
-            referencedRelation: "fincas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       inventario_alimento_movimientos: {
         Row: {
-          importacion_id: string | null
           cantidad: number
           client_request_id: string | null
           created_at: string
@@ -2965,6 +3136,7 @@ export type Database = {
           fecha: string
           finca_id: string
           id: string
+          importacion_id: string | null
           lote_id: string | null
           motivo: string | null
           observaciones: string | null
@@ -2973,8 +3145,8 @@ export type Database = {
           ubicacion_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          importacion_id?: string | null
           cantidad: number
           client_request_id?: string | null
           created_at?: string
@@ -2982,6 +3154,7 @@ export type Database = {
           fecha: string
           finca_id: string
           id?: string
+          importacion_id?: string | null
           lote_id?: string | null
           motivo?: string | null
           observaciones?: string | null
@@ -2991,7 +3164,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          importacion_id?: string | null
           cantidad?: number
           client_request_id?: string | null
           created_at?: string
@@ -2999,6 +3171,7 @@ export type Database = {
           fecha?: string
           finca_id?: string
           id?: string
+          importacion_id?: string | null
           lote_id?: string | null
           motivo?: string | null
           observaciones?: string | null
@@ -3030,220 +3203,30 @@ export type Database = {
             referencedColumns: ["id", "finca_id"]
           },
           {
+            foreignKeyName: "inv_alimento_ubicacion_fk"
+            columns: ["ubicacion_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_ubicaciones"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
             foreignKeyName: "inventario_alimento_movimientos_finca_id_fkey"
             columns: ["finca_id"]
             isOneToOne: false
             referencedRelation: "fincas"
             referencedColumns: ["id"]
           },
-        ]
-      }
-      notificacion_envios: {
-        Row: {
-          clave: string
-          created_at: string
-          enviado_en: string | null
-          error: string | null
-          estado: string
-          finca_id: string
-          id: string
-          intentos: number
-          telegram_message_id: number | null
-          tipo: string
-          user_id: string
-        }
-        Insert: {
-          clave: string
-          created_at?: string
-          enviado_en?: string | null
-          error?: string | null
-          estado?: string
-          finca_id: string
-          id?: string
-          intentos?: number
-          telegram_message_id?: number | null
-          tipo: string
-          user_id: string
-        }
-        Update: {
-          clave?: string
-          created_at?: string
-          enviado_en?: string | null
-          error?: string | null
-          estado?: string
-          finca_id?: string
-          id?: string
-          intentos?: number
-          telegram_message_id?: number | null
-          tipo?: string
-          user_id?: string
-        }
-        Relationships: [
           {
-            foreignKeyName: "notificacion_envios_miembro_fk"
-            columns: ["finca_id", "user_id"]
+            foreignKeyName: "inventario_alimento_movimientos_importacion_fk"
+            columns: ["importacion_id", "finca_id"]
             isOneToOne: false
-            referencedRelation: "finca_miembros"
-            referencedColumns: ["finca_id", "user_id"]
-          },
-        ]
-      }
-      notificacion_preferencias: {
-        Row: {
-          activo: boolean
-          alertas: boolean
-          created_at: string
-          dias: number[]
-          finca_id: string
-          max_diarios: number
-          nivel_minimo: string
-          resumen: boolean
-          resumen_hora: string
-          semanal: boolean
-          silencio_desde: string
-          silencio_hasta: string
-          updated_at: string
-          updated_by: string | null
-          user_id: string
-        }
-        Insert: {
-          activo?: boolean
-          alertas?: boolean
-          created_at?: string
-          dias?: number[]
-          finca_id: string
-          max_diarios?: number
-          nivel_minimo?: string
-          resumen?: boolean
-          resumen_hora?: string
-          semanal?: boolean
-          silencio_desde?: string
-          silencio_hasta?: string
-          updated_at?: string
-          updated_by?: string | null
-          user_id: string
-        }
-        Update: {
-          activo?: boolean
-          alertas?: boolean
-          created_at?: string
-          dias?: number[]
-          finca_id?: string
-          max_diarios?: number
-          nivel_minimo?: string
-          resumen?: boolean
-          resumen_hora?: string
-          semanal?: boolean
-          silencio_desde?: string
-          silencio_hasta?: string
-          updated_at?: string
-          updated_by?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "notificacion_pref_miembro_fk"
-            columns: ["finca_id", "user_id"]
-            isOneToOne: false
-            referencedRelation: "finca_miembros"
-            referencedColumns: ["finca_id", "user_id"]
-          },
-        ]
-      }
-      telegram_vinculos: {
-        Row: {
-          chat_id: number | null
-          codigo_expira: string | null
-          codigo_hash: string | null
-          created_at: string
-          estado: string
-          finca_id: string
-          id: string
-          updated_at: string
-          user_id: string
-          vinculado_en: string | null
-        }
-        Insert: {
-          chat_id?: number | null
-          codigo_expira?: string | null
-          codigo_hash?: string | null
-          created_at?: string
-          estado?: string
-          finca_id: string
-          id?: string
-          updated_at?: string
-          user_id: string
-          vinculado_en?: string | null
-        }
-        Update: {
-          chat_id?: number | null
-          codigo_expira?: string | null
-          codigo_hash?: string | null
-          created_at?: string
-          estado?: string
-          finca_id?: string
-          id?: string
-          updated_at?: string
-          user_id?: string
-          vinculado_en?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "telegram_vinculos_miembro_fk"
-            columns: ["finca_id", "user_id"]
-            isOneToOne: false
-            referencedRelation: "finca_miembros"
-            referencedColumns: ["finca_id", "user_id"]
-          },
-        ]
-      }
-      tokens_ia: {
-        Row: {
-          creado_en: string
-          finca_id: string
-          huella: string
-          id: string
-          nombre: string
-          prefijo: string
-          revocado_en: string | null
-          ultimo_uso: string | null
-          user_id: string
-        }
-        Insert: {
-          creado_en?: string
-          finca_id: string
-          huella: string
-          id?: string
-          nombre: string
-          prefijo: string
-          revocado_en?: string | null
-          ultimo_uso?: string | null
-          user_id: string
-        }
-        Update: {
-          creado_en?: string
-          finca_id?: string
-          huella?: string
-          id?: string
-          nombre?: string
-          prefijo?: string
-          revocado_en?: string | null
-          ultimo_uso?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tokens_ia_miembro_fk"
-            columns: ["finca_id", "user_id"]
-            isOneToOne: false
-            referencedRelation: "finca_miembros"
-            referencedColumns: ["finca_id", "user_id"]
+            referencedRelation: "importaciones"
+            referencedColumns: ["id", "finca_id"]
           },
         ]
       }
       inventario_movimientos: {
         Row: {
-          importacion_id: string | null
           cantidad: number
           client_request_id: string | null
           created_at: string
@@ -3251,6 +3234,7 @@ export type Database = {
           fecha: string
           finca_id: string
           id: string
+          importacion_id: string | null
           lote: string | null
           motivo: string | null
           observaciones: string | null
@@ -3259,8 +3243,8 @@ export type Database = {
           updated_at: string
           vencimiento: string | null
         }
+        ComputedFields: never
         Insert: {
-          importacion_id?: string | null
           cantidad: number
           client_request_id?: string | null
           created_at?: string
@@ -3268,6 +3252,7 @@ export type Database = {
           fecha: string
           finca_id: string
           id?: string
+          importacion_id?: string | null
           lote?: string | null
           motivo?: string | null
           observaciones?: string | null
@@ -3277,7 +3262,6 @@ export type Database = {
           vencimiento?: string | null
         }
         Update: {
-          importacion_id?: string | null
           cantidad?: number
           client_request_id?: string | null
           created_at?: string
@@ -3285,6 +3269,7 @@ export type Database = {
           fecha?: string
           finca_id?: string
           id?: string
+          importacion_id?: string | null
           lote?: string | null
           motivo?: string | null
           observaciones?: string | null
@@ -3308,6 +3293,13 @@ export type Database = {
             referencedRelation: "fincas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "inventario_movimientos_importacion_fk"
+            columns: ["importacion_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "importaciones"
+            referencedColumns: ["id", "finca_id"]
+          },
         ]
       }
       invitaciones: {
@@ -3323,6 +3315,7 @@ export type Database = {
           rol: Database["public"]["Enums"]["rol_finca"]
           token: string
         }
+        ComputedFields: never
         Insert: {
           aceptada_en?: string | null
           aceptada_por?: string | null
@@ -3371,6 +3364,7 @@ export type Database = {
           parto_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           created_at?: string
@@ -3451,7 +3445,7 @@ export type Database = {
           created_at: string
           criadero: string | null
           criador_id: string | null
-          datos_origen: Json
+          datos_origen: NonNullable<Json>
           departamento_dane: string | null
           entidad: string
           especie: Database["public"]["Enums"]["especie"]
@@ -3480,6 +3474,7 @@ export type Database = {
           titular_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           chip: string
           color?: string | null
@@ -3488,7 +3483,7 @@ export type Database = {
           created_at?: string
           criadero?: string | null
           criador_id?: string | null
-          datos_origen?: Json
+          datos_origen?: NonNullable<Json>
           departamento_dane?: string | null
           entidad?: string
           especie: Database["public"]["Enums"]["especie"]
@@ -3525,7 +3520,7 @@ export type Database = {
           created_at?: string
           criadero?: string | null
           criador_id?: string | null
-          datos_origen?: Json
+          datos_origen?: NonNullable<Json>
           departamento_dane?: string | null
           entidad?: string
           especie?: Database["public"]["Enums"]["especie"]
@@ -3556,20 +3551,6 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "libro_genealogico_departamento_dane_fkey"
-            columns: ["departamento_dane"]
-            isOneToOne: false
-            referencedRelation: "divipola_departamentos"
-            referencedColumns: ["codigo"]
-          },
-          {
-            foreignKeyName: "libro_genealogico_municipio_dane_fkey"
-            columns: ["municipio_dane"]
-            isOneToOne: false
-            referencedRelation: "divipola_municipios"
-            referencedColumns: ["codigo"]
-          },
-          {
             foreignKeyName: "libro_genealogico_criador_id_fkey"
             columns: ["criador_id"]
             isOneToOne: false
@@ -3577,11 +3558,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "libro_genealogico_departamento_dane_fkey"
+            columns: ["departamento_dane"]
+            isOneToOne: false
+            referencedRelation: "divipola_departamentos"
+            referencedColumns: ["codigo"]
+          },
+          {
             foreignKeyName: "libro_genealogico_madre_id_fkey"
             columns: ["madre_id"]
             isOneToOne: false
             referencedRelation: "libro_genealogico"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "libro_genealogico_municipio_dane_fkey"
+            columns: ["municipio_dane"]
+            isOneToOne: false
+            referencedRelation: "divipola_municipios"
+            referencedColumns: ["codigo"]
           },
           {
             foreignKeyName: "libro_genealogico_padre_id_fkey"
@@ -3616,6 +3611,7 @@ export type Database = {
           id: string
           persona_juridica: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           documento_hash: string
@@ -3645,6 +3641,7 @@ export type Database = {
           nombre: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descripcion?: string | null
@@ -3685,6 +3682,7 @@ export type Database = {
           peso_meta_kg: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cerrado_en?: string | null
           client_request_id?: string | null
@@ -3737,6 +3735,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_request_id?: string | null
           created_at?: string
@@ -3790,6 +3789,7 @@ export type Database = {
           observaciones: string | null
           ubicacion_id: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           created_at?: string
@@ -3866,9 +3866,278 @@ export type Database = {
           },
         ]
       }
+      notificacion_envios: {
+        Row: {
+          clave: string
+          created_at: string
+          enviado_en: string | null
+          error: string | null
+          estado: string
+          finca_id: string
+          id: string
+          intentos: number
+          telegram_message_id: number | null
+          tipo: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          clave: string
+          created_at?: string
+          enviado_en?: string | null
+          error?: string | null
+          estado?: string
+          finca_id: string
+          id?: string
+          intentos?: number
+          telegram_message_id?: number | null
+          tipo: string
+          user_id: string
+        }
+        Update: {
+          clave?: string
+          created_at?: string
+          enviado_en?: string | null
+          error?: string | null
+          estado?: string
+          finca_id?: string
+          id?: string
+          intentos?: number
+          telegram_message_id?: number | null
+          tipo?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificacion_envios_miembro_fk"
+            columns: ["finca_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "finca_miembros"
+            referencedColumns: ["finca_id", "user_id"]
+          },
+        ]
+      }
+      notificacion_preferencias: {
+        Row: {
+          activo: boolean
+          alertas: boolean
+          created_at: string
+          dias: number[]
+          finca_id: string
+          max_diarios: number
+          nivel_minimo: string
+          resumen: boolean
+          resumen_hora: string
+          semanal: boolean
+          silencio_desde: string
+          silencio_hasta: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activo?: boolean
+          alertas?: boolean
+          created_at?: string
+          dias?: number[]
+          finca_id: string
+          max_diarios?: number
+          nivel_minimo?: string
+          resumen?: boolean
+          resumen_hora?: string
+          semanal?: boolean
+          silencio_desde?: string
+          silencio_hasta?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          activo?: boolean
+          alertas?: boolean
+          created_at?: string
+          dias?: number[]
+          finca_id?: string
+          max_diarios?: number
+          nivel_minimo?: string
+          resumen?: boolean
+          resumen_hora?: string
+          semanal?: boolean
+          silencio_desde?: string
+          silencio_hasta?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificacion_pref_miembro_fk"
+            columns: ["finca_id", "user_id"]
+            isOneToOne: true
+            referencedRelation: "finca_miembros"
+            referencedColumns: ["finca_id", "user_id"]
+          },
+        ]
+      }
+      novedades: {
+        Row: {
+          anestesia: string | null
+          animal_id: string | null
+          categoria: string | null
+          categoria_producto: string | null
+          client_request_id: string | null
+          cojera: number | null
+          compra_producto_id: string | null
+          compra_producto_nombre: string | null
+          created_at: string
+          created_by: string | null
+          enviada_por_nombre: string
+          estado: string
+          etapa: string | null
+          fecha: string
+          finca_id: string
+          grupo_compra: string | null
+          id: string
+          lote: string | null
+          motivo: string | null
+          observaciones: string | null
+          producto_id: string | null
+          producto_nombre: string | null
+          prueba: string | null
+          puntaje: number | null
+          resultado_prueba: string | null
+          revisada_en: string | null
+          revisada_por: string | null
+          tipo: string
+          tipo_evento: string | null
+          tipo_muestra: string | null
+          updated_at: string
+          via: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          anestesia?: string | null
+          animal_id?: string | null
+          categoria?: string | null
+          categoria_producto?: string | null
+          client_request_id?: string | null
+          cojera?: number | null
+          compra_producto_id?: string | null
+          compra_producto_nombre?: string | null
+          created_at?: string
+          created_by?: string | null
+          enviada_por_nombre: string
+          estado?: string
+          etapa?: string | null
+          fecha: string
+          finca_id: string
+          grupo_compra?: string | null
+          id?: string
+          lote?: string | null
+          motivo?: string | null
+          observaciones?: string | null
+          producto_id?: string | null
+          producto_nombre?: string | null
+          prueba?: string | null
+          puntaje?: number | null
+          resultado_prueba?: string | null
+          revisada_en?: string | null
+          revisada_por?: string | null
+          tipo: string
+          tipo_evento?: string | null
+          tipo_muestra?: string | null
+          updated_at?: string
+          via?: string | null
+        }
+        Update: {
+          anestesia?: string | null
+          animal_id?: string | null
+          categoria?: string | null
+          categoria_producto?: string | null
+          client_request_id?: string | null
+          cojera?: number | null
+          compra_producto_id?: string | null
+          compra_producto_nombre?: string | null
+          created_at?: string
+          created_by?: string | null
+          enviada_por_nombre?: string
+          estado?: string
+          etapa?: string | null
+          fecha?: string
+          finca_id?: string
+          grupo_compra?: string | null
+          id?: string
+          lote?: string | null
+          motivo?: string | null
+          observaciones?: string | null
+          producto_id?: string | null
+          producto_nombre?: string | null
+          prueba?: string | null
+          puntaje?: number | null
+          resultado_prueba?: string | null
+          revisada_en?: string | null
+          revisada_por?: string | null
+          tipo?: string
+          tipo_evento?: string | null
+          tipo_muestra?: string | null
+          updated_at?: string
+          via?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "novedades_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "animales"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "novedades_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_pediluvio_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "novedades_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_podologia_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "novedades_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_repro_hembras"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "novedades_compra_producto_fk"
+            columns: ["compra_producto_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "finca_productos"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "novedades_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "novedades_producto_fk"
+            columns: ["producto_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "productos_veterinarios"
+            referencedColumns: ["id", "finca_id"]
+          },
+        ]
+      }
       ordenos: {
         Row: {
-          importacion_id: string | null
           animal_id: string
           client_request_id: string | null
           cmt: string | null
@@ -3879,6 +4148,7 @@ export type Database = {
           finca_id: string
           grasa_pct: number | null
           id: string
+          importacion_id: string | null
           jornada: string
           lactancia_id: string | null
           litros: number
@@ -3888,8 +4158,8 @@ export type Database = {
           rcs_miles_ml: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          importacion_id?: string | null
           animal_id: string
           client_request_id?: string | null
           cmt?: string | null
@@ -3900,6 +4170,7 @@ export type Database = {
           finca_id: string
           grasa_pct?: number | null
           id?: string
+          importacion_id?: string | null
           jornada: string
           lactancia_id?: string | null
           litros: number
@@ -3910,7 +4181,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          importacion_id?: string | null
           animal_id?: string
           client_request_id?: string | null
           cmt?: string | null
@@ -3921,6 +4191,7 @@ export type Database = {
           finca_id?: string
           grasa_pct?: number | null
           id?: string
+          importacion_id?: string | null
           jornada?: string
           lactancia_id?: string | null
           litros?: number
@@ -3967,6 +4238,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "ordenos_importacion_fk"
+            columns: ["importacion_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "importaciones"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
             foreignKeyName: "ordenos_lactancia_fk"
             columns: ["lactancia_id", "finca_id"]
             isOneToOne: false
@@ -4004,6 +4282,7 @@ export type Database = {
           vence_antes: string | null
           vence_despues: string
         }
+        ComputedFields: never
         Insert: {
           activada_antes?: string | null
           anulado_en?: string | null
@@ -4077,10 +4356,11 @@ export type Database = {
           valor_base: number
           valor_pago: number | null
         }
+        ComputedFields: never
         Insert: {
           cantidad: number
           client_request_id?: string | null
-          costo_total?: number | null
+          costo_total?: never
           created_at?: string
           created_by?: string | null
           factor?: number
@@ -4095,12 +4375,12 @@ export type Database = {
           soporte_pila?: string | null
           updated_at?: string
           valor_base: number
-          valor_pago?: number | null
+          valor_pago?: never
         }
         Update: {
           cantidad?: number
           client_request_id?: string | null
-          costo_total?: number | null
+          costo_total?: never
           created_at?: string
           created_by?: string | null
           factor?: number
@@ -4115,7 +4395,7 @@ export type Database = {
           soporte_pila?: string | null
           updated_at?: string
           valor_base?: number
-          valor_pago?: number | null
+          valor_pago?: never
         }
         Relationships: [
           {
@@ -4148,6 +4428,7 @@ export type Database = {
           proteina_max_pct: number | null
           proteina_min_pct: number | null
         }
+        ComputedFields: never
         Insert: {
           ciclo_estral_dias: number
           especie: Database["public"]["Enums"]["especie"]
@@ -4195,6 +4476,7 @@ export type Database = {
           resultado: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           categoria: string
@@ -4295,6 +4577,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           asistido_por?: string | null
           causa_aborto?: string | null
@@ -4396,6 +4679,7 @@ export type Database = {
           telefono: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           codigo_referido?: string | null
           created_at?: string
@@ -4432,91 +4716,92 @@ export type Database = {
       }
       personal: {
         Row: {
-          es_veterinario: boolean
           acreditaciones: string | null
+          activo: boolean
+          cargo: string | null
+          correo: string | null
+          created_at: string
           curso_manipulacion: boolean | null
           curso_manipulacion_vence: string | null
+          es_veterinario: boolean
           especialidades: string[]
           experiencia_anios: number | null
+          fecha_ingreso: string | null
+          fecha_retiro: string | null
+          finca_id: string
+          forma_pago: string
           formacion: string | null
+          id: string
           labor_principal: string | null
+          nombre: string
+          observaciones: string | null
+          rol: Database["public"]["Enums"]["rol_finca"] | null
           tarjeta_profesional: string | null
           telefono: string | null
           tipo_contador: string | null
           tipo_ordeno: string | null
           turno_ordeno: string | null
-          activo: boolean
-          cargo: string | null
-          correo: string | null
-          created_at: string
-          fecha_ingreso: string | null
-          fecha_retiro: string | null
-          finca_id: string
-          forma_pago: string
-          id: string
-          nombre: string
-          observaciones: string | null
-          rol: Database["public"]["Enums"]["rol_finca"] | null
           updated_at: string
           valor_base: number
           vinculacion: string
         }
+        ComputedFields: never
         Insert: {
-          es_veterinario?: boolean
           acreditaciones?: string | null
+          activo?: boolean
+          cargo?: string | null
+          correo?: string | null
+          created_at?: string
           curso_manipulacion?: boolean | null
           curso_manipulacion_vence?: string | null
+          es_veterinario?: boolean
           especialidades?: string[]
           experiencia_anios?: number | null
+          fecha_ingreso?: string | null
+          fecha_retiro?: string | null
+          finca_id: string
+          forma_pago: string
           formacion?: string | null
+          id?: string
           labor_principal?: string | null
+          nombre: string
+          observaciones?: string | null
+          rol?: Database["public"]["Enums"]["rol_finca"] | null
           tarjeta_profesional?: string | null
           telefono?: string | null
           tipo_contador?: string | null
           tipo_ordeno?: string | null
           turno_ordeno?: string | null
-          activo?: boolean
-          cargo?: string | null
-          correo?: string | null
-          created_at?: string
-          fecha_ingreso?: string | null
-          fecha_retiro?: string | null
-          finca_id: string
-          forma_pago: string
-          id?: string
-          nombre: string
-          observaciones?: string | null
-          rol?: Database["public"]["Enums"]["rol_finca"] | null
           updated_at?: string
           valor_base: number
           vinculacion: string
         }
         Update: {
-          es_veterinario?: boolean
           acreditaciones?: string | null
+          activo?: boolean
+          cargo?: string | null
+          correo?: string | null
+          created_at?: string
           curso_manipulacion?: boolean | null
           curso_manipulacion_vence?: string | null
+          es_veterinario?: boolean
           especialidades?: string[]
           experiencia_anios?: number | null
+          fecha_ingreso?: string | null
+          fecha_retiro?: string | null
+          finca_id?: string
+          forma_pago?: string
           formacion?: string | null
+          id?: string
           labor_principal?: string | null
+          nombre?: string
+          observaciones?: string | null
+          rol?: Database["public"]["Enums"]["rol_finca"] | null
           tarjeta_profesional?: string | null
           telefono?: string | null
           tipo_contador?: string | null
           tipo_ordeno?: string | null
           turno_ordeno?: string | null
-          activo?: boolean
-          cargo?: string | null
-          correo?: string | null
-          created_at?: string
-          fecha_ingreso?: string | null
-          fecha_retiro?: string | null
-          finca_id?: string
-          forma_pago?: string
-          id?: string
-          nombre?: string
-          observaciones?: string | null
-          rol?: Database["public"]["Enums"]["rol_finca"] | null
           updated_at?: string
           valor_base?: number
           vinculacion?: string
@@ -4533,7 +4818,6 @@ export type Database = {
       }
       pesajes: {
         Row: {
-          importacion_id: string | null
           animal_id: string
           client_request_id: string | null
           condicion_corporal: number | null
@@ -4542,13 +4826,14 @@ export type Database = {
           fecha: string
           finca_id: string
           id: string
+          importacion_id: string | null
           observaciones: string | null
           peso_kg: number
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          importacion_id?: string | null
           animal_id: string
           client_request_id?: string | null
           condicion_corporal?: number | null
@@ -4557,13 +4842,13 @@ export type Database = {
           fecha?: string
           finca_id: string
           id?: string
+          importacion_id?: string | null
           observaciones?: string | null
           peso_kg: number
           tipo?: string
           updated_at?: string
         }
         Update: {
-          importacion_id?: string | null
           animal_id?: string
           client_request_id?: string | null
           condicion_corporal?: number | null
@@ -4572,6 +4857,7 @@ export type Database = {
           fecha?: string
           finca_id?: string
           id?: string
+          importacion_id?: string | null
           observaciones?: string | null
           peso_kg?: number
           tipo?: string
@@ -4613,6 +4899,13 @@ export type Database = {
             referencedRelation: "fincas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "pesajes_importacion_fk"
+            columns: ["importacion_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "importaciones"
+            referencedColumns: ["id", "finca_id"]
+          },
         ]
       }
       plataforma_admins: {
@@ -4620,6 +4913,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id: string
@@ -4632,12 +4926,12 @@ export type Database = {
       }
       productos_veterinarios: {
         Row: {
-          importacion_id: string | null
           activo: boolean
           contenido_presentacion: number | null
           created_at: string
           finca_id: string
           id: string
+          importacion_id: string | null
           nombre: string
           presentacion: string | null
           registro_ica: string | null
@@ -4648,13 +4942,14 @@ export type Database = {
           unidad_dosis: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          importacion_id?: string | null
           activo?: boolean
           contenido_presentacion?: number | null
           created_at?: string
           finca_id: string
           id?: string
+          importacion_id?: string | null
           nombre: string
           presentacion?: string | null
           registro_ica?: string | null
@@ -4666,12 +4961,12 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          importacion_id?: string | null
           activo?: boolean
           contenido_presentacion?: number | null
           created_at?: string
           finca_id?: string
           id?: string
+          importacion_id?: string | null
           nombre?: string
           presentacion?: string | null
           registro_ica?: string | null
@@ -4690,6 +4985,13 @@ export type Database = {
             referencedRelation: "fincas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "productos_veterinarios_importacion_fk"
+            columns: ["importacion_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "importaciones"
+            referencedColumns: ["id", "finca_id"]
+          },
         ]
       }
       programa_sanitario_animales: {
@@ -4699,6 +5001,7 @@ export type Database = {
           finca_id: string
           programa_id: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           evento_id?: string | null
@@ -4804,6 +5107,7 @@ export type Database = {
           updated_at: string
           via: string | null
         }
+        ComputedFields: never
         Insert: {
           cancelado_en?: string | null
           client_request_id?: string | null
@@ -4861,7 +5165,7 @@ export type Database = {
       }
       proyecciones: {
         Row: {
-          ajustes: Json
+          ajustes: NonNullable<Json>
           created_at: string
           created_by: string | null
           finca_id: string
@@ -4870,8 +5174,9 @@ export type Database = {
           nombre: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          ajustes?: Json
+          ajustes?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           finca_id: string
@@ -4881,7 +5186,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          ajustes?: Json
+          ajustes?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           finca_id?: string
@@ -4916,6 +5221,7 @@ export type Database = {
           soporte_path: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animal_id: string
           client_request_id?: string | null
@@ -4992,6 +5298,7 @@ export type Database = {
           id: number
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           aptitud?: Database["public"]["Enums"]["vocacion_animal"] | null
           cobertura?: string | null
@@ -5014,6 +5321,7 @@ export type Database = {
           especie: Database["public"]["Enums"]["especie"]
           raza_id: number
         }
+        ComputedFields: never
         Insert: {
           alias: string
           especie: Database["public"]["Enums"]["especie"]
@@ -5051,6 +5359,7 @@ export type Database = {
           reproductor_meses_viejo: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -5114,6 +5423,7 @@ export type Database = {
           telefono: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           chip: string
           condiciones?: string | null
@@ -5176,11 +5486,11 @@ export type Database = {
           client_request_id: string | null
           created_at: string
           created_by: string | null
+          embrion_codigo: string | null
           fecha: string
           finca_id: string
           hembra_id: string
           id: string
-          embrion_codigo: string | null
           macho_externo: string | null
           macho_id: string | null
           madre_genetica_externa: string | null
@@ -5189,19 +5499,20 @@ export type Database = {
           responsable: string | null
           semen_lote: string | null
           tecnica_inseminacion: string | null
-          tipo_transferencia: string | null
           tipo: string
+          tipo_transferencia: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_request_id?: string | null
           created_at?: string
           created_by?: string | null
+          embrion_codigo?: string | null
           fecha?: string
           finca_id: string
           hembra_id: string
           id?: string
-          embrion_codigo?: string | null
           macho_externo?: string | null
           macho_id?: string | null
           madre_genetica_externa?: string | null
@@ -5210,19 +5521,19 @@ export type Database = {
           responsable?: string | null
           semen_lote?: string | null
           tecnica_inseminacion?: string | null
-          tipo_transferencia?: string | null
           tipo: string
+          tipo_transferencia?: string | null
           updated_at?: string
         }
         Update: {
           client_request_id?: string | null
           created_at?: string
           created_by?: string | null
+          embrion_codigo?: string | null
           fecha?: string
           finca_id?: string
           hembra_id?: string
           id?: string
-          embrion_codigo?: string | null
           macho_externo?: string | null
           macho_id?: string | null
           madre_genetica_externa?: string | null
@@ -5231,8 +5542,8 @@ export type Database = {
           responsable?: string | null
           semen_lote?: string | null
           tecnica_inseminacion?: string | null
-          tipo_transferencia?: string | null
           tipo?: string
+          tipo_transferencia?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -5299,6 +5610,34 @@ export type Database = {
             referencedRelation: "v_repro_hembras"
             referencedColumns: ["animal_id", "finca_id"]
           },
+          {
+            foreignKeyName: "servicios_madre_genetica_fk"
+            columns: ["madre_genetica_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "animales"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "servicios_madre_genetica_fk"
+            columns: ["madre_genetica_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_pediluvio_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "servicios_madre_genetica_fk"
+            columns: ["madre_genetica_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_podologia_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "servicios_madre_genetica_fk"
+            columns: ["madre_genetica_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_repro_hembras"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
         ]
       }
       solicitudes_plan: {
@@ -5313,6 +5652,7 @@ export type Database = {
           plan_nuevo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           atendida_en?: string | null
           created_at?: string
@@ -5361,6 +5701,7 @@ export type Database = {
           titular_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           animales_disponibles?: number
           animales_importados?: number | null
@@ -5408,9 +5749,101 @@ export type Database = {
           },
         ]
       }
+      telegram_vinculos: {
+        Row: {
+          chat_id: number | null
+          codigo_expira: string | null
+          codigo_hash: string | null
+          created_at: string
+          estado: string
+          finca_id: string
+          id: string
+          updated_at: string
+          user_id: string
+          vinculado_en: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id?: number | null
+          codigo_expira?: string | null
+          codigo_hash?: string | null
+          created_at?: string
+          estado?: string
+          finca_id: string
+          id?: string
+          updated_at?: string
+          user_id: string
+          vinculado_en?: string | null
+        }
+        Update: {
+          chat_id?: number | null
+          codigo_expira?: string | null
+          codigo_hash?: string | null
+          created_at?: string
+          estado?: string
+          finca_id?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          vinculado_en?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_vinculos_miembro_fk"
+            columns: ["finca_id", "user_id"]
+            isOneToOne: true
+            referencedRelation: "finca_miembros"
+            referencedColumns: ["finca_id", "user_id"]
+          },
+        ]
+      }
+      tokens_ia: {
+        Row: {
+          creado_en: string
+          finca_id: string
+          huella: string
+          id: string
+          nombre: string
+          prefijo: string
+          revocado_en: string | null
+          ultimo_uso: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          creado_en?: string
+          finca_id: string
+          huella: string
+          id?: string
+          nombre: string
+          prefijo: string
+          revocado_en?: string | null
+          ultimo_uso?: string | null
+          user_id: string
+        }
+        Update: {
+          creado_en?: string
+          finca_id?: string
+          huella?: string
+          id?: string
+          nombre?: string
+          prefijo?: string
+          revocado_en?: string | null
+          ultimo_uso?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tokens_ia_miembro_fk"
+            columns: ["finca_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "finca_miembros"
+            referencedColumns: ["finca_id", "user_id"]
+          },
+        ]
+      }
       ubicaciones: {
         Row: {
-          importacion_id: string | null
           activa: boolean
           agua: boolean
           area_m2: number | null
@@ -5421,6 +5854,7 @@ export type Database = {
           dias_ocupacion_max: number
           finca_id: string
           id: string
+          importacion_id: string | null
           nombre: string
           observaciones: string | null
           piso: string | null
@@ -5428,8 +5862,8 @@ export type Database = {
           updated_at: string
           uso: string
         }
+        ComputedFields: never
         Insert: {
-          importacion_id?: string | null
           activa?: boolean
           agua?: boolean
           area_m2?: number | null
@@ -5440,6 +5874,7 @@ export type Database = {
           dias_ocupacion_max?: number
           finca_id: string
           id?: string
+          importacion_id?: string | null
           nombre: string
           observaciones?: string | null
           piso?: string | null
@@ -5448,7 +5883,6 @@ export type Database = {
           uso?: string
         }
         Update: {
-          importacion_id?: string | null
           activa?: boolean
           agua?: boolean
           area_m2?: number | null
@@ -5459,6 +5893,7 @@ export type Database = {
           dias_ocupacion_max?: number
           finca_id?: string
           id?: string
+          importacion_id?: string | null
           nombre?: string
           observaciones?: string | null
           piso?: string | null
@@ -5474,6 +5909,13 @@ export type Database = {
             referencedRelation: "fincas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "ubicaciones_importacion_fk"
+            columns: ["importacion_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "importaciones"
+            referencedColumns: ["id", "finca_id"]
+          },
         ]
       }
       ventas: {
@@ -5487,6 +5929,8 @@ export type Database = {
           fecha: string
           finca_id: string
           id: string
+          iva_tarifa: number | null
+          iva_valor: number | null
           observaciones: string | null
           precio_unitario: number
           producto_id: string
@@ -5494,9 +5938,8 @@ export type Database = {
           unidad: string | null
           updated_at: string
           valor_total: number | null
-          iva_tarifa: number | null
-          iva_valor: number | null
         }
+        ComputedFields: never
         Insert: {
           cantidad: number
           client_request_id?: string | null
@@ -5507,15 +5950,15 @@ export type Database = {
           fecha: string
           finca_id: string
           id?: string
+          iva_tarifa?: number | null
+          iva_valor?: never
           observaciones?: string | null
           precio_unitario: number
           producto_id: string
           tercero_id?: string | null
           unidad?: string | null
           updated_at?: string
-          valor_total?: number | null
-          iva_tarifa?: number | null
-          iva_valor?: number | null
+          valor_total?: never
         }
         Update: {
           cantidad?: number
@@ -5527,15 +5970,15 @@ export type Database = {
           fecha?: string
           finca_id?: string
           id?: string
+          iva_tarifa?: number | null
+          iva_valor?: never
           observaciones?: string | null
           precio_unitario?: number
           producto_id?: string
           tercero_id?: string | null
           unidad?: string | null
           updated_at?: string
-          valor_total?: number | null
-          iva_tarifa?: number | null
-          iva_valor?: number | null
+          valor_total?: never
         }
         Relationships: [
           {
@@ -5580,6 +6023,7 @@ export type Database = {
           rcs_miles_ml: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "analisis_leche_animal_fk"
@@ -5642,6 +6086,7 @@ export type Database = {
           tipo_baja: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           client_request_id?: string | null
@@ -5733,6 +6178,55 @@ export type Database = {
           },
         ]
       }
+      v_coprologico_animal: {
+        Row: {
+          animal_id: string | null
+          desparasitado_en: string | null
+          examen_id: string | null
+          finca_id: string | null
+          hpg: number | null
+          opg: number | null
+          ultima_fecha: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "coprologico_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "animales"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "coprologico_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_pediluvio_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "coprologico_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_podologia_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "coprologico_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_repro_hembras"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "examenes_coprologicos_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       v_cuarentena_alerta: {
         Row: {
           animal_id: string | null
@@ -5742,6 +6236,7 @@ export type Database = {
           situacion: string | null
           ubicacion_id: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       v_empadronamientos: {
@@ -5767,6 +6262,7 @@ export type Database = {
           peso_min_kg: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           cc_min?: number | null
           cerrado_en?: string | null
@@ -5821,17 +6317,52 @@ export type Database = {
           },
         ]
       }
-      v_coprologico_animal: {
+      v_esquila_animal: {
         Row: {
           animal_id: string | null
-          desparasitado_en: string | null
-          examen_id: string | null
+          esquilas: number | null
           finca_id: string | null
-          hpg: number | null
-          opg: number | null
           ultima_fecha: string | null
+          vellon_total_kg: number | null
         }
-        Relationships: []
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "esquila_animales_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "animales"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "esquila_animales_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_pediluvio_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "esquila_animales_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_podologia_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "esquila_animales_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_repro_hembras"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "esquila_animales_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       v_eventos_animal: {
         Row: {
@@ -5852,6 +6383,7 @@ export type Database = {
           tipo: string | null
           unidad_dosis: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "eventos_sanitarios_finca_id_fkey"
@@ -5885,6 +6417,7 @@ export type Database = {
           tipo: string | null
           unidad_dosis: string | null
         }
+        ComputedFields: never
         Insert: {
           animales?: never
           created_at?: string | null
@@ -5895,6 +6428,7 @@ export type Database = {
           fin_retiro_leche?: string | null
           finca_id?: string | null
           id?: string | null
+          lote_producto?: string | null
           primer_animal?: never
           primer_animal_id?: never
           producto_id?: string | null
@@ -5916,6 +6450,7 @@ export type Database = {
           fin_retiro_leche?: string | null
           finca_id?: string | null
           id?: string | null
+          lote_producto?: string | null
           primer_animal?: never
           primer_animal_id?: never
           producto_id?: string | null
@@ -5953,6 +6488,7 @@ export type Database = {
           puntaje: number | null
           ultima_fecha: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "evaluaciones_famacha_finca_id_fkey"
@@ -6005,6 +6541,7 @@ export type Database = {
           pico_diario: number | null
           promedio_diario: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "lactancias_animal_fk"
@@ -6043,31 +6580,6 @@ export type Database = {
           },
         ]
       }
-      v_esquila_animal: {
-        Row: {
-          animal_id: string | null
-          esquilas: number | null
-          finca_id: string | null
-          ultima_fecha: string | null
-          vellon_total_kg: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "esquila_animales_animal_fk"
-            columns: ["animal_id", "finca_id"]
-            isOneToOne: false
-            referencedRelation: "animales"
-            referencedColumns: ["id", "finca_id"]
-          },
-          {
-            foreignKeyName: "esquila_animales_finca_id_fkey"
-            columns: ["finca_id"]
-            isOneToOne: false
-            referencedRelation: "fincas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       v_palmares_animal: {
         Row: {
           animal_id: string | null
@@ -6077,6 +6589,7 @@ export type Database = {
           participaciones: number | null
           premios: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "participaciones_animal_fk"
@@ -6124,6 +6637,7 @@ export type Database = {
           participaciones: number | null
           premios: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "participaciones_feria_finca_id_fkey"
@@ -6140,6 +6654,7 @@ export type Database = {
           finca_id: string | null
           ultima_fecha: string | null
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           finca_id?: string | null
@@ -6162,9 +6677,9 @@ export type Database = {
       }
       v_peso_animal: {
         Row: {
+          animal_id: string | null
           anterior_fecha: string | null
           anterior_peso_kg: number | null
-          animal_id: string | null
           condicion_corporal: number | null
           fecha_condicion: string | null
           finca_id: string | null
@@ -6172,7 +6687,44 @@ export type Database = {
           ultima_fecha: string | null
           ultimo_peso_kg: number | null
         }
-        Relationships: []
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "pesajes_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "animales"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "pesajes_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_pediluvio_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "pesajes_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_podologia_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "pesajes_animal_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_repro_hembras"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "pesajes_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       v_podologia_animal: {
         Row: {
@@ -6180,6 +6732,7 @@ export type Database = {
           finca_id: string | null
           ultima_fecha: string | null
         }
+        ComputedFields: never
         Insert: {
           animal_id?: string | null
           finca_id?: string | null
@@ -6211,6 +6764,7 @@ export type Database = {
           litros_tanque: number | null
           litros_total: number | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "ordenos_animal_fk"
@@ -6286,6 +6840,7 @@ export type Database = {
           updated_at: string | null
           via: string | null
         }
+        ComputedFields: never
         Insert: {
           animales?: never
           aplicados?: never
@@ -6364,6 +6919,7 @@ export type Database = {
           rcs_miles_ml: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "analisis_leche_animal_fk"
@@ -6422,6 +6978,7 @@ export type Database = {
           ultimo_parto: string | null
           ultimo_servicio: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "animales_finca_id_fkey"
@@ -6442,6 +6999,7 @@ export type Database = {
           proxima_fecha: string | null
           tipo: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "esa_animal_fk"
@@ -6499,6 +7057,7 @@ export type Database = {
           tipo: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "servicios_finca_id_fkey"
@@ -6591,6 +7150,7 @@ export type Database = {
           updated_at: string | null
           uso: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "ubicaciones_finca_id_fkey"
@@ -6603,14 +7163,18 @@ export type Database = {
       }
     }
     Functions: {
-      geo_codigos: { Args: { p_pais: string; p_nivel1: string; p_nivel2: string }; Returns: { nivel1_codigo: string | null; nivel2_codigo: string | null }[] }
-      geo_normalizar: { Args: { p_texto: string }; Returns: string }
-      divipola_codigos: { Args: { p_departamento: string; p_municipio: string }; Returns: { departamento_dane: string | null; municipio_dane: string | null }[] }
       aceptar_invitacion: { Args: { p_token: string }; Returns: string }
-      invitar_persona: { Args: { p_finca: string; p_persona: string; p_email: string; p_rol: string }; Returns: string }
-      renovar_invitacion: { Args: { p_id: string }; Returns: string }
-      invitacion_resumen: { Args: { p_token: string }; Returns: { email: string; rol: Database["public"]["Enums"]["rol_finca"]; finca_nombre: string }[] }
-      invitacion_publica: { Args: { p_token: string }; Returns: { email: string; rol: Database["public"]["Enums"]["rol_finca"]; finca_nombre: string }[] }
+      actualizar_esquila: {
+        Args: {
+          p_costo: number
+          p_esquila: string
+          p_esquilador: string
+          p_fecha: string
+          p_notas: string
+          p_pesos: Json
+        }
+        Returns: undefined
+      }
       admin_activar_plan_finca: {
         Args: { p_finca: string; p_periodo?: string; p_plan: string }
         Returns: string
@@ -6623,8 +7187,60 @@ export type Database = {
         Args: { p_finca: string; p_plan: string }
         Returns: number
       }
+      admin_bot_agregar_nota: {
+        Args: { p_id: string; p_texto: string }
+        Returns: string
+      }
+      admin_bot_cambiar_estado: {
+        Args: { p_estado: string; p_id: string }
+        Returns: undefined
+      }
+      admin_bot_contacto: { Args: { p_id: string }; Returns: Json }
+      admin_bot_contactos: {
+        Args: {
+          p_buscar?: string
+          p_cantidad?: number
+          p_desde?: number
+          p_estado?: string
+        }
+        Returns: {
+          canal_origen: string
+          celular: string
+          con_plan: boolean
+          cuenta_email: string
+          estado: string
+          id: string
+          nombre: string
+          preguntas: number
+          primera_vez: string
+          total: number
+          ultima_vez: string
+          vinculo: string
+        }[]
+      }
+      admin_bot_mensajes: {
+        Args: { p_cantidad?: number; p_contacto: string; p_desde?: number }
+        Returns: {
+          canal: string
+          conversacion: string
+          created_at: string
+          error: string
+          id: string
+          inicio_conversacion: boolean
+          pregunta: string
+          respondida_en: string
+          respuesta: string
+          resultado: string
+          total: number
+        }[]
+      }
+      admin_bot_resumen: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_bot_vincular: {
+        Args: { p_correo: string; p_id: string }
+        Returns: undefined
+      }
       admin_cobranza: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           cuenta_pruebas: boolean
           dias_restantes: number
@@ -6657,7 +7273,7 @@ export type Database = {
         Returns: undefined
       }
       admin_fincas_por_activar: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           aviso_pago_en: string
           correo: string
@@ -6667,6 +7283,10 @@ export type Database = {
           numero_finca: number
           periodo: string
         }[]
+      }
+      admin_guardar_notificaciones: {
+        Args: { p_datos: Json; p_finca: string; p_user: string }
+        Returns: undefined
       }
       admin_listar_auditoria: {
         Args: { p_cantidad?: number; p_desde?: number }
@@ -6682,7 +7302,7 @@ export type Database = {
         }[]
       }
       admin_listar_comisiones: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           desde: string
           meses: number
@@ -6693,7 +7313,7 @@ export type Database = {
         }[]
       }
       admin_listar_fincas: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           animales_activos: number
           creada_en: string
@@ -6753,6 +7373,27 @@ export type Database = {
         Args: { p_correo: string; p_exenta: boolean }
         Returns: number
       }
+      admin_notificaciones: {
+        Args: { p_finca: string }
+        Returns: {
+          activo: boolean
+          alertas: boolean
+          dias: number[]
+          email: string
+          max_diarios: number
+          nivel_minimo: string
+          nombre: string
+          resumen: boolean
+          resumen_hora: string
+          rol: string
+          semanal: boolean
+          silencio_desde: string
+          silencio_hasta: string
+          user_id: string
+          vinculado_en: string
+          vinculo: string
+        }[]
+      }
       admin_previsualizar_activacion: {
         Args: { p_finca: string; p_periodo: string; p_plan: string }
         Returns: {
@@ -6770,13 +7411,13 @@ export type Database = {
         Args: { p_email: string }
         Returns: boolean
       }
-      admin_resumen: { Args: never; Returns: Json }
+      admin_resumen: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_revertir_importacion: {
         Args: { p_solicitud: string }
         Returns: number
       }
       admin_solicitudes_plan: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           correo: string
           creada_en: string
@@ -6791,7 +7432,7 @@ export type Database = {
         }[]
       }
       admin_vigencias: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           cuenta_pruebas: boolean
           estado: string
@@ -6810,6 +7451,19 @@ export type Database = {
           p_num_hembras: number
         }
         Returns: string
+      }
+      agregar_veterinario: {
+        Args: {
+          p_finca: string
+          p_nombre: string
+          p_tarjeta: string
+          p_telefono: string
+        }
+        Returns: {
+          id: string
+          nombre: string
+          tarjeta_profesional: string
+        }[]
       }
       ancestros_comunes: {
         Args: { p_hembra: string; p_macho: string; p_max_gen?: number }
@@ -6839,7 +7493,36 @@ export type Database = {
           sexo: string
         }[]
       }
+      anular_esquila: { Args: { p_esquila: string }; Returns: undefined }
       asegurar_ajustes_finca: { Args: { p_finca: string }; Returns: undefined }
+      bot_guardar_respuesta: {
+        Args: { p_error?: string; p_mensaje: string; p_respuesta: string }
+        Returns: boolean
+      }
+      bot_identificar: {
+        Args: {
+          p_aviso_version?: string
+          p_canal: string
+          p_celular?: string
+          p_nombre?: string
+          p_user?: string
+        }
+        Returns: Json
+      }
+      bot_pasar_a_persona: {
+        Args: { p_contacto: string; p_motivo: string }
+        Returns: undefined
+      }
+      bot_reservar_pregunta: {
+        Args: {
+          p_canal: string
+          p_client_request_id?: string
+          p_contacto: string
+          p_conversacion: string
+          p_pregunta: string
+        }
+        Returns: Json
+      }
       canales_resumen: {
         Args: { p_finca: string }
         Returns: {
@@ -6910,6 +7593,10 @@ export type Database = {
       }
       completitud_pedigri_libro: {
         Args: { p_generaciones?: number; p_libro: string }
+        Returns: number
+      }
+      corregir_crias: {
+        Args: { p_crias: Json; p_finca: string; p_parto: string }
         Returns: number
       }
       costos_depreciacion: {
@@ -7032,6 +7719,19 @@ export type Database = {
           rubro: string
         }[]
       }
+      definir_cobertura: {
+        Args: { p_animales: string[]; p_cobertura: string; p_finca: string }
+        Returns: number
+      }
+      deshacer_grupo: { Args: { p_grupo: string }; Returns: Json }
+      deshacer_importacion: { Args: { p_importacion: string }; Returns: Json }
+      divipola_codigos: {
+        Args: { p_departamento: string; p_municipio: string }
+        Returns: {
+          departamento_dane: string
+          municipio_dane: string
+        }[]
+      }
       editar_movimiento: {
         Args: {
           p_desde: string
@@ -7109,6 +7809,27 @@ export type Database = {
           sobre_umbral: boolean
         }[]
       }
+      equipo_notificaciones: {
+        Args: { p_finca: string }
+        Returns: {
+          activo: boolean
+          alertas: boolean
+          dias: number[]
+          email: string
+          max_diarios: number
+          nivel_minimo: string
+          nombre: string
+          resumen: boolean
+          resumen_hora: string
+          rol: string
+          semanal: boolean
+          silencio_desde: string
+          silencio_hasta: string
+          user_id: string
+          vinculado_en: string
+          vinculo: string
+        }[]
+      }
       estado_vigencia_finca: { Args: { p_finca: string }; Returns: string }
       explicar_cruza: {
         Args: { p_hembra: string; p_macho: string }
@@ -7132,6 +7853,14 @@ export type Database = {
           ruta_padre: Json
         }[]
       }
+      geo_codigos: {
+        Args: { p_nivel1: string; p_nivel2: string; p_pais: string }
+        Returns: {
+          nivel1_codigo: string
+          nivel2_codigo: string
+        }[]
+      }
+      geo_normalizar: { Args: { p_texto: string }; Returns: string }
       guardar_evento_sanitario: {
         Args: {
           p_animales: string[]
@@ -7151,27 +7880,6 @@ export type Database = {
         }
         Returns: string
       }
-      equipo_notificaciones: {
-        Args: { p_finca: string }
-        Returns: {
-          activo: boolean
-          alertas: boolean
-          dias: number[]
-          email: string
-          max_diarios: number
-          nivel_minimo: string
-          nombre: string
-          resumen: boolean
-          resumen_hora: string
-          rol: string
-          semanal: boolean
-          silencio_desde: string
-          silencio_hasta: string
-          user_id: string
-          vinculado_en: string
-          vinculo: string
-        }[]
-      }
       guardar_notificaciones_equipo: {
         Args: { p_datos: Json; p_finca: string; p_user: string }
         Returns: undefined
@@ -7185,93 +7893,40 @@ export type Database = {
         }
         Returns: string
       }
-      deshacer_grupo: {
-        Args: { p_grupo: string }
-        Returns: Json
-      }
       importar_animales: {
-        Args: { p_archivo?: string; p_filas: Json; p_finca: string; p_grupo?: string; p_modo?: string }
-        Returns: Json
-      }
-      importar_catalogo: {
-        Args: { p_archivo?: string; p_filas: Json; p_finca: string; p_tipo: string }
-        Returns: Json
-      }
-      importar_historial: {
-        Args: { p_archivo?: string; p_filas: Json; p_finca: string; p_tipo: string }
-        Returns: Json
-      }
-      deshacer_importacion: {
-        Args: { p_importacion: string }
+        Args: {
+          p_archivo?: string
+          p_filas: Json
+          p_finca: string
+          p_grupo?: string
+          p_modo?: string
+        }
         Returns: Json
       }
       importar_animales_lote: {
         Args: { p_filas: Json; p_finca: string }
         Returns: Json
       }
-      importar_libro_lote: {
-        Args: { p_entidad?: string; p_lote: Json }
+      importar_catalogo: {
+        Args: {
+          p_archivo?: string
+          p_filas: Json
+          p_finca: string
+          p_tipo: string
+        }
         Returns: Json
       }
-      admin_guardar_notificaciones: {
-        Args: { p_datos: Json; p_finca: string; p_user: string }
-        Returns: undefined
+      importar_historial: {
+        Args: {
+          p_archivo?: string
+          p_filas: Json
+          p_finca: string
+          p_tipo: string
+        }
+        Returns: Json
       }
-      admin_notificaciones: {
-        Args: { p_finca: string }
-        Returns: {
-          activo: boolean
-          alertas: boolean
-          dias: number[]
-          email: string
-          max_diarios: number
-          nivel_minimo: string
-          nombre: string
-          resumen: boolean
-          resumen_hora: string
-          rol: string
-          semanal: boolean
-          silencio_desde: string
-          silencio_hasta: string
-          user_id: string
-          vinculado_en: string
-          vinculo: string
-        }[]
-      }
-      notificacion_reservar: {
-        Args: { p_clave: string; p_finca: string; p_tipo: string; p_user: string }
-        Returns: string
-      }
-      notificacion_resultado: {
-        Args: { p_error?: string; p_estado: string; p_id: string; p_message_id?: number }
-        Returns: undefined
-      }
-      notificaciones_destinos: {
-        Args: { p_ahora?: string }
-        Returns: {
-          chat_id: number
-          clave: string
-          finca_id: string
-          finca_nombre: string
-          rol: string
-          tipo: string
-          user_id: string
-        }[]
-      }
-      telegram_chat_estado: {
-        Args: { p_chat_id: number; p_estado: string }
-        Returns: number
-      }
-      telegram_crear_codigo: {
-        Args: { p_finca: string }
-        Returns: string
-      }
-      telegram_desvincular: {
-        Args: { p_finca: string }
-        Returns: undefined
-      }
-      telegram_vincular: {
-        Args: { p_chat_id: number; p_codigo: string }
+      importar_libro_lote: {
+        Args: { p_entidad?: string; p_lote: Json }
         Returns: Json
       }
       inventario_alimento: {
@@ -7353,15 +8008,30 @@ export type Database = {
           vence_pronto: string
         }[]
       }
-      lotes_sanidad: {
-        Args: { p_finca: string }
+      invitacion_publica: {
+        Args: { p_token: string }
         Returns: {
-          comprado: string
-          gasto_id: string
-          lote: string
-          producto_id: string
-          vencimiento: string
+          email: string
+          finca_nombre: string
+          rol: Database["public"]["Enums"]["rol_finca"]
         }[]
+      }
+      invitacion_resumen: {
+        Args: { p_token: string }
+        Returns: {
+          email: string
+          finca_nombre: string
+          rol: Database["public"]["Enums"]["rol_finca"]
+        }[]
+      }
+      invitar_persona: {
+        Args: {
+          p_email: string
+          p_finca: string
+          p_persona: string
+          p_rol: string
+        }
+        Returns: string
       }
       leche_balance: {
         Args: { p_desde: string; p_finca: string; p_hasta: string }
@@ -7370,6 +8040,16 @@ export type Database = {
           despachada: number
           producida: number
           valor_despachado: number
+        }[]
+      }
+      lotes_sanidad: {
+        Args: { p_finca: string }
+        Returns: {
+          comprado: string
+          gasto_id: string
+          lote: string
+          producto_id: string
+          vencimiento: string
         }[]
       }
       marcar_cobro_venta: {
@@ -7382,7 +8062,7 @@ export type Database = {
         Returns: undefined
       }
       mis_referidos: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           desde: string
           meses: number
@@ -7391,34 +8071,6 @@ export type Database = {
           porcentaje: number
           registrado_en: string
         }[]
-      }
-      actualizar_esquila: {
-        Args: {
-          p_costo: number
-          p_esquila: string
-          p_esquilador: string
-          p_fecha: string
-          p_notas: string
-          p_pesos: Json
-        }
-        Returns: undefined
-      }
-      anular_esquila: { Args: { p_esquila: string }; Returns: undefined }
-      definir_cobertura: {
-        Args: { p_animales: string[]; p_cobertura: string; p_finca: string }
-        Returns: number
-      }
-      registrar_esquila: {
-        Args: {
-          p_animales: Json
-          p_client_request_id: string
-          p_costo: number
-          p_esquilador: string
-          p_fecha: string
-          p_finca: string
-          p_notas: string
-        }
-        Returns: string
       }
       mover_animales: {
         Args: {
@@ -7430,6 +8082,36 @@ export type Database = {
           p_ubicacion: string
         }
         Returns: number
+      }
+      notificacion_reservar: {
+        Args: {
+          p_clave: string
+          p_finca: string
+          p_tipo: string
+          p_user: string
+        }
+        Returns: string
+      }
+      notificacion_resultado: {
+        Args: {
+          p_error?: string
+          p_estado: string
+          p_id: string
+          p_message_id?: number
+        }
+        Returns: undefined
+      }
+      notificaciones_destinos: {
+        Args: { p_ahora?: string }
+        Returns: {
+          chat_id: number
+          clave: string
+          finca_id: string
+          finca_nombre: string
+          rol: string
+          tipo: string
+          user_id: string
+        }[]
       }
       produccion_habitual: {
         Args: { p_finca: string; p_hoy?: string }
@@ -7490,17 +8172,17 @@ export type Database = {
         Args: { p_animal: Json; p_fecha_ultimo_parto?: string; p_finca: string }
         Returns: string
       }
-      agregar_veterinario: {
-        Args: { p_finca: string; p_nombre: string; p_tarjeta: string; p_telefono: string }
-        Returns: { id: string; nombre: string; tarjeta_profesional: string }[]
-      }
-      corregir_crias: {
-        Args: { p_crias: Json; p_finca: string; p_parto: string }
-        Returns: number
-      }
-      veterinarios_finca: {
-        Args: { p_finca: string }
-        Returns: { id: string; nombre: string; tarjeta_profesional: string }[]
+      registrar_esquila: {
+        Args: {
+          p_animales: Json
+          p_client_request_id: string
+          p_costo: number
+          p_esquilador: string
+          p_fecha: string
+          p_finca: string
+          p_notas: string
+        }
+        Returns: string
       }
       registrar_parto: {
         Args: { p_crias: Json; p_finca: string; p_parto: Json }
@@ -7531,6 +8213,7 @@ export type Database = {
           reproductor_meses_viejo: number
         }[]
       }
+      renovar_invitacion: { Args: { p_id: string }; Returns: string }
       resolver_padres_libro: { Args: { p_entidad?: string }; Returns: Json }
       restablecer_ajustes_finca: {
         Args: { p_finca: string; p_grupo: string }
@@ -7551,6 +8234,16 @@ export type Database = {
       solicitar_renovacion_plan: {
         Args: { p_finca: string; p_periodo?: string }
         Returns: undefined
+      }
+      telegram_chat_estado: {
+        Args: { p_chat_id: number; p_estado: string }
+        Returns: number
+      }
+      telegram_crear_codigo: { Args: { p_finca: string }; Returns: string }
+      telegram_desvincular: { Args: { p_finca: string }; Returns: undefined }
+      telegram_vincular: {
+        Args: { p_chat_id: number; p_codigo: string }
+        Returns: Json
       }
       traer_animales_libro: {
         Args: { p_chip: string; p_documento: string; p_finca: string }
@@ -7609,6 +8302,14 @@ export type Database = {
           por_cobrar: number
           total: number
           vencido: number
+        }[]
+      }
+      veterinarios_finca: {
+        Args: { p_finca: string }
+        Returns: {
+          id: string
+          nombre: string
+          tarjeta_profesional: string
         }[]
       }
     }

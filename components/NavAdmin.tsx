@@ -10,6 +10,7 @@ const SECCIONES = [
   { href: "/admin/planes", etiqueta: "Planes" },
   { href: "/admin/pagos", etiqueta: "Pagos" },
   { href: "/admin/importaciones", etiqueta: "Importaciones" },
+  { href: "/admin/asistente", etiqueta: "Asistente" },
   { href: "/admin/auditoria", etiqueta: "Bitácora" },
 ] as const;
 
