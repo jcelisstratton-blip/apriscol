@@ -16,6 +16,7 @@ import {
   MAX_PREGUNTA,
   SALUDO,
   chatVisibleEn,
+  partirEnParrafos,
   textoRestantes,
   type CupoChat,
   type RespuestaChat,
@@ -308,7 +309,7 @@ function Mensaje({ rol, texto }: { rol: "usuario" | "asistente"; texto: string }
         mio ? "self-end rounded-br-md bg-musgo text-sobre-musgo" : "self-start rounded-bl-md bg-lana text-tinta"
       }`}
     >
-      {texto}
+      {mio ? texto : partirEnParrafos(texto)}
     </div>
   );
 }

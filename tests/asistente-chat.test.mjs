@@ -13,6 +13,7 @@ import {
   limpiarTexto,
   mensajeTope,
   mensajeTopeGenerico,
+  partirEnParrafos,
   separarMarcaPersona,
   textoRestantes,
 } from "../lib/asistente/chat.ts";
@@ -356,4 +357,23 @@ test("Seguridad del código: el userId sale de la sesión, la llave secreta nunc
 
 test("Celular: el que escribe la persona se normaliza igual que en la base", () => {
   assert.equal(normalizarCelular("300 123 4567"), "+573001234567");
+});
+
+test("Respuesta del chat: un bloque largo se parte en párrafos cortos sin cortar oraciones; lo ya separado y lo corto no se tocan", () => {
+  const bloque =
+    "En la parte de Leche ves la producción de toda la finca, la calidad (grasa, proteína y células somáticas), los despachos al comprador con los litros y lo que te deben, y el frío del tanque y del equipo. El ordeño se anota por jornada y por turnos desde Hato, y si un animal está en periodo de retiro su leche se marca como descartada y la app te avisa. Viene desde el plan Cría. Conviene anotar cada jornada y mirar la tendencia, no un solo dato; evita dejar jornadas sin registrar. ¿Te ayudo con otra duda?";
+  const partido = partirEnParrafos(bloque);
+  const parrafos = partido.split("\n\n");
+  assert.ok(parrafos.length >= 3, "debe quedar en varios párrafos");
+  assert.equal(parrafos[parrafos.length - 1], "¿Te ayudo con otra duda?", "la pregunta final queda sola");
+  assert.equal(parrafos.join(" "), bloque, "no se pierde ni se cambia ninguna palabra");
+  assert.ok(parrafos.every((p) => p.length <= 260), "ningún párrafo queda hecho un bulto");
+  // Abreviaturas y decimales no son fin de oración.
+  const horario = "Escríbele al equipo a soporte (de 8 a. m. a 5 p. m.) y te responden por ahí. Cuesta 3,6 dólares al mes. Eso incluye todos los módulos. No hay pruebas gratis ni plan gratuito para nadie, ni siquiera por unos días.";
+  assert.equal(partirEnParrafos(horario).split("\n\n").join(" "), horario);
+  assert.ok(!partirEnParrafos(horario).includes("a.\n\nm."), "«a. m.» no se corta");
+  // Ya separado o corto: igual.
+  assert.equal(partirEnParrafos("Uno.\n\nDos."), "Uno.\n\nDos.");
+  assert.equal(partirEnParrafos("Hola. Te ayudo."), "Hola. Te ayudo.");
+  assert.equal(partirEnParrafos("a".repeat(400)), "a".repeat(400));
 });
