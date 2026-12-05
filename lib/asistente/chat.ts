@@ -93,6 +93,36 @@ export function separarMarcaPersona(t: string): { texto: string; persona: boolea
   return { texto: t.split(MARCA_PERSONA).join("").trim(), persona };
 }
 
+/**
+ * Parte una respuesta larga en párrafos cortos para que no se vea como un bloque. Si la IA ya separó con una línea en blanco, se respeta; si no,
+ * agrupa las oraciones de a dos (hasta ~190 caracteres) y deja la pregunta final («¿Te ayudo con otra duda?») sola. Una oración nunca se corta por la
+ * mitad: el corte solo ocurre tras `.`, `!` o `?` seguidos de una mayúscula o un signo de apertura (así «8 a. m.» o «3,6» quedan enteros).
+ */
+export function partirEnParrafos(texto: string): string {
+  const t = texto.replace(/\r\n?/g, "\n").trim();
+  if (/\n\s*\n/.test(t) || t.length <= 200) return t.replace(/\n{3,}/g, "\n\n");
+  const oraciones = t.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/u).map((o) => o.trim()).filter(Boolean);
+  if (oraciones.length < 2) return t;
+  const parrafos: string[] = [];
+  let actual = "";
+  let cuantas = 0;
+  const cerrar = () => {
+    if (actual) parrafos.push(actual);
+    actual = "";
+    cuantas = 0;
+  };
+  oraciones.forEach((o, i) => {
+    const preguntaFinal = i === oraciones.length - 1 && o.startsWith("¿") && o.length <= 90;
+    if (preguntaFinal) cerrar();
+    else if (actual && (cuantas >= 2 || actual.length + o.length > 190)) cerrar();
+    actual = actual ? `${actual} ${o}` : o;
+    cuantas += 1;
+    if (preguntaFinal) cerrar();
+  });
+  cerrar();
+  return parrafos.join("\n\n");
+}
+
 /** Rutas donde el chat no se ofrece: el modo sin señal (no hay red) y el espacio del superadmin. */
 export const RUTAS_SIN_CHAT = ["/campo", "/admin"];
 
