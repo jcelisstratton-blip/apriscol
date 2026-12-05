@@ -14,7 +14,7 @@ con su celular, sus preguntas, las respuestas del asistente y un estado de segui
 - **Cómo se reconoce al cliente**, en este orden: (1) **sesión**: si chatea con su cuenta abierta, el servidor pasa su `user_id` y no se le pide nada; (2) **celular**: el que da en el chat se cruza con «Mi celular» de las cuentas (`perfiles.telefono`); (3) **a mano**: el superadmin lo vincula por correo desde la ficha. Un vínculo manual el bot no lo cambia.
 - **Datos personales (Ley 1581): pendiente de revisión legal.** El texto del aviso NO está escrito aquí. El contacto guarda solo la **constancia**: qué versión del aviso vio (`aviso_version`, la que mande el chat), cuándo y por qué canal; si la versión cambia, se actualiza la constancia.
 
-## Datos (`20261205150000_crm_asistente`)
+## Datos (`20261205153251_crm_asistente`)
 
 Tablas de **plataforma** (sin `finca_id`, fuera de `crear_politicas_finca`), como `pagos` y `libro_genealogico`: RLS activa, una sola política `select`
 para el superadmin (`private.es_admin_plataforma()`), **ninguna política de escritura**, nada para `anon`. Se escriben solo con funciones.

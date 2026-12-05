@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { TOPE_CON_PLAN_DIA, TOPE_SIN_PLAN, ESTADOS_CONTACTO, ESTADO_CONTACTO, celularLegible, esEstadoContacto, normalizarCelular, textoCupo } from "../lib/asistente/crm.ts";
 
-const SQL = readFileSync(new URL("../supabase/migrations/20261205150000_crm_asistente.sql", import.meta.url), "utf8");
+const SQL = readFileSync(new URL("../supabase/migrations/20261205153251_crm_asistente.sql", import.meta.url), "utf8");
 
 test("Asistente: celular normalizado (mismos casos que private.normalizar_celular)", () => {
   const casos = [

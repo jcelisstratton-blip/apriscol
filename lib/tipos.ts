@@ -989,7 +989,7 @@ export type Importacion = {
   creados: number;
   actualizados: number;
   omitidos: number;
-  cambios: import("@/lib/database.types").Json;
+  cambios: NonNullable<import("@/lib/database.types").Json>;
   estado: "aplicada" | "deshecha";
   created_by: string | null;
   created_at: string;

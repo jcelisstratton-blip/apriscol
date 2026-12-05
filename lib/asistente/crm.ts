@@ -3,7 +3,7 @@ import { escena, type EscenaDef } from "@/lib/escenas";
 
 /**
  * CRM del asistente de atención al cliente: reglas compartidas por el panel del superadmin, la cuenta («Mi celular») y el servidor del bot.
- * La autoridad es la base (`supabase/migrations/20261205150000_crm_asistente.sql`): aquí solo hay espejos para mostrar y validar antes de enviar.
+ * La autoridad es la base (`supabase/migrations/20261205153251_crm_asistente.sql`): aquí solo hay espejos para mostrar y validar antes de enviar.
  */
 
 /** Cupo del bot (decisión del dueño, 5 dic 2026). Espejo de `private.bot_cupo`: sin plan, 5 preguntas en total; con plan, 15 por día de Colombia. */
