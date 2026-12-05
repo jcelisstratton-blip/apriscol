@@ -1,4 +1,4 @@
-import { TOPE_SIN_PLAN, normalizarCelular, type EstadoBot, type ReservaBot } from "@/lib/asistente/crm";
+import { TOPE_ADMINISTRADOR, TOPE_SIN_PLAN, normalizarCelular, type EstadoBot, type ReservaBot } from "@/lib/asistente/crm";
 import { AVISO_VERSION } from "@/lib/asistente/aviso";
 import {
   MAX_RESPUESTA,
@@ -60,10 +60,16 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
   const avisoVersion = celular && entrada.avisoVersion === AVISO_VERSION ? AVISO_VERSION : null;
   const conSesion = userId !== null;
 
-  // El administrador de la plataforma (solo con su sesión; un celular nunca da este permiso) pregunta sin tope: no gasta cupo ni queda en el CRM.
-  if (userId && entrada.accion === "preguntar" && (await d.esAdministrador?.(userId).catch(() => false))) {
+  // El administrador de la plataforma (solo con su sesión; un celular nunca da este permiso) pregunta sin tope: no gasta cupo (la base le da un tope enorme).
+  // Su conversación queda en el CRM como la de cualquiera, para poder revisarla; solo no se le pasa a «una persona» si la IA falla.
+  const pregunta = entrada.accion === "preguntar" ? entrada : null;
+  const admin = Boolean(userId && pregunta && (await d.esAdministrador?.(userId).catch(() => false)));
+
+  /** Responde sin tocar el CRM: último recurso del administrador si la base no deja registrar (así nunca se queda sin respuesta). */
+  const responderSinGuardar = async (): Promise<RespuestaChat> => {
+    if (!pregunta) return { estado: "error", mensaje: MENSAJE_ERROR };
     try {
-      const r = await d.ia.responder({ canal: "web", conversacion: entrada.conversacion, pregunta: entrada.mensaje, historial: entrada.historial });
+      const r = await d.ia.responder({ canal: "web", conversacion: pregunta.conversacion, pregunta: pregunta.mensaje, historial: pregunta.historial });
       const sep = separarMarcaPersona(limpiarTexto(r.texto).slice(0, MAX_RESPUESTA + 20));
       const t = sep.texto.slice(0, MAX_RESPUESTA);
       if (t) return { estado: "ok", respuesta: t, persona: sep.persona || r.pasarAPersona, cupo: cupoVisible({ restantes: 0, tope: 0, periodo: "total", ilimitado: true }, true) };
@@ -71,9 +77,16 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
       aviso("[apriscol:asistente] la IA falló (administrador)", e);
     }
     return { estado: "error", mensaje: MENSAJE_ERROR };
-  }
+  };
 
-  const estado = await d.identificar({ canal: "web", celular, userId, avisoVersion });
+  let estado: EstadoBot;
+  try {
+    estado = await d.identificar({ canal: "web", celular, userId, avisoVersion });
+  } catch (e) {
+    if (!admin) throw e;
+    aviso("[apriscol:asistente] identificar (administrador)", e);
+    return responderSinGuardar();
+  }
 
   // 2. Pidió una persona: queda anotado y se le dice cómo escribir. No gasta cupo ni IA, y no exige el celular.
   if (entrada.accion === "persona") {
@@ -81,14 +94,28 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
     return { estado: "persona", mensaje: MENSAJE_PERSONA };
   }
 
-  // Sin plan, como mínimo el celular (regla del dueño); con plan no se pide nada.
-  if (!estado.con_plan && !estado.tiene_celular && !celular) return { estado: "pedir_celular", motivo: "falta" };
+  // El tope enorme de la cuenta del administrador solo vale con SU sesión verificada. Quien llegue a ese contacto por otra vía (por ejemplo, escribiendo su celular)
+  // no gana preguntas ilimitadas: se le trata como a cualquiera que ya no tiene cupo y no se llama a la IA.
+  if (!admin && estado.tope >= TOPE_ADMINISTRADOR) return { estado: "tope", mensaje: mensajeTopeGenerico(), cupo: cupoVisible({ restantes: 0, tope: 0, periodo: "total" }, false) };
 
-  // 3. Sin preguntas: el mensaje de tope, sin llamar a la IA.
-  if (estado.restantes <= 0) return { estado: "tope", mensaje: textoTope(estado, conSesion), cupo: cupoVisible(estado, conSesion) };
+  // Sin plan, como mínimo el celular (regla del dueño); con plan no se pide nada (ni al administrador de la plataforma).
+  if (!admin && !estado.con_plan && !estado.tiene_celular && !celular) return { estado: "pedir_celular", motivo: "falta" };
 
-  const reserva = await d.reservarPregunta({ contactoId: estado.contacto_id, conversacion: entrada.conversacion, canal: "web", pregunta: entrada.mensaje, clientRequestId: entrada.idPeticion });
-  if (!reserva.permitida) return { estado: "tope", mensaje: textoTope(reserva, conSesion), cupo: cupoVisible(reserva, conSesion) };
+  // 3. Se guarda SIEMPRE la pregunta antes de llamar a la IA (`reservarPregunta`); si ya no tiene cupo queda anotada como «sin cupo» (para verla en el CRM)
+  //    y se responde el mensaje de tope SIN llamar a la IA.
+  let reserva: ReservaBot;
+  try {
+    reserva = await d.reservarPregunta({ contactoId: estado.contacto_id, conversacion: entrada.conversacion, canal: "web", pregunta: entrada.mensaje, clientRequestId: entrada.idPeticion });
+  } catch (e) {
+    if (!admin) throw e;
+    aviso("[apriscol:asistente] reservar (administrador)", e);
+    return responderSinGuardar();
+  }
+  if (!reserva.permitida) {
+    // Al administrador la base debe darle un tope enorme; si todavía no lo hace, contesta igual (sin guardar) en vez de toparlo.
+    if (admin) return responderSinGuardar();
+    return { estado: "tope", mensaje: textoTope(reserva, conSesion), cupo: cupoVisible(reserva, conSesion) };
+  }
   if (reserva.repetida) return { estado: "en_curso", mensaje: MENSAJE_EN_CURSO };
 
   // 4. La IA. Si falla, la pregunta vuelve al cupo y el caso pasa a una persona.
@@ -104,12 +131,18 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
   }
   if (!salida) {
     await d.guardarRespuesta(reserva.mensaje_id, null, "La IA no respondió.").catch((e) => aviso("[apriscol:asistente] guardar error", e));
-    await d.pasarAPersona(estado.contacto_id, "El asistente no pudo responder (falla técnica).").catch((e) => aviso("[apriscol:asistente] pasar a persona", e));
+    // El administrador está probando: una falla técnica suya no lo pasa a «una persona» ni deja notas.
+    if (!admin) await d.pasarAPersona(estado.contacto_id, "El asistente no pudo responder (falla técnica).").catch((e) => aviso("[apriscol:asistente] pasar a persona", e));
     return { estado: "error", mensaje: MENSAJE_ERROR };
   }
 
-  // Si no se pudo guardar, la persona igual recibe su respuesta (la pregunta queda pendiente y deja de contar a los 10 minutos).
-  await d.guardarRespuesta(reserva.mensaje_id, salida.texto).catch((e) => aviso("[apriscol:asistente] guardar respuesta", e));
-  if (salida.persona) await d.pasarAPersona(estado.contacto_id, "El asistente indicó que el caso es de una persona.").catch((e) => aviso("[apriscol:asistente] pasar a persona", e));
-  return { estado: "ok", respuesta: salida.texto, persona: salida.persona, cupo: cupoVisible(reserva, conSesion) };
+  // Si no se pudo guardar, se reintenta una vez; si aun así falla, la persona igual recibe su respuesta (la pregunta queda pendiente y deja de contar a los 10 minutos).
+  const respuestaFinal = salida.texto;
+  await d.guardarRespuesta(reserva.mensaje_id, respuestaFinal).catch(async (e) => {
+    aviso("[apriscol:asistente] guardar respuesta (se reintenta)", e);
+    await d.guardarRespuesta(reserva.mensaje_id, respuestaFinal).catch((e2) => aviso("[apriscol:asistente] guardar respuesta", e2));
+  });
+  if (salida.persona && !admin) await d.pasarAPersona(estado.contacto_id, "El asistente indicó que el caso es de una persona.").catch((e) => aviso("[apriscol:asistente] pasar a persona", e));
+  const cupo = admin ? cupoVisible({ restantes: 0, tope: 0, periodo: "total", ilimitado: true }, true) : cupoVisible(reserva, conSesion);
+  return { estado: "ok", respuesta: salida.texto, persona: salida.persona, cupo };
 }
