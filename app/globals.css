@@ -181,3 +181,13 @@ a.tap {
   .boton-acceso::after { animation: none; }
   .boton-acceso .flecha, .boton-acceso:not(:disabled), .enlace-suave { transition: none; }
 }
+
+/* Botón flotante del asistente (`AsistenteChat`, montado en el layout raíz). Siempre arriba de la barra inferior del celular cuando esa pantalla la tiene
+   (`BottomNav`, que lleva `data-barra-inferior`); desde `lg` la barra se oculta y el botón baja a la esquina. */
+.asistente-flotante { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+@media (max-width: 1023.98px) {
+  body:has([data-barra-inferior]) .asistente-flotante { bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 1024px) {
+  .asistente-flotante { bottom: 1.5rem; }
+}

@@ -2,8 +2,8 @@
 
 Cada persona que habla con el asistente de Apriscol (primero el chat de la web apriscol.shop; después WhatsApp, solo respondiendo) queda registrada
 con su celular, sus preguntas, las respuestas del asistente y un estado de seguimiento. **Solo lo ve el superadministrador de la plataforma**
-(`plataforma_admins`), en `/admin/asistente`. **Estado (5 dic 2026):** hechos la base, las funciones con las que el bot registrará todo, el panel y
-«Mi celular» en la cuenta; el chat de la web todavía no existe.
+(`plataforma_admins`), en `/admin/asistente`. **Estado (5 dic 2026):** hechos la base, las funciones con las que el bot registra todo, el panel y
+«Mi celular» en la cuenta; el chat de la web que escribe aquí está en [`asistente-chat.md`](asistente-chat.md).
 
 ## Decisiones (del dueño del producto, 5 dic 2026)
 

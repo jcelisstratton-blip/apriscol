@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Figtree, Fraunces } from "next/font/google";
 import { ProveedorToasts } from "@/components/Toast";
 import { RegistrarSW } from "@/components/RegistrarSW";
+import { AsistenteChat } from "@/components/AsistenteChat";
+import { asistenteConfigurado } from "@/lib/asistente/ia";
 import "./globals.css";
 
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], display: "swap" });
@@ -31,6 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full">
         <ProveedorToasts>{children}</ProveedorToasts>
         <RegistrarSW />
+        {/* El chat del asistente: visible en toda la app y en las páginas públicas; sin la variable ASISTENTE_WEBHOOK_URL no se ofrece. */}
+        <AsistenteChat disponible={asistenteConfigurado()} />
       </body>
     </html>
   );

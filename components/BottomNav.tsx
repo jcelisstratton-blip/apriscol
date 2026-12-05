@@ -44,6 +44,7 @@ export function BottomNav({ rol, plan, especies = [] }: { rol: RolFinca; plan: P
     <>
       <nav
         aria-label="Principal"
+        data-barra-inferior
         className="fixed inset-x-0 bottom-0 z-50 border-t border-arena bg-papel/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
       >
         <div className="mx-auto flex max-w-md items-center px-2">
