@@ -28,6 +28,8 @@ export type Dependencias = {
   reservarPregunta(d: { contactoId: string; conversacion: string; canal: "web"; pregunta: string; clientRequestId: string }): Promise<ReservaBot>;
   guardarRespuesta(mensajeId: string, respuesta: string | null, error?: string | null): Promise<boolean>;
   pasarAPersona(contactoId: string, motivo: string): Promise<void>;
+  /** ¿La persona de esta sesión (ya verificada) administra la plataforma? Si es así pregunta sin tope y sin pasar por el CRM. */
+  esAdministrador?(userId: string): Promise<boolean>;
   ia: ProveedorIA;
   /** Registro de lo que falló (sin el contenido de la conversación). */
   registrar?(marca: string, detalle: string): void;
@@ -37,8 +39,9 @@ export type Dependencias = {
  * El cupo que se muestra: con sesión, completo. Solo con el celular (que no se verifica) no se debe poder saber si ese número tiene un plan: se dicen las que le quedan
  * sin pasar de las 5 de quien no lo tiene, y sin tope ni periodo.
  */
-export function cupoVisible(e: Pick<EstadoBot, "restantes" | "tope" | "periodo">, conSesion: boolean): CupoChat {
+export function cupoVisible(e: Pick<EstadoBot, "restantes" | "tope" | "periodo"> & { ilimitado?: boolean }, conSesion: boolean): CupoChat {
   const restantes = Math.max(e.restantes, 0);
+  if (e.ilimitado && conSesion) return { restantes: 0, ilimitado: true };
   return conSesion ? { restantes, tope: e.tope, periodo: e.periodo } : { restantes: Math.min(restantes, TOPE_SIN_PLAN) };
 }
 
@@ -56,6 +59,19 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
   // La constancia del aviso solo queda cuando la persona dio el celular viendo la versión vigente.
   const avisoVersion = celular && entrada.avisoVersion === AVISO_VERSION ? AVISO_VERSION : null;
   const conSesion = userId !== null;
+
+  // El administrador de la plataforma (solo con su sesión; un celular nunca da este permiso) pregunta sin tope: no gasta cupo ni queda en el CRM.
+  if (userId && entrada.accion === "preguntar" && (await d.esAdministrador?.(userId).catch(() => false))) {
+    try {
+      const r = await d.ia.responder({ canal: "web", conversacion: entrada.conversacion, pregunta: entrada.mensaje, historial: entrada.historial });
+      const sep = separarMarcaPersona(limpiarTexto(r.texto).slice(0, MAX_RESPUESTA + 20));
+      const t = sep.texto.slice(0, MAX_RESPUESTA);
+      if (t) return { estado: "ok", respuesta: t, persona: sep.persona || r.pasarAPersona, cupo: cupoVisible({ restantes: 0, tope: 0, periodo: "total", ilimitado: true }, true) };
+    } catch (e) {
+      aviso("[apriscol:asistente] la IA falló (administrador)", e);
+    }
+    return { estado: "error", mensaje: MENSAJE_ERROR };
+  }
 
   const estado = await d.identificar({ canal: "web", celular, userId, avisoVersion });
 

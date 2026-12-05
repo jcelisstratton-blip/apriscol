@@ -28,6 +28,8 @@ Un solo componente, `components/AsistenteChat.tsx`, montado **una vez en el layo
 6. **La IA** (`lib/asistente/ia.ts`) con la pregunta y los turnos anteriores. Éxito → `guardarRespuesta`. Si la IA marcó el caso (`pasar_a_persona` o la marca `[[PERSONA]]` al final del texto, que se quita antes de mostrarlo) → también `pasarAPersona`.
 7. **Si la IA falla** (error, tiempo, respuesta vacía o ilegible) → `guardarRespuesta(…, error)` (la pregunta **no** gasta cupo), `pasarAPersona("falla técnica")` y a la persona se le dice con amabilidad que escriba al correo. En los registros queda `[apriscol:asistente]` con el motivo técnico, **nunca** el contenido de la conversación.
 
+**Sin tope para el administrador de la plataforma:** quien tenga sesión y esté en `plataforma_admins` (se comprueba en la ruta con su propia sesión, no con la llave de servicio) pregunta sin límite: la IA responde directo, no gasta cupo y no deja contacto ni mensajes en el CRM; el chat muestra «Sin límite de preguntas». Un celular, sea el que sea, **nunca** da este permiso: sin sesión son las 5 de siempre. Si no se puede comprobar, se trata como una persona más. Sigue valiendo el límite por IP.
+
 **Forma de la respuesta:** la IA debe escribir párrafos cortos separados por una línea en blanco (lo dice su instrucción en el flujo). Si aun así llega un bloque largo, `partirEnParrafos` (`lib/asistente/chat.ts`) lo parte al mostrarlo: agrupa de a dos oraciones, deja la pregunta final sola y no corta «8 a. m.» ni decimales. Solo cambia lo que se ve, no lo que se guarda.
 
 Estados que devuelve la ruta (`RespuestaChat`): `ok`, `tope`, `pedir_celular`, `persona`, `error`, `en_curso`, `no_disponible` (503, sin proveedor), más `invalido` (400/413) y `demasiadas` (429).

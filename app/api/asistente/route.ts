@@ -24,6 +24,13 @@ async function usuarioDeLaSesion(): Promise<string | null> {
   return data.user?.id ?? null;
 }
 
+/** ¿Esta persona (de la sesión verificada) es administradora de la plataforma? Se pregunta con su propia sesión: la política de `plataforma_admins` solo deja ver su fila al superadmin. */
+async function esAdministrador(userId: string): Promise<boolean> {
+  const supabase = await crearClienteServidor();
+  const { data } = await supabase.from("plataforma_admins").select("user_id").eq("user_id", userId).maybeSingle();
+  return Boolean(data);
+}
+
 /** ¿Tiene sesión abierta? Solo eso: el chat decide si pide el celular antes de la primera pregunta. No toca el CRM. */
 export async function GET(req: Request) {
   if (!origenPermitido(req.headers)) return new Response(null, { status: 403 });
@@ -66,6 +73,7 @@ export async function POST(req: Request) {
       reservarPregunta,
       guardarRespuesta,
       pasarAPersona,
+      esAdministrador,
       ia,
       // Sin el contenido de la conversación: solo la marca y el motivo técnico.
       registrar: (marca, detalle) => console.error(marca, detalle.slice(0, 200)),

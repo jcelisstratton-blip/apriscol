@@ -44,7 +44,7 @@ export const EntradaChat = z.discriminatedUnion("accion", [
 export type EntradaChat = z.infer<typeof EntradaChat>;
 
 /** El cupo que se le dice a quien chatea. Solo con sesión se detalla (tope y periodo); con el celular solo cuántas le quedan. */
-export type CupoChat = { restantes: number; tope?: number; periodo?: "dia" | "total" };
+export type CupoChat = { restantes: number; tope?: number; periodo?: "dia" | "total"; ilimitado?: boolean };
 
 export type RespuestaChat =
   | { estado: "ok"; respuesta: string; persona: boolean; cupo: CupoChat }
@@ -78,6 +78,7 @@ export function mensajeTopeGenerico(): string {
 
 /** «Te quedan 4 preguntas» / «Hoy te quedan 14 de 15». */
 export function textoRestantes(c: CupoChat): string {
+  if (c.ilimitado) return "Sin límite de preguntas";
   const n = Math.max(c.restantes, 0);
   const cuantas = n === 1 ? "1 pregunta" : `${n} preguntas`;
   if (c.periodo === "dia" && c.tope) return `Hoy te quedan ${n} de ${c.tope}`;

@@ -377,3 +377,36 @@ test("Respuesta del chat: un bloque largo se parte en párrafos cortos sin corta
   assert.equal(partirEnParrafos("Hola. Te ayudo."), "Hola. Te ayudo.");
   assert.equal(partirEnParrafos("a".repeat(400)), "a".repeat(400));
 });
+
+test("Chat: el administrador de la plataforma (solo con su sesión) pregunta sin tope y sin pasar por el CRM; los demás conservan su cupo", async () => {
+  const ADMIN = "99999999-9999-4999-8999-999999999999";
+  const w = mundo();
+  const deps = { ...w.deps, esAdministrador: async (id) => id === ADMIN };
+  // Muchas más de 5 y de 15: todas responden, no gastan cupo y no dejan contactos ni mensajes en el CRM.
+  for (let i = 0; i < 20; i++) {
+    const r = await atender(pregunta(`admin ${i}`), ADMIN, deps);
+    assert.equal(r.estado, "ok");
+    assert.deepEqual(r.cupo, { restantes: 0, ilimitado: true });
+  }
+  assert.equal(w.llamadasIA.length, 20);
+  assert.equal(w.contactos.length, 0);
+  assert.equal(w.mensajes.length, 0);
+  assert.equal(textoRestantes({ restantes: 0, ilimitado: true }), "Sin límite de preguntas");
+  // Otra persona con sesión: su cupo de siempre (sin plan, 5 en total).
+  for (let i = 0; i < TOPE_SIN_PLAN; i++) assert.equal((await atender(pregunta(`u${i}`, { celular: "3001234567" }), U1, deps)).estado, "ok");
+  assert.equal((await atender(pregunta("una más", { celular: "3001234567" }), U1, deps)).estado, "tope");
+  // Un celular (aunque sea «el del administrador») nunca da el permiso: sin sesión son 5 y se acabó.
+  for (let i = 0; i < TOPE_SIN_PLAN; i++) assert.equal((await atender(pregunta(`c${i}`, { celular: "3006813421" }), null, deps)).estado, "ok");
+  assert.equal((await atender(pregunta("otra", { celular: "3006813421" }), null, deps)).estado, "tope");
+  // Si no se puede comprobar si es administrador, se trata como una persona más.
+  const fallando = { ...w.deps, esAdministrador: async () => { throw new Error("sin red"); } };
+  assert.equal((await atender(pregunta("x", { celular: "3009990000" }), U2, fallando)).estado, "ok");
+  // Si la IA falla con el administrador: aviso amable, sin pasar a una persona ni tocar el CRM.
+  const caida = mundo({ ia: async () => { throw new Error("caída"); } });
+  const r = await atender(pregunta("hola"), ADMIN, { ...caida.deps, esAdministrador: async () => true });
+  assert.equal(r.estado, "error");
+  assert.equal(caida.contactos.length, 0);
+  // La ruta comprueba al administrador con la sesión de la persona, no con la llave de servicio.
+  const ruta = readFileSync(new URL("../app/api/asistente/route.ts", import.meta.url), "utf8");
+  assert.match(ruta, /from\("plataforma_admins"\)/);
+});
