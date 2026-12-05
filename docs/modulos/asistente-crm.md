@@ -43,7 +43,9 @@ Corre con `SUPABASE_SECRET_KEY` (la misma del bot de Telegram), nunca desde el n
 4. La IA responde → `guardarRespuesta(mensajeId, respuesta)` (o con `error`, que la deja como `error` y no cuenta). Solo actúa sobre una pregunta pendiente.
 5. Si la persona pide hablar con alguien o el bot no puede: `pasarAPersona(contactoId, motivo)` → estado `con_persona` y una nota del asistente. El soporte humano es por correo (apriscol.oficial@gmail.com, de 8 a. m. a 5 p. m.).
 
-Límite conocido: el celular que la persona escribe (en el chat o en «Mi celular») **no se verifica**; quien escriba el número de otro queda vinculado a esa cuenta. El superadmin lo ve («por el celular de su perfil») y puede corregirlo a mano.
+**Una cuenta nunca se cambia por otra:** `bot_identificar` solo pone la cuenta en un contacto que no tenía ninguna. Con sesión, si la cuenta no tiene contacto y el del celular ya es de **otra** cuenta, se crea un contacto propio sin celular: nadie toma el contacto ni la conversación de otra persona por escribir su número.
+
+Límite conocido (aceptado por ahora): el celular que la persona escribe (en el chat o en «Mi celular») **no se verifica** con un código. Quien escriba el número de otro, sin sesión, cae en ese contacto o queda vinculado a la cuenta que tenga ese celular; lo peor que gana es el cupo de 15 preguntas. Por eso **el chat nunca debe mostrar el historial ni datos de la cuenta a quien se identificó solo con el celular** (solo con sesión). El superadmin ve cómo se hizo el vínculo («por el celular de su perfil») y puede corregirlo a mano. Verificar el número (código por SMS o WhatsApp) queda para cuando llegue WhatsApp.
 
 ## Panel del superadmin (`/admin/asistente`, pestaña «Asistente» de `NavAdmin`)
 

@@ -183,7 +183,12 @@ begin
     v_vinculo := 'sesion';
   end if;
   if v_id is null and v_cel is not null then
-    select bc.id into v_id from public.bot_contactos bc where bc.celular = v_cel;
+    -- Con sesión, el contacto de ese celular solo se reutiliza si no es de otra cuenta: nunca se toma el contacto (ni la conversación) de otra persona.
+    select bc.id into v_id from public.bot_contactos bc
+     where bc.celular = v_cel and (p_user is null or bc.user_id is null or bc.user_id = p_user);
+    if v_id is null and p_user is not null and exists (select 1 from public.bot_contactos o where o.celular = v_cel) then
+      v_cel := null;  -- ese celular ya es el contacto de otra cuenta: esta sesión tiene su propio contacto, sin celular
+    end if;
   end if;
 
   -- 2. Sin sesión: se busca una cuenta con ese celular en su perfil (primero la que tiene una finca con plan al día).
@@ -210,9 +215,13 @@ begin
     nombre = coalesce(bc.nombre, v_nombre),
     -- El celular se completa si faltaba y nadie más lo tiene.
     celular = coalesce(bc.celular, case when v_cel is not null and not exists (select 1 from public.bot_contactos o where o.celular = v_cel and o.id <> bc.id) then v_cel end),
-    -- Un vínculo manual del superadmin no se pisa; la sesión manda sobre el celular.
-    user_id = case when bc.vinculo = 'manual' then bc.user_id when v_user is not null and (bc.user_id is null or v_vinculo = 'sesion') then v_user else bc.user_id end,
-    vinculo = case when bc.vinculo = 'manual' then bc.vinculo when v_user is not null and (bc.user_id is null or v_vinculo = 'sesion') then v_vinculo else bc.vinculo end,
+    -- Una cuenta solo se pone si el contacto no tenía ninguna (nunca se cambia la de otra persona). Un vínculo manual del superadmin no se pisa; si la
+    -- cuenta es la misma y ahora llega con sesión, el vínculo pasa a «sesion».
+    user_id = case when bc.user_id is null and bc.vinculo is distinct from 'manual' then v_user else bc.user_id end,
+    vinculo = case when bc.vinculo = 'manual' then bc.vinculo
+                   when bc.user_id is null and v_user is not null then v_vinculo
+                   when bc.user_id = v_user and v_vinculo = 'sesion' then 'sesion'
+                   else bc.vinculo end,
     aviso_version = case when v_aviso is not null and v_aviso is distinct from bc.aviso_version then v_aviso else bc.aviso_version end,
     aviso_aceptado_en = case when v_aviso is not null and v_aviso is distinct from bc.aviso_version then now() else bc.aviso_aceptado_en end,
     aviso_canal = case when v_aviso is not null and v_aviso is distinct from bc.aviso_version then p_canal else bc.aviso_canal end

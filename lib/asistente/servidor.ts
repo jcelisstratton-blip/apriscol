@@ -22,6 +22,7 @@ function cliente() {
 /**
  * Identifica a quien escribe y devuelve su cupo. `userId` SOLO cuando sale de la sesión verificada en el servidor (nunca de lo que mande el navegador).
  * `avisoVersion`: la versión del aviso de datos que se le mostró al pedirle el celular; queda como constancia en el contacto.
+ * El celular no se verifica: a quien se identificó solo con el celular, nunca se le muestra el historial ni datos de una cuenta (solo con sesión).
  */
 export async function identificar(datos: { canal: Canal; celular?: string | null; userId?: string | null; avisoVersion?: string | null; nombre?: string | null }): Promise<EstadoBot> {
   const { data, error } = await cliente().rpc("bot_identificar", {

@@ -68,6 +68,9 @@ test("Asistente: seguridad de la migración (solo superadmin lee, solo el servid
   const admin = [...SQL.matchAll(/create function public\.(admin_bot_[a-z_]+)\([\s\S]*?\$\$;/g)];
   assert.equal(admin.length, 7);
   for (const [cuerpo, nombre] of admin) assert.ok(cuerpo.includes("perform private.exigir_admin_plataforma();"), `${nombre} valida al superadmin`);
+  // Nadie toma el contacto de otra cuenta: la cuenta solo se pone si el contacto no tenía, y con sesión no se adopta el celular de otra cuenta.
+  assert.ok(SQL.includes("user_id = case when bc.user_id is null and bc.vinculo is distinct from 'manual' then v_user else bc.user_id end"));
+  assert.ok(SQL.includes("(p_user is null or bc.user_id is null or bc.user_id = p_user)"));
   // Toda función security definer fija el search_path vacío.
   for (const m of SQL.matchAll(/security definer( set search_path = ''|)/g)) assert.equal(m[1], " set search_path = ''");
 });
