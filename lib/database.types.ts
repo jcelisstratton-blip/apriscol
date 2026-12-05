@@ -6623,6 +6623,58 @@ export type Database = {
         Args: { p_finca: string; p_plan: string }
         Returns: number
       }
+      admin_bot_agregar_nota: {
+        Args: { p_id: string; p_texto: string }
+        Returns: string
+      }
+      admin_bot_cambiar_estado: {
+        Args: { p_estado: string; p_id: string }
+        Returns: undefined
+      }
+      admin_bot_contacto: { Args: { p_id: string }; Returns: Json }
+      admin_bot_contactos: {
+        Args: {
+          p_buscar?: string
+          p_cantidad?: number
+          p_desde?: number
+          p_estado?: string
+        }
+        Returns: {
+          canal_origen: string
+          celular: string
+          con_plan: boolean
+          cuenta_email: string
+          estado: string
+          id: string
+          nombre: string
+          preguntas: number
+          primera_vez: string
+          total: number
+          ultima_vez: string
+          vinculo: string
+        }[]
+      }
+      admin_bot_mensajes: {
+        Args: { p_cantidad?: number; p_contacto: string; p_desde?: number }
+        Returns: {
+          canal: string
+          conversacion: string
+          created_at: string
+          error: string
+          id: string
+          inicio_conversacion: boolean
+          pregunta: string
+          respondida_en: string
+          respuesta: string
+          resultado: string
+          total: number
+        }[]
+      }
+      admin_bot_resumen: { Args: never; Returns: Json }
+      admin_bot_vincular: {
+        Args: { p_correo: string; p_id: string }
+        Returns: undefined
+      }
       admin_cobranza: {
         Args: never
         Returns: {
@@ -6840,6 +6892,34 @@ export type Database = {
         }[]
       }
       asegurar_ajustes_finca: { Args: { p_finca: string }; Returns: undefined }
+      bot_guardar_respuesta: {
+        Args: { p_error?: string; p_mensaje: string; p_respuesta: string }
+        Returns: boolean
+      }
+      bot_identificar: {
+        Args: {
+          p_aviso_version?: string
+          p_canal: string
+          p_celular?: string
+          p_nombre?: string
+          p_user?: string
+        }
+        Returns: Json
+      }
+      bot_pasar_a_persona: {
+        Args: { p_contacto: string; p_motivo: string }
+        Returns: undefined
+      }
+      bot_reservar_pregunta: {
+        Args: {
+          p_canal: string
+          p_client_request_id?: string
+          p_contacto: string
+          p_conversacion: string
+          p_pregunta: string
+        }
+        Returns: Json
+      }
       canales_resumen: {
         Args: { p_finca: string }
         Returns: {

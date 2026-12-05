@@ -1496,6 +1496,7 @@ export type CandidataEmp = {
 export type { AncestroEndogamia } from "@/lib/endogamia";
 import type { AncestroEndogamia } from "@/lib/endogamia";
 import type { AjustesEspecie, AjustesFinca } from "@/lib/ajustes";
+import type { EstadoBot, FichaContactoBot, FilaContactoBot, MensajeBot, ReservaBot, ResumenBot } from "@/lib/asistente/crm";
 
 export type TelegramVinculo = {
   id: string;
@@ -1914,6 +1915,19 @@ export type Database = {
       admin_anular_pago: { Args: { p_pago: string; p_motivo: string }; Returns: undefined };
       admin_listar_pagos: { Args: { p_buscar?: string | null; p_desde?: number; p_cantidad?: number }; Returns: FilaPagoAdmin[] };
       admin_listar_auditoria: { Args: { p_desde?: number; p_cantidad?: number }; Returns: FilaAuditoriaAdmin[] };
+      // CRM del asistente (superadmin): ver `lib/asistente/crm.ts`.
+      admin_bot_resumen: { Args: Record<string, never>; Returns: ResumenBot };
+      admin_bot_contactos: { Args: { p_buscar?: string | null; p_estado?: string | null; p_desde?: number; p_cantidad?: number }; Returns: FilaContactoBot[] };
+      admin_bot_contacto: { Args: { p_id: string }; Returns: FichaContactoBot | null };
+      admin_bot_mensajes: { Args: { p_contacto: string; p_desde?: number; p_cantidad?: number }; Returns: MensajeBot[] };
+      admin_bot_cambiar_estado: { Args: { p_id: string; p_estado: string }; Returns: undefined };
+      admin_bot_agregar_nota: { Args: { p_id: string; p_texto: string }; Returns: string };
+      admin_bot_vincular: { Args: { p_id: string; p_correo: string | null }; Returns: undefined };
+      // CRM del asistente (solo el servidor del bot, con la llave secreta): ver `lib/asistente/servidor.ts`.
+      bot_identificar: { Args: { p_canal: string; p_celular?: string | null; p_user?: string | null; p_aviso_version?: string | null; p_nombre?: string | null }; Returns: EstadoBot };
+      bot_reservar_pregunta: { Args: { p_contacto: string; p_conversacion: string; p_canal: string; p_pregunta: string; p_client_request_id?: string | null }; Returns: ReservaBot };
+      bot_guardar_respuesta: { Args: { p_mensaje: string; p_respuesta: string | null; p_error?: string | null }; Returns: boolean };
+      bot_pasar_a_persona: { Args: { p_contacto: string; p_motivo: string }; Returns: undefined };
       admin_marcar_cuenta_pruebas: { Args: { p_correo: string; p_exenta: boolean }; Returns: number };
       estado_vigencia_finca: { Args: { p_finca: string }; Returns: string | null };
       admin_asignar_plan_finca: { Args: { p_finca: string; p_plan: PlanId }; Returns: number };
