@@ -124,8 +124,8 @@ export function partirEnParrafos(texto: string): string {
   return parrafos.join("\n\n");
 }
 
-/** Rutas donde el chat no se ofrece: el modo sin señal (no hay red) y el espacio del superadmin. */
-export const RUTAS_SIN_CHAT = ["/campo", "/admin"];
+/** Rutas donde el chat no se ofrece: el modo sin señal (no hay red). El espacio del superadmin (`/admin`) sí lo lleva: es donde llega el administrador, que pregunta sin tope. */
+export const RUTAS_SIN_CHAT = ["/campo"];
 
 export function chatVisibleEn(ruta: string): boolean {
   return !RUTAS_SIN_CHAT.some((r) => ruta === r || ruta.startsWith(`${r}/`));
