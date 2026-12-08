@@ -4,13 +4,12 @@ import { urlWebhookValida } from "@/lib/asistente/ia";
 import { extensionDeAudio } from "@/lib/asistente/voz";
 
 /**
- * El puente con el servicio que convierte audio en texto (Whisper). Habla el formato de OpenAI, que también sirve Groq: se cambia de servicio con las
- * variables del servidor `ASISTENTE_VOZ_CLAVE` (obligatoria), `ASISTENTE_VOZ_URL` y `ASISTENTE_VOZ_MODELO`. Sin la clave no se ofrece el micrófono.
- * Al servicio solo viaja el audio: ni celular, ni cuenta.
+ * El puente con el servicio que convierte audio en texto. Por defecto es el de voz a texto de DeepSeek, que recibe solo el archivo (WAV u Ogg Opus) con la
+ * clave `ASISTENTE_VOZ_CLAVE`. Para uno con el formato de OpenAI (OpenAI, Groq) se definen además `ASISTENTE_VOZ_URL` y `ASISTENTE_VOZ_MODELO`.
+ * Sin la clave no se ofrece el micrófono. Al servicio solo viaja el audio: ni celular, ni cuenta.
  */
 
-export const URL_VOZ_POR_DEFECTO = "https://api.openai.com/v1/audio/transcriptions";
-export const MODELO_VOZ_POR_DEFECTO = "whisper-1";
+export const URL_VOZ_POR_DEFECTO = "https://api.deepseek.com/v1/tools/asr";
 export const ESPERA_VOZ_MS = 20_000;
 
 /** Devuelve el texto del audio (vacío si no se entiende nada). */
@@ -27,13 +26,16 @@ export function transcriptorDe(env: Entorno, llamar: typeof fetch = fetch, esper
   const clave = env.ASISTENTE_VOZ_CLAVE?.trim();
   const url = urlWebhookValida(env.ASISTENTE_VOZ_URL?.trim() || URL_VOZ_POR_DEFECTO);
   if (!clave || !url) return null;
-  const modelo = env.ASISTENTE_VOZ_MODELO?.trim() || MODELO_VOZ_POR_DEFECTO;
+  const modelo = env.ASISTENTE_VOZ_MODELO?.trim();
   return async (audio) => {
     const cuerpo = new FormData();
-    cuerpo.append("file", audio, `audio.${extensionDeAudio(audio.type) ?? "webm"}`);
-    cuerpo.append("model", modelo);
-    cuerpo.append("language", "es");
-    cuerpo.append("response_format", "json");
+    cuerpo.append("file", audio, `audio.${extensionDeAudio(audio.type) ?? "wav"}`);
+    // DeepSeek no pide nada más (detecta el idioma); los de formato OpenAI necesitan el modelo.
+    if (modelo) {
+      cuerpo.append("model", modelo);
+      cuerpo.append("language", "es");
+      cuerpo.append("response_format", "json");
+    }
     const r = await llamar(url, {
       method: "POST",
       headers: { authorization: `Bearer ${clave}` },
