@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Headset, Mail, MessageCircle, SendHorizontal } from "lucide-react";
+import { Headset, Mail, MessageCircle, Mic, SendHorizontal, Square } from "lucide-react";
 import { Sheet } from "@/components/Sheet";
 import { Boton } from "@/components/Boton";
 import { Aviso } from "@/components/Aviso";
@@ -23,6 +23,7 @@ import {
   type TurnoChat,
 } from "@/lib/asistente/chat";
 import { normalizarCelular } from "@/lib/asistente/crm";
+import { useDictado } from "@/lib/asistente/useDictado";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
 
 type Burbuja = { id: string; rol: "usuario" | "asistente"; texto: string; tipo: "normal" | "aviso" | "persona" };
@@ -60,6 +61,7 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
   const conversacion = useRef<string | null>(null);
   const pendiente = useRef<string | null>(null);
   const fin = useRef<HTMLDivElement>(null);
+  const dictado = useDictado(MAX_PREGUNTA, setTexto);
 
   // Lo último que se dijo siempre queda a la vista (también cuando aparece «Escribiendo…» o se acaban las preguntas).
   useEffect(() => {
@@ -100,6 +102,7 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
 
   async function enviar(accion: "preguntar" | "persona", mensaje = "", celularDado: string | null = celular) {
     if (esperando) return;
+    dictado.cancelar();
     conversacion.current ??= uuid();
     const historial: TurnoChat[] = burbujas
       .filter((b) => b.tipo === "normal")
@@ -196,10 +199,25 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
             rows={1}
             maxLength={MAX_PREGUNTA}
             disabled={agotado}
+            readOnly={dictado.escuchando}
             aria-label="Tu pregunta"
-            placeholder={agotado ? "Ya no te quedan preguntas" : "Escribe tu pregunta"}
-            className={`${CLASE_INPUT} max-h-32 min-h-12 resize-none py-3 leading-snug`}
+            placeholder={agotado ? "Ya no te quedan preguntas" : dictado.escuchando ? "Te escucho…" : dictado.disponible ? "Escribe o habla" : "Escribe tu pregunta"}
+            className={`${CLASE_INPUT} h-auto max-h-32 min-h-12 resize-none py-3 leading-snug [field-sizing:content]`}
           />
+          {dictado.disponible ? (
+            <button
+              type="button"
+              onClick={() => (dictado.escuchando ? dictado.terminar() : dictado.escuchar(texto))}
+              disabled={agotado || (esperando && !dictado.escuchando)}
+              aria-label={dictado.escuchando ? "Dejar de escuchar" : "Hablar tu pregunta"}
+              aria-pressed={dictado.escuchando}
+              className={`grid size-12 shrink-0 place-items-center rounded-2xl transition active:scale-95 disabled:pointer-events-none disabled:opacity-50 ${
+                dictado.escuchando ? "bg-musgo text-sobre-musgo" : "bg-arena text-tinta"
+              }`}
+            >
+              {dictado.escuchando ? <Square className="anim-pulso size-5" strokeWidth={1.9} /> : <Mic className="size-5" strokeWidth={1.9} />}
+            </button>
+          ) : null}
           <button
             type="submit"
             disabled={!texto.trim() || esperando || agotado}
@@ -209,6 +227,15 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
             <SendHorizontal className="size-5" strokeWidth={1.9} />
           </button>
         </form>
+        {dictado.escuchando ? (
+          <p role="status" className="text-[0.8125rem] leading-snug text-humo">
+            Habla y revisa el texto antes de enviarlo. Tu navegador convierte la voz; Apriscol no recibe el audio.
+          </p>
+        ) : dictado.error ? (
+          <p role="alert" className="text-[0.8125rem] leading-snug text-humo">
+            {dictado.error}
+          </p>
+        ) : null}
         <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <button
             type="button"
@@ -236,7 +263,10 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
         <MessageCircle className="size-6" strokeWidth={1.9} />
       </button>
 
-      <Sheet abierta={abierta} onCerrar={() => setAbierta(false)} titulo="Asistente de Apriscol" pie={pie}>
+      <Sheet abierta={abierta} onCerrar={() => {
+        dictado.cancelar();
+        setAbierta(false);
+      }} titulo="Asistente de Apriscol" pie={pie}>
         {fase === "cargando" ? (
           <p role="status" className="py-10 text-center text-sm text-humo">
             Un momento…

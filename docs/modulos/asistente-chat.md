@@ -18,6 +18,15 @@ Un solo componente, `components/AsistenteChat.tsx`, montado **una vez en el layo
 - **Hoja** (`Sheet`): mensajes arriba, campo de 16 px y botón de enviar abajo, «Hablar con una persona» y cuántas preguntas le quedan. Enter envía; Mayús + Enter, línea nueva.
 - Sin la variable `ASISTENTE_WEBHOOK_URL` (y su clave) **el botón no se dibuja**: el layout raíz llama a `asistenteConfigurado()`. Tras definir las variables en Vercel hay que **volver a desplegar**.
 
+## Mensaje de voz (dictado)
+
+Junto al campo hay un botón de micrófono. La voz la convierte en texto **el reconocimiento del propio navegador** (Web Speech API, `es-CO`): el texto aparece en el campo, la persona lo revisa y lo envía. No se envía solo (una mala transcripción no gasta cupo). Al servidor, a n8n y al CRM les llega un mensaje de texto igual a cualquier otro; **Apriscol no recibe ni guarda audio** (el navegador sí puede mandarlo a su propio proveedor, Google o Apple, para transcribirlo: debe quedar en el aviso de datos pendiente de revisión legal).
+
+- Reglas puras en `lib/asistente/voz.ts`; el micrófono en `lib/asistente/useDictado.ts`. Una frase por toque (el modo continuo repite palabras en Android). Enviar o cerrar el chat corta el micrófono y descarta lo que llegue tarde.
+- Si el navegador no sabe dictar (p. ej. Firefox) **el botón no se muestra**. Si falla (sin permiso, sin señal, iPhone con la app instalada que no lo permita) se avisa bajo el campo y se puede seguir escribiendo o usar el micrófono del teclado.
+- Requiere `microphone=(self)` en `Permissions-Policy` (`lib/cabeceras-seguridad.ts`).
+- No hay audios grabados ni adjuntos: transcribirlos en el servidor pediría otro proveedor y su costo.
+
 ## Flujo de un mensaje (`POST /api/asistente`, `lib/asistente/atender.ts`)
 
 1. La ruta valida la entrada (`EntradaChat`, zod: mensaje ≤ 600 caracteres, uuid de conversación y de petición, historial ≤ 8 turnos), rechaza llamadas de otro sitio (`Sec-Fetch-Site`) y aplica los límites (abajo).
