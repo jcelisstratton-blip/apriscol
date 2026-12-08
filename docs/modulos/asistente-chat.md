@@ -20,11 +20,11 @@ Un solo componente, `components/AsistenteChat.tsx`, montado **una vez en el layo
 
 ## Audios
 
-Con el campo vacío, el botón de enviar es un **micrófono**: se graba (hasta 1 minuto; se puede descartar), se envía, el servidor lo convierte en texto con **Whisper** y ese texto sale como el mensaje de la persona, marcado «Tu audio». Desde ahí es un mensaje normal: mismo cupo, mismo flujo de n8n y mismo CRM (queda el texto; **el audio no se guarda**).
+Con el campo vacío, el botón de enviar es un **micrófono**: se graba (hasta 1 minuto; se puede descartar), se envía, el servidor lo convierte en texto (**voz a texto**) y ese texto sale como el mensaje de la persona, marcado «Tu audio». Desde ahí es un mensaje normal: mismo cupo, mismo flujo de n8n y mismo CRM (queda el texto; **el audio no se guarda**).
 
 - `POST /api/asistente/voz` (`lib/asistente/atender-voz.ts`): antes de transcribir comprueba quién es y que le queden preguntas (transcribir cuesta); máximo 3 MB y 20 audios por hora por IP. No gasta cupo: lo gasta el mensaje de texto que sigue.
-- El servicio (`lib/asistente/transcribir.ts`) habla el formato de OpenAI, que también sirve Groq. Variables del servidor en Vercel: `ASISTENTE_VOZ_CLAVE` (obligatoria) y, si se quiere, `ASISTENTE_VOZ_URL` y `ASISTENTE_VOZ_MODELO`. **Sin la clave no se muestra el micrófono.** Tras definirlas hay que volver a desplegar.
-- Grabación en `lib/asistente/useGrabadora.ts` (webm en Android y computador, mp4 en iPhone). Requiere `microphone=(self)` en `Permissions-Policy`.
+- El servicio (`lib/asistente/transcribir.ts`) es por defecto el de **voz a texto de DeepSeek** (`https://api.deepseek.com/v1/tools/asr`): basta `ASISTENTE_VOZ_CLAVE` (variable del servidor en Vercel) con una clave de DeepSeek. Para uno con formato OpenAI (OpenAI, Groq) se definen además `ASISTENTE_VOZ_URL` y `ASISTENTE_VOZ_MODELO`. **Sin la clave no se muestra el micrófono.** Tras definirlas hay que volver a desplegar.
+- Grabación en `lib/asistente/useGrabadora.ts`. DeepSeek solo recibe WAV u Ogg Opus, así que el navegador convierte lo grabado (webm o mp4) a **WAV mono de 16 kHz** antes de enviarlo. Requiere `microphone=(self)` en `Permissions-Policy`.
 - El audio viaja a ese proveedor externo: **debe quedar en el aviso de datos** pendiente de revisión legal.
 
 ## Flujo de un mensaje (`POST /api/asistente`, `lib/asistente/atender.ts`)

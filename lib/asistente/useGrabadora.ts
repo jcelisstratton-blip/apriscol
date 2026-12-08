@@ -1,9 +1,27 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FORMATOS_AUDIO, MAX_SEGUNDOS_AUDIO, MENSAJE_AUDIO_CORTO, MIN_MILISEGUNDOS_AUDIO, mensajeErrorMicrofono } from "@/lib/asistente/voz";
+import { FORMATOS_AUDIO, HZ_ENVIO, MAX_SEGUNDOS_AUDIO, MENSAJE_AUDIO_CORTO, MENSAJE_AUDIO_INVALIDO, MIN_MILISEGUNDOS_AUDIO, codificarWav, mensajeErrorMicrofono } from "@/lib/asistente/voz";
 
 type Sesion = { grabadora: MediaRecorder; flujo: MediaStream; reloj: ReturnType<typeof setInterval> };
+
+/** Pasa lo grabado (webm o mp4) a WAV mono, que es lo que recibe el servicio de transcripción. */
+async function aWav(grabado: Blob): Promise<Blob> {
+  const contexto = new AudioContext();
+  try {
+    const original = await contexto.decodeAudioData(await grabado.arrayBuffer());
+    const largo = Math.ceil(Math.min(original.duration, MAX_SEGUNDOS_AUDIO) * HZ_ENVIO);
+    const salida = new OfflineAudioContext(1, largo, HZ_ENVIO);
+    const fuente = salida.createBufferSource();
+    fuente.buffer = original;
+    fuente.connect(salida.destination);
+    fuente.start();
+    const mono = await salida.startRendering();
+    return new Blob([codificarWav(mono.getChannelData(0), HZ_ENVIO)], { type: "audio/wav" });
+  } finally {
+    void contexto.close();
+  }
+}
 
 /** Graba un audio con el micrófono. `enviar` entrega el audio a `alTerminar`; `cancelar` lo descarta. Al llegar al máximo se envía solo. */
 export function useGrabadora(alTerminar: (audio: Blob) => void) {
@@ -67,7 +85,11 @@ export function useGrabadora(alTerminar: (audio: Blob) => void) {
       };
       grabadora.onstop = () => {
         if (Date.now() - inicio < MIN_MILISEGUNDOS_AUDIO || trozos.length === 0) setError(MENSAJE_AUDIO_CORTO);
-        else entregar.current(new Blob(trozos, { type: grabadora.mimeType || formato || "audio/webm" }));
+        else
+          void aWav(new Blob(trozos, { type: grabadora.mimeType || formato || "audio/webm" })).then(
+            (wav) => entregar.current(wav),
+            () => setError(MENSAJE_AUDIO_INVALIDO),
+          );
       };
       grabadora.start();
       setSegundos(0);
