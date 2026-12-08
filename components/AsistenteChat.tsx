@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Headset, Mail, MessageCircle, Mic, SendHorizontal, Square } from "lucide-react";
-import { Sheet } from "@/components/Sheet";
+import { Headset, Mail, MessageCircle, Mic, SendHorizontal, Trash2, X } from "lucide-react";
 import { Boton } from "@/components/Boton";
 import { Aviso } from "@/components/Aviso";
 import { Campo, CLASE_INPUT } from "@/components/Campo";
@@ -20,13 +19,15 @@ import {
   textoRestantes,
   type CupoChat,
   type RespuestaChat,
+  type RespuestaVoz,
   type TurnoChat,
 } from "@/lib/asistente/chat";
 import { normalizarCelular } from "@/lib/asistente/crm";
-import { useDictado } from "@/lib/asistente/useDictado";
+import { useGrabadora } from "@/lib/asistente/useGrabadora";
+import { duracionLegible } from "@/lib/asistente/voz";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
 
-type Burbuja = { id: string; rol: "usuario" | "asistente"; texto: string; tipo: "normal" | "aviso" | "persona" };
+type Burbuja = { id: string; rol: "usuario" | "asistente"; texto: string; tipo: "normal" | "aviso" | "persona"; audio?: boolean };
 type Fase = "cargando" | "celular" | "chat";
 
 const CLAVE_CELULAR = "apriscol-asistente-celular";
@@ -41,11 +42,11 @@ function uuid(): string {
 }
 
 /**
- * Chat del asistente de atención al cliente: un botón flotante y una hoja (`Sheet`) que se ven en toda la app, en la pantalla de entrada y en las páginas
+ * Chat del asistente de atención al cliente: un botón flotante y una ventana pequeña encima de él, que se ven en toda la app, en la pantalla de entrada y en las páginas
  * públicas (se monta una sola vez en el layout raíz). Habla con `/api/asistente`; nada de lo que ve aquí es historial ni datos de una cuenta: solo lo que
  * esta persona escribió en esta pestaña. Ver `docs/modulos/asistente-chat.md`.
  */
-export function AsistenteChat({ disponible }: { disponible: boolean }) {
+export function AsistenteChat({ disponible, conAudio = false }: { disponible: boolean; conAudio?: boolean }) {
   const ruta = usePathname();
   const [abierta, setAbierta] = useState(false);
   const [fase, setFase] = useState<Fase>("cargando");
@@ -61,16 +62,69 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
   const conversacion = useRef<string | null>(null);
   const pendiente = useRef<string | null>(null);
   const fin = useRef<HTMLDivElement>(null);
-  const dictado = useDictado(MAX_PREGUNTA, setTexto);
+  const [transcribiendo, setTranscribiendo] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const grabadora = useGrabadora((audio) => void enviarAudio(audio));
+  const cerrarRef = useRef(() => {});
+  useEffect(() => {
+    cerrarRef.current = cerrar;
+  });
+
+  // La ventana no bloquea la pantalla de atrás; Escape la cierra.
+  useEffect(() => {
+    if (!abierta) return;
+    panel.current?.focus();
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key === "Escape") cerrarRef.current();
+    };
+    window.addEventListener("keydown", alTeclear);
+    return () => window.removeEventListener("keydown", alTeclear);
+  }, [abierta]);
 
   // Lo último que se dijo siempre queda a la vista (también cuando aparece «Escribiendo…» o se acaban las preguntas).
   useEffect(() => {
     if (abierta) fin.current?.scrollIntoView({ block: "end" });
-  }, [abierta, fase, burbujas, esperando]);
+  }, [abierta, fase, burbujas, esperando, transcribiendo]);
 
   if (!disponible || !chatVisibleEn(ruta)) return null;
 
   const agregar = (b: Omit<Burbuja, "id">) => setBurbujas((prev) => [...prev, { ...b, id: uuid() }]);
+
+  function cerrar() {
+    grabadora.cancelar();
+    setAbierta(false);
+  }
+
+  async function enviarAudio(audio: Blob) {
+    setTranscribiendo(true);
+    try {
+      const cuerpo = new FormData();
+      cuerpo.append("audio", audio, "audio");
+      if (celular) {
+        cuerpo.append("celular", celular);
+        cuerpo.append("avisoVersion", AVISO_VERSION);
+      }
+      const r = await fetch("/api/asistente/voz", { method: "POST", body: cuerpo });
+      const d = (await r.json().catch(() => null)) as RespuestaVoz | null;
+      if (!d) throw new Error("fetch failed");
+      if (d.estado === "ok") {
+        await enviar("preguntar", d.texto, celular, true);
+      } else if (d.estado === "pedir_celular") {
+        setErrorCelular(d.motivo === "invalido" ? "Ese celular no parece válido. Revísalo." : "");
+        setFase("celular");
+      } else {
+        agregar({ rol: "asistente", texto: d.mensaje, tipo: "aviso" });
+        if (d.estado === "tope") {
+          setCupo(d.cupo);
+          setAgotado(true);
+        }
+      }
+    } catch (e) {
+      agregar({ rol: "asistente", texto: mensajeAmigable(e instanceof Error ? e.message : "fetch failed"), tipo: "aviso" });
+    } finally {
+      setTranscribiendo(false);
+    }
+  }
 
   async function abrir() {
     setAbierta(true);
@@ -100,17 +154,16 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
     setFase(sesion || guardado ? "chat" : "celular");
   }
 
-  async function enviar(accion: "preguntar" | "persona", mensaje = "", celularDado: string | null = celular) {
+  async function enviar(accion: "preguntar" | "persona", mensaje = "", celularDado: string | null = celular, deAudio = false) {
     if (esperando) return;
-    dictado.cancelar();
     conversacion.current ??= uuid();
     const historial: TurnoChat[] = burbujas
       .filter((b) => b.tipo === "normal")
       .slice(-MAX_HISTORIAL)
       .map((b) => ({ rol: b.rol, texto: b.texto }));
     if (accion === "preguntar") {
-      agregar({ rol: "usuario", texto: mensaje, tipo: "normal" });
-      setTexto("");
+      agregar({ rol: "usuario", texto: mensaje, tipo: "normal", audio: deAudio });
+      if (!deAudio) setTexto("");
     }
     setEsperando(true);
     try {
@@ -179,68 +232,78 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
   function alEnviar(e?: React.FormEvent) {
     e?.preventDefault();
     const t = texto.trim();
-    if (!t || esperando || agotado) return;
+    if (!t || esperando || transcribiendo || agotado) return;
     void enviar("preguntar", t);
   }
 
   const pie =
     fase === "chat" ? (
       <div className="space-y-2">
-        <form onSubmit={alEnviar} className="flex items-end gap-2">
-          <textarea
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                alEnviar();
-              }
-            }}
-            rows={1}
-            maxLength={MAX_PREGUNTA}
-            disabled={agotado}
-            readOnly={dictado.escuchando}
-            aria-label="Tu pregunta"
-            placeholder={agotado ? "Ya no te quedan preguntas" : dictado.escuchando ? "Te escucho…" : dictado.disponible ? "Escribe o habla" : "Escribe tu pregunta"}
-            className={`${CLASE_INPUT} h-auto max-h-32 min-h-12 resize-none py-3 leading-snug [field-sizing:content]`}
-          />
-          {dictado.disponible ? (
-            <button
-              type="button"
-              onClick={() => (dictado.escuchando ? dictado.terminar() : dictado.escuchar(texto))}
-              disabled={agotado || (esperando && !dictado.escuchando)}
-              aria-label={dictado.escuchando ? "Dejar de escuchar" : "Hablar tu pregunta"}
-              aria-pressed={dictado.escuchando}
-              className={`grid size-12 shrink-0 place-items-center rounded-2xl transition active:scale-95 disabled:pointer-events-none disabled:opacity-50 ${
-                dictado.escuchando ? "bg-musgo text-sobre-musgo" : "bg-arena text-tinta"
-              }`}
-            >
-              {dictado.escuchando ? <Square className="anim-pulso size-5" strokeWidth={1.9} /> : <Mic className="size-5" strokeWidth={1.9} />}
+        {grabadora.grabando ? (
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={grabadora.cancelar} aria-label="Descartar el audio" className="grid size-12 shrink-0 place-items-center rounded-2xl bg-arena text-tinta active:scale-95">
+              <Trash2 className="size-5" strokeWidth={1.9} />
             </button>
-          ) : null}
-          <button
-            type="submit"
-            disabled={!texto.trim() || esperando || agotado}
-            aria-label="Enviar"
-            className="grid size-12 shrink-0 place-items-center rounded-2xl bg-musgo text-sobre-musgo transition active:scale-95 disabled:pointer-events-none disabled:opacity-50"
-          >
-            <SendHorizontal className="size-5" strokeWidth={1.9} />
-          </button>
-        </form>
-        {dictado.escuchando ? (
-          <p role="status" className="text-[0.8125rem] leading-snug text-humo">
-            Habla y revisa el texto antes de enviarlo. Tu navegador convierte la voz; Apriscol no recibe el audio.
-          </p>
-        ) : dictado.error ? (
+            <p role="status" className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-2xl border border-arena px-3 text-sm">
+              <span className="anim-pulso size-2.5 shrink-0 rounded-full bg-musgo" aria-hidden="true" />
+              Grabando {duracionLegible(grabadora.segundos)}
+            </p>
+            <button type="button" onClick={grabadora.enviar} aria-label="Enviar el audio" className="grid size-12 shrink-0 place-items-center rounded-2xl bg-musgo text-sobre-musgo active:scale-95">
+              <SendHorizontal className="size-5" strokeWidth={1.9} />
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={alEnviar} className="flex items-end gap-2">
+            <textarea
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  alEnviar();
+                }
+              }}
+              rows={1}
+              maxLength={MAX_PREGUNTA}
+              disabled={agotado}
+              aria-label="Tu pregunta"
+              placeholder={agotado ? "Sin preguntas" : "Escribe aquí"}
+              className={`${CLASE_INPUT} h-auto max-h-32 min-h-12 resize-none py-3 leading-snug [field-sizing:content]`}
+            />
+            {conAudio && grabadora.disponible && !texto.trim() ? (
+              <button
+                key="grabar"
+                type="button"
+                onClick={() => void grabadora.grabar()}
+                disabled={esperando || transcribiendo || agotado}
+                aria-label="Grabar un audio"
+                className="grid size-12 shrink-0 place-items-center rounded-2xl bg-musgo text-sobre-musgo transition active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+              >
+                <Mic className="size-5" strokeWidth={1.9} />
+              </button>
+            ) : (
+              <button
+                key="enviar"
+                type="submit"
+                disabled={!texto.trim() || esperando || transcribiendo || agotado}
+                aria-label="Enviar"
+                className="grid size-12 shrink-0 place-items-center rounded-2xl bg-musgo text-sobre-musgo transition active:scale-95 disabled:pointer-events-none disabled:opacity-50"
+              >
+                <SendHorizontal className="size-5" strokeWidth={1.9} />
+              </button>
+            )}
+          </form>
+        )}
+        {grabadora.error ? (
           <p role="alert" className="text-[0.8125rem] leading-snug text-humo">
-            {dictado.error}
+            {grabadora.error}
           </p>
         ) : null}
         <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <button
             type="button"
             onClick={() => void enviar("persona")}
-            disabled={esperando}
+            disabled={esperando || transcribiendo}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-1 text-sm font-semibold text-musgo disabled:opacity-50"
           >
             <Headset className="size-[1.125rem]" strokeWidth={1.75} aria-hidden="true" />
@@ -255,18 +318,30 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
     <>
       <button
         type="button"
-        onClick={() => void abrir()}
-        aria-label="Hablar con el asistente"
+        onClick={() => (abierta ? cerrar() : void abrir())}
+        aria-label={abierta ? "Cerrar el asistente" : "Hablar con el asistente"}
         aria-haspopup="dialog"
-        className="asistente-flotante fixed right-4 z-40 grid size-12 place-items-center rounded-full bg-musgo text-sobre-musgo shadow-lg ring-4 ring-lana transition active:scale-95 lg:right-6"
+        aria-expanded={abierta}
+        className="asistente-flotante fixed right-4 z-50 grid size-12 place-items-center rounded-full bg-musgo text-sobre-musgo shadow-lg ring-4 ring-lana transition active:scale-95 lg:right-6"
       >
-        <MessageCircle className="size-6" strokeWidth={1.9} />
+        {abierta ? <X className="size-6" strokeWidth={1.9} /> : <MessageCircle className="size-6" strokeWidth={1.9} />}
       </button>
 
-      <Sheet abierta={abierta} onCerrar={() => {
-        dictado.cancelar();
-        setAbierta(false);
-      }} titulo="Asistente de Apriscol" pie={pie}>
+      {abierta ? (
+        <div
+          ref={panel}
+          role="dialog"
+          aria-label="Asistente de Apriscol"
+          tabIndex={-1}
+          className="asistente-ventana anim-sube fixed right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-arena bg-papel shadow-2xl outline-none lg:right-6"
+        >
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-arena py-1 pl-4 pr-1.5">
+            <h2 className="min-w-0 font-display text-lg font-semibold">Asistente de Apriscol</h2>
+            <button type="button" onClick={cerrar} aria-label="Cerrar" className="grid size-11 shrink-0 place-items-center rounded-full text-humo hover:bg-arena">
+              <X className="size-5" strokeWidth={1.75} />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
         {fase === "cargando" ? (
           <p role="status" className="py-10 text-center text-sm text-humo">
             Un momento…
@@ -305,7 +380,7 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
             </p>
           </form>
         ) : (
-          <div className="flex min-h-[42dvh] flex-col gap-3 pb-1" aria-live="polite">
+          <div className="flex flex-col gap-3" aria-live="polite">
             <Mensaje rol="asistente" texto={SALUDO} />
             {burbujas.map((b) =>
               b.tipo === "persona" ? (
@@ -315,9 +390,14 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
                   {b.texto}
                 </Aviso>
               ) : (
-                <Mensaje key={b.id} rol={b.rol} texto={b.texto} />
+                <Mensaje key={b.id} rol={b.rol} texto={b.texto} audio={b.audio} />
               ),
             )}
+            {transcribiendo ? (
+              <div className="self-end rounded-2xl rounded-br-md bg-arena px-4 py-3 text-sm text-humo" role="status">
+                <span className="anim-pulso">Escuchando tu audio…</span>
+              </div>
+            ) : null}
             {esperando ? (
               <div className="self-start rounded-2xl rounded-bl-md bg-lana px-4 py-3 text-sm text-humo" role="status">
                 <span className="anim-pulso">Escribiendo…</span>
@@ -326,12 +406,15 @@ export function AsistenteChat({ disponible }: { disponible: boolean }) {
             <div ref={fin} />
           </div>
         )}
-      </Sheet>
+          </div>
+          {pie ? <div className="shrink-0 border-t border-arena px-3 pb-1 pt-3">{pie}</div> : null}
+        </div>
+      ) : null}
     </>
   );
 }
 
-function Mensaje({ rol, texto }: { rol: "usuario" | "asistente"; texto: string }) {
+function Mensaje({ rol, texto, audio }: { rol: "usuario" | "asistente"; texto: string; audio?: boolean }) {
   const mio = rol === "usuario";
   return (
     <div
@@ -339,6 +422,12 @@ function Mensaje({ rol, texto }: { rol: "usuario" | "asistente"; texto: string }
         mio ? "self-end rounded-br-md bg-musgo text-sobre-musgo" : "self-start rounded-bl-md bg-lana text-tinta"
       }`}
     >
+      {audio ? (
+        <span className="mb-0.5 flex items-center gap-1 text-[0.75rem] opacity-80">
+          <Mic className="size-3.5" strokeWidth={1.9} aria-hidden="true" />
+          Tu audio
+        </span>
+      ) : null}
       {mio ? texto : partirEnParrafos(texto)}
     </div>
   );

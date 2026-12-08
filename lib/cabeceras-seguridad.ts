@@ -2,7 +2,7 @@
  * Cabeceras de seguridad de todas las respuestas (se aplican desde `next.config.ts`).
  *
  * Siempre activas (no cambian nada visible): `nosniff`, `Referrer-Policy`, `X-Frame-Options` y `Permissions-Policy` (el micrófono, solo para la propia
- * app: el dictado del chat del asistente).
+ * app: los audios del chat del asistente).
  * La política de contenido (CSP) va en modo **solo reportar** (`CSP_ENFORZAR = false`): el navegador no bloquea nada y cada
  * violación llega a `/api/csp`, que la deja en los registros de Vercel con la marca `[apriscol:csp]`. Cuando pasen unos días de
  * uso real sin violaciones, se cambia a `true` y se bloquea de verdad.

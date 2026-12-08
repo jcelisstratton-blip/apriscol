@@ -55,6 +55,13 @@ export type RespuestaChat =
   | { estado: "en_curso"; mensaje: string }
   | { estado: "no_disponible"; mensaje: string };
 
+/** Lo que responde `/api/asistente/voz`: el texto del audio, o por qué no se pudo. */
+export type RespuestaVoz =
+  | { estado: "ok"; texto: string }
+  | { estado: "tope"; mensaje: string; cupo: CupoChat }
+  | { estado: "pedir_celular"; motivo: "falta" | "invalido" }
+  | { estado: "error" | "invalido" | "demasiadas" | "no_disponible"; mensaje: string };
+
 export const MENSAJE_PERSONA = "Anoté que quieres hablar con una persona. La atención es por correo y en horario de oficina: escríbele al equipo y te responden por ahí.";
 export const MENSAJE_NO_DISPONIBLE = `El asistente no está disponible por ahora. Escríbele al equipo a ${CORREO_SOPORTE} (${HORARIO_SOPORTE}).`;
 export const MENSAJE_ERROR = `No pude responderte en este momento. Inténtalo de nuevo en un rato o escríbele al equipo a ${CORREO_SOPORTE} (${HORARIO_SOPORTE}).`;
