@@ -15,17 +15,17 @@ No ve ni responde nada de los datos de una finca (eso es del MCP, `mcp.md`).
 Un solo componente, `components/AsistenteChat.tsx`, montado **una vez en el layout raíz** (`app/layout.tsx`): se ve en las pantallas de la app, en la pantalla de entrada/login y en las páginas públicas (términos, privacidad, registro…) y conserva la conversación mientras la persona navega. No se ofrece en `/campo` (modo sin señal: no hay red; `chatVisibleEn`, `lib/asistente/chat.ts`). Sí está en `/admin`: ahí llega el administrador de la plataforma al iniciar sesión.
 
 - **Botón flotante** de 48 px (≥ 44 px), abajo a la derecha. En el celular, en pantallas con la barra inferior (`BottomNav` lleva `data-barra-inferior`) el botón sube para quedar **encima de la barra** y sin tapar «Al grano» (que está al centro); desde `lg` baja a la esquina. La regla es CSS (`.asistente-flotante` en `globals.css`), sin JavaScript.
-- **Hoja** (`Sheet`): mensajes arriba, campo de 16 px y botón de enviar abajo, «Hablar con una persona» y cuántas preguntas le quedan. Enter envía; Mayús + Enter, línea nueva.
+- **Ventana pequeña encima del botón** (no bloquea ni oscurece la pantalla; se cierra con el mismo botón, la X o Escape): mensajes arriba, campo de 16 px y botón de enviar abajo, «Hablar con una persona» y cuántas preguntas le quedan. Enter envía; Mayús + Enter, línea nueva.
 - Sin la variable `ASISTENTE_WEBHOOK_URL` (y su clave) **el botón no se dibuja**: el layout raíz llama a `asistenteConfigurado()`. Tras definir las variables en Vercel hay que **volver a desplegar**.
 
-## Mensaje de voz (dictado)
+## Audios
 
-Junto al campo hay un botón de micrófono. La voz la convierte en texto **el reconocimiento del propio navegador** (Web Speech API, `es-CO`): el texto aparece en el campo, la persona lo revisa y lo envía. No se envía solo (una mala transcripción no gasta cupo). Al servidor, a n8n y al CRM les llega un mensaje de texto igual a cualquier otro; **Apriscol no recibe ni guarda audio** (el navegador sí puede mandarlo a su propio proveedor, Google o Apple, para transcribirlo: debe quedar en el aviso de datos pendiente de revisión legal).
+Con el campo vacío, el botón de enviar es un **micrófono**: se graba (hasta 1 minuto; se puede descartar), se envía, el servidor lo convierte en texto con **Whisper** y ese texto sale como el mensaje de la persona, marcado «Tu audio». Desde ahí es un mensaje normal: mismo cupo, mismo flujo de n8n y mismo CRM (queda el texto; **el audio no se guarda**).
 
-- Reglas puras en `lib/asistente/voz.ts`; el micrófono en `lib/asistente/useDictado.ts`. Una frase por toque (el modo continuo repite palabras en Android). Enviar o cerrar el chat corta el micrófono y descarta lo que llegue tarde.
-- Si el navegador no sabe dictar (p. ej. Firefox) **el botón no se muestra**. Si falla (sin permiso, sin señal, iPhone con la app instalada que no lo permita) se avisa bajo el campo y se puede seguir escribiendo o usar el micrófono del teclado.
-- Requiere `microphone=(self)` en `Permissions-Policy` (`lib/cabeceras-seguridad.ts`).
-- No hay audios grabados ni adjuntos: transcribirlos en el servidor pediría otro proveedor y su costo.
+- `POST /api/asistente/voz` (`lib/asistente/atender-voz.ts`): antes de transcribir comprueba quién es y que le queden preguntas (transcribir cuesta); máximo 3 MB y 20 audios por hora por IP. No gasta cupo: lo gasta el mensaje de texto que sigue.
+- El servicio (`lib/asistente/transcribir.ts`) habla el formato de OpenAI, que también sirve Groq. Variables del servidor en Vercel: `ASISTENTE_VOZ_CLAVE` (obligatoria) y, si se quiere, `ASISTENTE_VOZ_URL` y `ASISTENTE_VOZ_MODELO`. **Sin la clave no se muestra el micrófono.** Tras definirlas hay que volver a desplegar.
+- Grabación en `lib/asistente/useGrabadora.ts` (webm en Android y computador, mp4 en iPhone). Requiere `microphone=(self)` en `Permissions-Policy`.
+- El audio viaja a ese proveedor externo: **debe quedar en el aviso de datos** pendiente de revisión legal.
 
 ## Flujo de un mensaje (`POST /api/asistente`, `lib/asistente/atender.ts`)
 

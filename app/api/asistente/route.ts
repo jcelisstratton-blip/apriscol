@@ -1,10 +1,10 @@
-import { crearClienteServidor } from "@/lib/supabase/server";
 import { atender, type Dependencias } from "@/lib/asistente/atender";
 import { EntradaChat, MENSAJE_DEMASIADAS, MENSAJE_NO_DISPONIBLE, type RespuestaChat } from "@/lib/asistente/chat";
 import { normalizarCelular } from "@/lib/asistente/crm";
 import { proveedorDesdeEntorno } from "@/lib/asistente/ia";
 import { crearLimiteCelulares, crearLimiteMensajes, ipDe, origenPermitido } from "@/lib/asistente/limite";
 import { guardarRespuesta, identificar, pasarAPersona, reservarPregunta } from "@/lib/asistente/servidor";
+import { esAdministrador, usuarioDeLaSesion } from "@/lib/asistente/sesion";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -16,20 +16,6 @@ const limiteCelulares = crearLimiteCelulares();
 const sinGuardar = { "Cache-Control": "no-store" };
 const responder = (cuerpo: RespuestaChat | { estado: "invalido" | "demasiadas"; mensaje: string }, estado = 200, extra?: Record<string, string>) =>
   Response.json(cuerpo, { status: estado, headers: { ...sinGuardar, ...extra } });
-
-/** La persona de la sesión, VERIFICADA con Supabase (`getUser` consulta al servidor de autenticación; no se confía en la cookie sin comprobar). Nunca sale del navegador. */
-async function usuarioDeLaSesion(): Promise<string | null> {
-  const supabase = await crearClienteServidor();
-  const { data } = await supabase.auth.getUser();
-  return data.user?.id ?? null;
-}
-
-/** ¿Esta persona (de la sesión verificada) es administradora de la plataforma? Se pregunta con su propia sesión: la política de `plataforma_admins` solo deja ver su fila al superadmin. */
-async function esAdministrador(userId: string): Promise<boolean> {
-  const supabase = await crearClienteServidor();
-  const { data } = await supabase.from("plataforma_admins").select("user_id").eq("user_id", userId).maybeSingle();
-  return Boolean(data);
-}
 
 /** ¿Tiene sesión abierta? Solo eso: el chat decide si pide el celular antes de la primera pregunta. No toca el CRM. */
 export async function GET(req: Request) {

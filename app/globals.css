@@ -185,9 +185,13 @@ a.tap {
 /* Botón flotante del asistente (`AsistenteChat`, montado en el layout raíz). Siempre arriba de la barra inferior del celular cuando esa pantalla la tiene
    (`BottomNav`, que lleva `data-barra-inferior`); desde `lg` la barra se oculta y el botón baja a la esquina. */
 .asistente-flotante { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+/* La ventana del chat queda encima del botón (3rem de alto y la separación) y nunca se sale por arriba. */
+.asistente-ventana { --abajo: calc(1rem + env(safe-area-inset-bottom)); bottom: calc(var(--abajo) + 3.75rem); height: min(32rem, calc(100dvh - var(--abajo) - 4.75rem)); }
 @media (max-width: 1023.98px) {
   body:has([data-barra-inferior]) .asistente-flotante { bottom: calc(5.75rem + env(safe-area-inset-bottom)); }
+  body:has([data-barra-inferior]) .asistente-ventana { --abajo: calc(5.75rem + env(safe-area-inset-bottom)); }
 }
 @media (min-width: 1024px) {
   .asistente-flotante { bottom: 1.5rem; }
+  .asistente-ventana { --abajo: 1.5rem; }
 }

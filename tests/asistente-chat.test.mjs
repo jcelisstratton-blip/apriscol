@@ -347,7 +347,8 @@ test("Seguridad del código: el userId sale de la sesión, la llave secreta nunc
   const servidor = readFileSync(new URL("../lib/asistente/servidor.ts", import.meta.url), "utf8");
   const componente = readFileSync(new URL("../components/AsistenteChat.tsx", import.meta.url), "utf8");
   const atenderSrc = readFileSync(new URL("../lib/asistente/atender.ts", import.meta.url), "utf8");
-  assert.match(ruta, /auth\.getUser\(\)/, "la sesión se verifica con getUser (no getSession)");
+  const sesion = readFileSync(new URL("../lib/asistente/sesion.ts", import.meta.url), "utf8");
+  assert.match(sesion, /auth\.getUser\(\)/, "la sesión se verifica con getUser (no getSession)");
   assert.doesNotMatch(ruta, /entrada\.data\.userId|body\.userId|json\.userId/);
   assert.match(ruta, /atender\(entrada\.data, userId,/);
   assert.match(servidor, /process\.env\.SUPABASE_SECRET_KEY/);
@@ -430,7 +431,7 @@ test("Chat: el administrador de la plataforma (solo con su sesión) pregunta sin
   assert.equal(caida.mensajes[0].resultado, "error");
   assert.equal(caida.notas.length, 0);
   // La ruta comprueba al administrador con la sesión de la persona, no con la llave de servicio.
-  const ruta = readFileSync(new URL("../app/api/asistente/route.ts", import.meta.url), "utf8");
+  const ruta = readFileSync(new URL("../lib/asistente/sesion.ts", import.meta.url), "utf8");
   assert.match(ruta, /from\("plataforma_admins"\)/);
 });
 
