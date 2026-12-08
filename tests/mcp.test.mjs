@@ -224,7 +224,8 @@ test("conexión: la dirección que se pega en Claude sale del sitio, sin barra f
 
 import { credencialDeCabecera } from "../lib/mcp/token.ts";
 import { cabeceraNoAutorizado, metadatosRecurso, servidorAutorizacion, urlMetadatosRecurso } from "../lib/mcp/oauth.ts";
-import { idAutorizacionValido } from "../lib/mcp/consentimiento.ts";
+import { idAutorizacionValido, rutaEntrarConOtraCuenta } from "../lib/mcp/consentimiento.ts";
+import { destinoSeguro } from "../lib/redireccion.ts";
 
 test("credencial: distingue el token personal del acceso de Claude (JWT) y rechaza el resto", () => {
   const t = generarToken();
@@ -250,6 +251,13 @@ test("oauth: el descubrimiento apunta al Auth de Supabase y el 401 trae resource
 test("consentimiento: solo se aceptan identificadores de solicitud con formato seguro", () => {
   assert.ok(idAutorizacionValido("a1b2c3d4-e5f6-7890-abcd-ef1234567890"));
   for (const malo of [undefined, null, "", "corto", "a".repeat(201), "abc def ghi", "../../etc/passwd", "a1b2c3d4;drop", 5]) assert.equal(idAutorizacionValido(malo), false);
+});
+
+test("consentimiento: al entrar con otra cuenta se vuelve a la misma solicitud", () => {
+  const url = new URL(rutaEntrarConOtraCuenta("a1b2c3d4-e5f6"), "https://apriscol.shop");
+  assert.equal(url.pathname, "/login");
+  assert.equal(url.searchParams.get("salio"), "1");
+  assert.equal(destinoSeguro(url.searchParams.get("next")), "/oauth/consent?authorization_id=a1b2c3d4-e5f6");
 });
 
 import { agruparPermisos } from "../lib/mcp/permisos.ts";
