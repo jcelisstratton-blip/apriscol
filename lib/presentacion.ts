@@ -1,4 +1,4 @@
-import { Scissors, Activity, Inbox, CalendarCheck, CloudUpload, WifiOff, Coins, Crown, Download, FileBarChart2, FileSpreadsheet, GitFork, Gift, Home, Package, Plug, Plus, Send, SlidersHorizontal, Sprout, TrendingUp, Trophy, Users, Wallet, Wrench } from "lucide-react";
+import { Scissors, Activity, Inbox, CalendarCheck, CloudUpload, WifiOff, Coins, Crown, Download, FileBarChart2, FileSpreadsheet, GitFork, Gift, Home, Package, Plug, Plus, Send, Share2, SlidersHorizontal, Sprout, TrendingUp, Trophy, Users, Wallet, Wrench } from "lucide-react";
 import { escena, ESC, ESCENA_HATO, type EscenaDef } from "@/lib/escenas";
 import { ESCENA_TODOS_INVENTARIO } from "@/lib/escenas-inventario";
 import { menuFinca, menuPrincipal, visibilidadMenu, type EntradaMenu } from "@/lib/menu";
@@ -140,6 +140,11 @@ export const CONTENIDO: Record<string, ContenidoOpcion> = {
     escena: ESC.equipo,
     lema: "Cada quien ve lo suyo",
     puntos: ["Invita al ordeñador, al veterinario y al contador", "Cada rol entra solo a lo que le toca", "Tú decides quién entra y quién sale"],
+  },
+  "/mas/federacion": {
+    escena: escena(Share2, "musgo", Users),
+    lema: "Tú decides qué ve la federación",
+    puntos: ["Comparte toda la finca o solo algunos animales con FEDEANCO", "Hasta que lo autorices, no ve nada; lo quitas cuando quieras"],
   },
   "/mas/telegram": {
     escena: escena(Send, "ocre", Activity),

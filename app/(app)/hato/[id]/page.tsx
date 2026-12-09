@@ -26,6 +26,7 @@ import { TarjetaReproduccion } from "./fichas/TarjetaReproduccion";
 import { TarjetaSalida } from "./fichas/TarjetaSalida";
 import { TarjetaSanidad } from "./fichas/TarjetaSanidad";
 import { TarjetaEsquila } from "./fichas/TarjetaEsquila";
+import { TarjetaFederacion } from "./fichas/TarjetaFederacion";
 import { EtapaAnimal } from "./fichas/EtapaAnimal";
 import { TarjetaNovedades } from "./fichas/TarjetaNovedades";
 import { TarjetaUbicacion } from "./fichas/TarjetaUbicacion";
@@ -137,6 +138,7 @@ export default async function FichaAnimal({ params, searchParams }: { params: Pr
         <TarjetasGenealogia c={c} />
         <TarjetaSanidad c={c} />
         <TarjetaEsquila c={c} />
+        <TarjetaFederacion c={c} />
         <TarjetaUbicacion c={c} />
         <TarjetaCostos c={c} />
         <TarjetaPremios c={c} />

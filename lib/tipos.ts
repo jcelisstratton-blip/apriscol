@@ -340,6 +340,21 @@ export type NivelFeria = "local" | "regional" | "nacional" | "internacional";
 export type ResultadoFeria =
   | "gran_campeon" | "campeon" | "subcampeon" | "reservado_campeon" | "mejor_ejemplar" | "mencion_honor" | "participacion" | "otro";
 
+/** Autorización del propietario para compartir con una federación (FEDEANCO). `animal_id` nulo = toda la finca; se revoca (`revocado_en`), no se borra. */
+export type AutorizacionFederacion = {
+  id: string;
+  finca_id: string;
+  animal_id: string | null;
+  federacion: string;
+  finalidad: string;
+  version_politica: string | null;
+  autorizado_por: string;
+  autorizado_en: string;
+  revocado_por: string | null;
+  revocado_en: string | null;
+  created_at: string;
+};
+
 export type Feria = {
   id: string;
   finca_id: string;
@@ -1594,6 +1609,7 @@ export type Database = {
       diagnosticos_gestacion: Tabla<DiagnosticoGestacion, "finca_id" | "hembra_id" | "resultado">;
       crias: Tabla<Cria, "finca_id" | "parto_id">;
       ferias: Tabla<Feria, "finca_id" | "nombre" | "fecha_inicio">;
+      autorizaciones_federacion: Tabla<AutorizacionFederacion, "finca_id">;
       esquilas: Tabla<Esquila, "finca_id" | "fecha">;
       esquila_animales: Tabla<EsquilaAnimal, "finca_id" | "esquila_id" | "animal_id">;
       participaciones_feria: Tabla<Participacion, "finca_id" | "feria_id" | "animal_id" | "categoria">;
