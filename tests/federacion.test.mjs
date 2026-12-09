@@ -1,38 +1,34 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { animalCompartido, estadoCompartido, FEDERACION, TEXTO_AUTORIZACION } from "../lib/federacion.ts";
+import { accionPosible, animalCompartido, infoEstado, FEDERACION, TEXTO_AUTORIZACION } from "../lib/federacion.ts";
 
-const fila = (animal_id, extra = {}) => ({ animal_id, federacion: FEDERACION, revocado_en: null, ...extra });
-
-test("sin autorizaciones no se comparte nada", () => {
-  const e = estadoCompartido([]);
-  assert.equal(e.finca, false);
-  assert.equal(animalCompartido(e, "a1"), false);
+test("solo un animal aprobado llega a la federación", () => {
+  assert.equal(animalCompartido(null), false);
+  assert.equal(animalCompartido(undefined), false);
+  for (const e of ["solicitado", "en_visita", "con_observaciones"]) assert.equal(animalCompartido(e), false);
+  assert.equal(animalCompartido("aprobado"), true);
 });
 
-test("una autorización de toda la finca comparte todos los animales", () => {
-  const e = estadoCompartido([fila(null)]);
-  assert.equal(e.finca, true);
-  assert.equal(animalCompartido(e, "cualquiera"), true);
+test("el criador solicita si no hay solicitud, pide nueva revisión con observaciones y en lo demás no puede hacer nada", () => {
+  assert.equal(accionPosible(null), "solicitar");
+  assert.equal(accionPosible("con_observaciones"), "nueva_revision");
+  for (const e of ["solicitado", "en_visita", "aprobado"]) assert.equal(accionPosible(e), null);
 });
 
-test("una autorización de un animal comparte solo ese", () => {
-  const e = estadoCompartido([fila("a1")]);
-  assert.equal(e.finca, false);
-  assert.equal(animalCompartido(e, "a1"), true);
-  assert.equal(animalCompartido(e, "a2"), false);
+test("cada estado tiene etiqueta y explicación, y solo el aprobado dice que se comparte", () => {
+  for (const e of ["solicitado", "en_visita", "con_observaciones", "aprobado"]) {
+    const i = infoEstado(e);
+    assert.ok(i.etiqueta && i.explicacion);
+  }
+  assert.match(infoEstado("aprobado").explicacion, /definitiva/);
+  assert.match(infoEstado("solicitado").explicacion, /no se comparte nada/i);
+  assert.match(infoEstado("con_observaciones").explicacion, /no se comparte nada/i);
 });
 
-test("lo revocado ya no cuenta, y lo de otra federación tampoco", () => {
-  const e = estadoCompartido([fila(null, { revocado_en: "2026-12-09T10:00:00Z" }), fila("a1", { revocado_en: "2026-12-09T10:00:00Z" }), fila("a2", { federacion: "OTRA" })]);
-  assert.equal(e.finca, false);
-  assert.equal(animalCompartido(e, "a1"), false);
-  assert.equal(animalCompartido(e, "a2"), false);
-});
-
-test("el texto de autorización dice qué se comparte y deja fuera lo económico", () => {
-  assert.match(TEXTO_AUTORIZACION, /FEDEANCO/);
+test("el texto dice qué se comparte, cuándo, que la aprobación es definitiva y deja fuera lo económico", () => {
+  assert.match(TEXTO_AUTORIZACION, new RegExp(FEDERACION));
+  assert.match(TEXTO_AUTORIZACION, /microchip/i);
   assert.match(TEXTO_AUTORIZACION, /genealog/i);
+  assert.match(TEXTO_AUTORIZACION, /definitiva/i);
   assert.match(TEXTO_AUTORIZACION, /no se comparten tus gastos, ventas, costos ni nómina/i);
-  assert.match(TEXTO_AUTORIZACION, /cuando quieras/i);
 });

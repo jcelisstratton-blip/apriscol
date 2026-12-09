@@ -130,7 +130,7 @@ export function menuFinca(v: VisibilidadMenu): EntradaMenu[] {
     ...(v.datosFinca ? [{ href: "/mas/finca", etiqueta: "Datos de la finca", Icono: MapPin }] : []),
     { href: "/mas/ajustes", etiqueta: "Ajustes de la finca", Icono: SlidersHorizontal },
     ...(v.equipo ? [{ href: "/mas/miembros", etiqueta: "Equipo", Icono: Users }] : []),
-    ...(v.datosFinca ? [{ href: "/mas/federacion", etiqueta: "Compartir con FEDEANCO", Icono: Share2 }] : []),
+    ...(v.datosFinca ? [{ href: "/mas/federacion", etiqueta: "Registro con FEDEANCO", Icono: Share2 }] : []),
     { href: "/mas/telegram", etiqueta: "Telegram", Icono: Send },
     { href: "/mas/ia", etiqueta: "Conexión con IA", Icono: Plug },
     { href: "/mas/tutoriales", etiqueta: "Tutoriales", Icono: CirclePlay },

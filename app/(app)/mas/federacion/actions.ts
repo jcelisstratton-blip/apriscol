@@ -11,51 +11,55 @@ export type ResultadoFederacion = { ok: true } | { ok: false; error: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Solo el propietario o el administrador decide qué se comparte; la base lo vuelve a exigir (RLS). `animalId` vacío = toda la finca. */
-async function contextoDeGestion(animalId?: string): Promise<{ fincaId: string } | { error: string }> {
-  if (animalId !== undefined && !UUID.test(animalId)) return { error: "No encontramos ese animal." };
+/** Solo el propietario o el administrador pide el registro; la base lo vuelve a exigir (RLS). */
+async function contextoDeGestion(animalId: string): Promise<{ fincaId: string } | { error: string }> {
+  if (!UUID.test(animalId)) return { error: "No encontramos ese animal." };
   const { finca, rol } = await obtenerContexto();
-  if (!puedeGestionar(rol)) return { error: "Solo el propietario o el administrador de la finca decide qué se comparte." };
+  if (!puedeGestionar(rol)) return { error: "Solo el propietario o el administrador de la finca puede pedir el registro." };
   return { fincaId: finca.id };
 }
 
-/** Autoriza compartir con la federación (toda la finca o un animal). Si ya estaba autorizado, no hace nada y sigue siendo correcto. */
-export async function autorizarFederacion(animalId?: string): Promise<ResultadoFederacion> {
+/** Pide el registro de un animal con la federación. Con la solicitud no se comparte nada: lo comparte la aprobación. Un doble toque no falla. */
+export async function solicitarRegistro(animalId: string): Promise<ResultadoFederacion> {
   const ctx = await contextoDeGestion(animalId);
   if ("error" in ctx) return { ok: false, error: ctx.error };
   const supabase = await crearClienteServidor();
-  const { error } = await supabase.from("autorizaciones_federacion").insert({
+  const { data: animal } = await supabase.from("animales").select("estado").eq("id", animalId).eq("finca_id", ctx.fincaId).maybeSingle();
+  if (!animal) return { ok: false, error: "No encontramos ese animal." };
+  if (animal.estado !== "activo") return { ok: false, error: "Solo se puede pedir el registro de un animal activo." };
+  const { error } = await supabase.from("solicitudes_registro_federacion").insert({
     finca_id: ctx.fincaId,
-    animal_id: animalId ?? null,
+    animal_id: animalId,
     federacion: FEDERACION,
     finalidad: FINALIDAD_FEDERACION,
     version_politica: VERSION_TEXTO_FEDERACION,
   });
-  // 23505: ya hay una autorización vigente para eso (doble toque): el resultado es el mismo que la persona quería.
+  // 23505: ya hay una solicitud de ese animal (doble toque): el resultado es el mismo que la persona quería.
   if (error && error.code !== "23505") return { ok: false, error: mensajeAmigable(error.message) };
   revalidarFederacion(animalId);
   return { ok: true };
 }
 
-/** Deja de compartir (toda la finca o un animal). La autorización no se borra: queda revocada, con su fecha. */
-export async function revocarFederacion(animalId?: string): Promise<ResultadoFederacion> {
+/** Pide otra revisión de un animal que quedó con observaciones. La base solo lo permite desde ese estado. */
+export async function pedirNuevaRevision(animalId: string): Promise<ResultadoFederacion> {
   const ctx = await contextoDeGestion(animalId);
   if ("error" in ctx) return { ok: false, error: ctx.error };
   const supabase = await crearClienteServidor();
-  let consulta = supabase
-    .from("autorizaciones_federacion")
-    .update({ revocado_en: new Date().toISOString() })
+  const { data, error } = await supabase
+    .from("solicitudes_registro_federacion")
+    .update({ estado: "solicitado" })
     .eq("finca_id", ctx.fincaId)
+    .eq("animal_id", animalId)
     .eq("federacion", FEDERACION)
-    .is("revocado_en", null);
-  consulta = animalId ? consulta.eq("animal_id", animalId) : consulta.is("animal_id", null);
-  const { error } = await consulta;
+    .eq("estado", "con_observaciones")
+    .select("id");
   if (error) return { ok: false, error: mensajeAmigable(error.message) };
+  if (!data || data.length === 0) return { ok: false, error: "Este animal no tiene observaciones por resolver." };
   revalidarFederacion(animalId);
   return { ok: true };
 }
 
-function revalidarFederacion(animalId?: string) {
+function revalidarFederacion(animalId: string) {
   revalidatePath("/mas/federacion");
-  if (animalId) revalidatePath(`/hato/${animalId}`);
+  revalidatePath(`/hato/${animalId}`);
 }

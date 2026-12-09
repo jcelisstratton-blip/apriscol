@@ -340,18 +340,34 @@ export type NivelFeria = "local" | "regional" | "nacional" | "internacional";
 export type ResultadoFeria =
   | "gran_campeon" | "campeon" | "subcampeon" | "reservado_campeon" | "mejor_ejemplar" | "mencion_honor" | "participacion" | "otro";
 
-/** Autorización del propietario para compartir con una federación (FEDEANCO). `animal_id` nulo = toda la finca; se revoca (`revocado_en`), no se borra. */
-export type AutorizacionFederacion = {
+/** Solicitud del criador para registrar un animal con una federación (FEDEANCO). Se comparte solo al quedar `aprobado`; la aprobación es definitiva. */
+export type EstadoSolicitudFederacion = "solicitado" | "en_visita" | "con_observaciones" | "aprobado";
+export type SolicitudRegistroFederacion = {
   id: string;
   finca_id: string;
-  animal_id: string | null;
+  animal_id: string;
   federacion: string;
   finalidad: string;
   version_politica: string | null;
-  autorizado_por: string;
-  autorizado_en: string;
-  revocado_por: string | null;
-  revocado_en: string | null;
+  estado: EstadoSolicitudFederacion;
+  solicitado_por: string;
+  solicitado_en: string;
+  chip: string | null;
+  numero_registro: string | null;
+  aprobado_en: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+/** Una visita de verificación de la federación a un animal solicitado: qué observó y cuándo. Solo se agrega. */
+export type VisitaRegistroFederacion = {
+  id: string;
+  solicitud_id: string;
+  finca_id: string;
+  resultado: "observaciones" | "aprobado";
+  observaciones: string | null;
+  verificador: string | null;
+  visitado_en: string;
   created_at: string;
 };
 
@@ -1609,7 +1625,8 @@ export type Database = {
       diagnosticos_gestacion: Tabla<DiagnosticoGestacion, "finca_id" | "hembra_id" | "resultado">;
       crias: Tabla<Cria, "finca_id" | "parto_id">;
       ferias: Tabla<Feria, "finca_id" | "nombre" | "fecha_inicio">;
-      autorizaciones_federacion: Tabla<AutorizacionFederacion, "finca_id">;
+      solicitudes_registro_federacion: Tabla<SolicitudRegistroFederacion, "finca_id" | "animal_id">;
+      visitas_registro_federacion: Tabla<VisitaRegistroFederacion, "finca_id" | "solicitud_id" | "resultado">;
       esquilas: Tabla<Esquila, "finca_id" | "fecha">;
       esquila_animales: Tabla<EsquilaAnimal, "finca_id" | "esquila_id" | "animal_id">;
       participaciones_feria: Tabla<Participacion, "finca_id" | "feria_id" | "animal_id" | "categoria">;
