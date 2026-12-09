@@ -35,6 +35,14 @@ export function animalCompartido(estado: EstadoSolicitudFederacion | null | unde
   return estado === "aprobado";
 }
 
+/**
+ * ¿Este animal ya está en el libro genealógico de la federación? Los animales traídos de ese libro (`animales.libro_id`) ya le pertenecen: no se les
+ * solicita registro. La solicitud es solo para animales nuevos (nacimientos y altas individuales).
+ */
+export function yaEnLibro(libroId: string | null | undefined): boolean {
+  return Boolean(libroId);
+}
+
 /** Qué puede hacer el criador con un animal según su solicitud: pedirla si no existe, pedir otra revisión si hay observaciones, o nada. */
 export function accionPosible(estado: EstadoSolicitudFederacion | null | undefined): "solicitar" | "nueva_revision" | null {
   if (!estado) return "solicitar";

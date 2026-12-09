@@ -43,7 +43,7 @@ export default async function PaginaFederacion() {
       <div className="space-y-3.5 lg:max-w-2xl">
         <Tarjeta titulo="Cómo funciona">
           <ol className="list-decimal space-y-1.5 pl-5 text-[0.9375rem] leading-relaxed">
-            <li>Abre la ficha de un animal y pulsa «Solicitar registro con {FEDERACION}». Pedirlo no comparte nada.</li>
+            <li>Solo para animales nuevos (nacimientos y altas individuales): los que ya están en el libro genealógico de {FEDERACION} no lo necesitan. Abre la ficha de un animal y pulsa «Solicitar registro con {FEDERACION}». Pedirlo no comparte nada.</li>
             <li>Un empleado de {FEDERACION} visita la finca y revisa si el animal cumple las condiciones.</li>
             <li>Si cumple, le implanta el chip y emite su registro genealógico: desde ahí {FEDERACION} ve su trazabilidad, para {FINALIDAD_FEDERACION.toLowerCase()}.</li>
             <li>Si no cumple, queda con observaciones y no se comparte. Cuando las resuelvas, pides una nueva revisión.</li>

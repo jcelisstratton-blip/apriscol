@@ -2,6 +2,8 @@
 
 Apriscol es una aplicación independiente de FEDEANCO. **La federación no ve nada de una finca ni de un animal hasta que un empleado suyo lo aprueba**, y la aprobación es definitiva. Lo económico (gastos, ventas, costos, nómina) nunca se comparte.
 
+**Solo animales nuevos:** los animales que ya están en el libro genealógico de la federación (`animales.libro_id`, traídos con «Traer mis animales») ya le pertenecen y no tienen solicitud; la ficha lo dice («Ya registrado») y el disparador de la base rechaza la solicitud. Aplica a nacimientos y altas individuales (sin `libro_id`).
+
 ## Flujo (por animal)
 1. **Solicitado:** el propietario o el administrador pulsa «Solicitar registro con FEDEANCO» en la ficha del animal (activo) y acepta el texto (`TEXTO_AUTORIZACION`). No se comparte nada.
 2. **En visita:** la federación asigna a un empleado que va a la finca y revisa si el animal cumple las condiciones.
