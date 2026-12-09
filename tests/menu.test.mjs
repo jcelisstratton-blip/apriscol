@@ -14,7 +14,7 @@ test("menú: el propietario con plan Profesional ve todos los grupos, en este or
     ["Dinero y análisis", ["Costos", "Reportes", "Proyecciones", "Productos y terceros"]],
     ["Genealogía", ["Endogamia", "Premios"]],
   ]);
-  assert.deepEqual(menuFinca(v).map((e) => e.etiqueta), ["Datos de la finca", "Ajustes de la finca", "Equipo", "Telegram", "Conexión con IA", "Tutoriales", "Referidos", "Cambiar el plan", "Exportar datos", "Instalar la app", "Agregar otra finca"]);
+  assert.deepEqual(menuFinca(v).map((e) => e.etiqueta), ["Datos de la finca", "Ajustes de la finca", "Equipo", "Compartir con FEDEANCO", "Telegram", "Conexión con IA", "Tutoriales", "Referidos", "Cambiar el plan", "Exportar datos", "Instalar la app", "Agregar otra finca"]);
 });
 
 test("menú: en el plan más alto la entrada del plan dice «Plan de esta finca»", () => {

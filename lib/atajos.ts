@@ -1,7 +1,7 @@
 import {
   Activity, ArrowRightLeft, Baby, Banknote, BarChart3, Beef, CalendarClock, ClipboardCheck, Droplets, FileText, FlaskConical, GitFork, HeartPulse, Download, FileSpreadsheet, Home, KeyRound, Layers, MapPin,
   Microscope, Package, PawPrint, Plus, Rocket, Scale, Shuffle, SlidersHorizontal, Snowflake, Syringe, Trophy, Truck, UserPlus, Users, Wallet, Wrench, Fence, Sheet, type LucideIcon,
-  HardHat, Gift, Inbox, Boxes, Utensils, Wheat, FileBarChart2, TrendingUp, Send, Plug, CirclePlay, Scissors, FileArchive, WifiOff, Smartphone,
+  HardHat, Gift, Inbox, Boxes, Utensils, Wheat, FileBarChart2, TrendingUp, Send, Plug, CirclePlay, Scissors, FileArchive, WifiOff, Smartphone, Share2,
 } from "lucide-react";
 import { puedeEscribir, puedeGestionar, puedeVer } from "@/lib/permisos";
 import { visibilidadMenu, type VisibilidadMenu } from "@/lib/menu";
@@ -143,6 +143,7 @@ export const ATAJOS: Atajo[] = [
   { grupo: "Cuenta", tipo: "ir", titulo: "Semáforos", detalle: "Qué pide atención, en rojo, ámbar y verde, y qué hacer", href: "/semaforos", Icono: Activity, menu: "semaforos", clave: "alertas pendientes urgente atender rojo verde" },
   { grupo: "Cuenta", tipo: "registrar", titulo: "Agregar a alguien al equipo", detalle: "Elige su perfil y su contrato: ordeñador, veterinario, jornalero…", href: "/mas/miembros", Icono: UserPlus, gestion: true, servicio: "equipo", clave: "equipo invitacion" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Exportar los datos de la finca", detalle: "Todo en un Excel: animales, leche, sanidad, compras, ventas…", href: "/mas/exportar", Icono: Download, propietario: true, clave: "descargar respaldo copia backup salir cancelar sacar informacion" },
+  { grupo: "Cuenta", tipo: "ir", titulo: "Compartir con FEDEANCO", detalle: "Tú decides si tu finca o algunos animales se comparten con la federación", href: "/mas/federacion", Icono: Share2, gestion: true, clave: "federacion fedeanco registro genealogico autorizar datos privacidad" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Referidos", detalle: "Tu enlace: 5 % del plan de quien refieras durante 6 meses", href: "/mas/referidos", Icono: Gift, clave: "referir invitar enlace comision ganar" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Equipo y pagos", detalle: "Quién tiene acceso, su contrato y lo que se les paga", href: "/mas/miembros", Icono: Users, menu: "equipo" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Datos de la finca", detalle: "Nombre, ubicación y umbral de endogamia", href: "/mas/finca", Icono: MapPin, gestion: true },

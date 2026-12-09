@@ -383,6 +383,71 @@ export type Database = {
         }
         Relationships: []
       }
+      autorizaciones_federacion: {
+        Row: {
+          animal_id: string | null
+          autorizado_en: string
+          autorizado_por: string
+          created_at: string
+          federacion: string
+          finalidad: string
+          finca_id: string
+          id: string
+          revocado_en: string | null
+          revocado_por: string | null
+          version_politica: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_id?: string | null
+          autorizado_en?: string
+          autorizado_por?: string
+          created_at?: string
+          federacion?: string
+          finalidad?: string
+          finca_id: string
+          id?: string
+          revocado_en?: string | null
+          revocado_por?: string | null
+          version_politica?: string | null
+        }
+        Update: {
+          animal_id?: string | null
+          autorizado_en?: string
+          autorizado_por?: string
+          created_at?: string
+          federacion?: string
+          finalidad?: string
+          finca_id?: string
+          id?: string
+          revocado_en?: string | null
+          revocado_por?: string | null
+          version_politica?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autorizaciones_federacion_animal_finca_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "animales"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "autorizaciones_federacion_animal_id_fkey"
+            columns: ["animal_id"]
+            isOneToOne: false
+            referencedRelation: "animales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autorizaciones_federacion_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bajas: {
         Row: {
           animal_id: string
