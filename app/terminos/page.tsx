@@ -89,6 +89,7 @@ const SECCIONES: SeccionLegal[] = [
           <li>No vendemos ni alquilamos tus datos.</li>
           <li>No los usamos para publicidad ni para perfilarte con fines comerciales.</li>
           <li>No los compartimos con otras fincas: una finca no puede ver la información de otra.</li>
+          <li>No los compartimos con ninguna federación, incluida FEDEANCO, salvo los animales cuyo registro tú solicites y FEDEANCO apruebe (ver «Registro con FEDEANCO»).</li>
         </Lista>
       </>
     ),
@@ -128,6 +129,26 @@ const SECCIONES: SeccionLegal[] = [
           <li>Debes usar solo documentos y animales propios. Intentar traer animales ajenos, o adivinar documentos, está prohibido y puede cerrar tu cuenta.</li>
           <li>Hay límites de intentos por persona y por titular para proteger a los criadores.</li>
           <li>Si se descubre que una importación no correspondía, la plataforma puede revertirla.</li>
+        </Lista>
+      </>
+    ),
+  },
+  {
+    id: "federacion",
+    titulo: "Registro con FEDEANCO",
+    contenido: (
+      <>
+        <P>
+          Apriscol es independiente de FEDEANCO. Usar Apriscol no te hace afiliado de ninguna federación ni te obliga a solicitar nada.
+        </P>
+        <Lista>
+          <li>Solo el propietario o el administrador de la finca puede solicitar el registro de un animal nuevo, uno por uno. Los animales que ya están en el libro genealógico de FEDEANCO no necesitan solicitud.</li>
+          <li>Antes de solicitar, lees el texto de consentimiento: qué se comparte, para qué y con quién. Al pulsar el botón, lo aceptas. Solicitar no comparte nada.</li>
+          <li>Un empleado de FEDEANCO visita el animal. Solo si lo aprueba, FEDEANCO le implanta el chip, emite su registro genealógico y recibe los datos de ese animal. Si no lo aprueba, no recibe nada y puedes pedir una nueva revisión cuando resuelvas las observaciones.</li>
+          <li><strong>La aprobación es definitiva:</strong> un registro genealógico emitido no se revoca ni se retira, y desde ese momento dejar de compartir ese animal no es posible. Lo que ya está registrado lo gestiona FEDEANCO.</li>
+          <li>Lo económico de tu finca (gastos, ventas, costos y nómina) y los datos de tu equipo nunca se comparten.</li>
+          <li>El registro genealógico es un trámite de FEDEANCO: ellos fijan sus requisitos, sus consecutivos, sus costos y el chip, y ellos aprueban o rechazan cada solicitud. Apriscol no controla esas decisiones ni garantiza que un registro sea aprobado.</li>
+          <li>Lo que FEDEANCO reciba lo trata como responsable, con su propia política de privacidad. El detalle está en la <Link href="/privacidad#federacion" className="font-semibold text-musgo underline underline-offset-4">Política de privacidad</Link>.</li>
         </Lista>
       </>
     ),
@@ -245,6 +266,7 @@ export default function PaginaTerminos() {
           titulo="Lo esencial en 30 segundos"
           puntos={[
             "Tus datos son tuyos. No los vendemos ni los usamos para publicidad.",
+            "Ninguna federación ve tus datos. Con FEDEANCO, solo los animales cuyo registro solicitas y que su empleado aprueba tras visitarlos; esa aprobación es definitiva.",
             "Se guardan en Supabase (Canadá), con seguridad por finca: una finca nunca ve a otra.",
             "El propietario administra su finca y decide quién entra y con qué rol.",
             "Los avisos y cálculos apoyan tu decisión; no reemplazan al veterinario ni al ICA.",

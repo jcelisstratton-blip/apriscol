@@ -38,6 +38,7 @@ const SECCIONES: SeccionLegal[] = [
             ["Tu hato y tu trabajo diario", "Animales, genealogía, leche, sanidad y retiros, reproducción, partos, corrales y movimientos, ceba y pesos, ferias y premios, compras, ventas y costos."],
             ["Tus archivos", "Fotos de animales y de premios, y soportes (facturas, constancias, resultados) en PDF o imagen."],
             ["Terceros que tú registras", "Por ejemplo, el nombre y teléfono del dueño de un semental prestado, o el nombre de tus proveedores y compradores. Debes tener su autorización para registrarlos."],
+            ["Tus solicitudes de registro con FEDEANCO", "Qué animales pediste registrar, quién lo pidió y cuándo, qué versión del texto aceptó, el estado de cada solicitud, las observaciones y fechas de las visitas de FEDEANCO y, si se aprueba, el chip y el número de registro."],
             ["Referidos", "Si llegas por el enlace de otra persona, guardamos quién te refirió y, cuando adquieres un plan, el plan y la fecha, para calcular su comisión. Quien te refirió ve únicamente tu primer nombre y tu plan."],
             ["Tu personal (si usas Personal)", "El nombre, el cargo, la forma de pago y los pagos de quienes trabajan en tu finca, y el comprobante de seguridad social de quien trabaja por prestación de servicios. No pedimos documentos de identidad. Solo los ven el propietario, los administradores y el contador, y debes tener autorización de esas personas para registrarlas."],
             ["Verificación del libro genealógico", "El documento del titular se convierte en un código irreversible; solo se guardan los últimos 4 dígitos. También se guarda constancia de cada intento y de cada importación."],
@@ -58,6 +59,7 @@ const SECCIONES: SeccionLegal[] = [
           <li>Prestar el servicio: mostrar tu hato, calcular endogamia, periodos de retiro, costos y reportes, y generar tus archivos de Excel.</li>
           <li>Enviarte correos del servicio (confirmación de cuenta, recuperación de contraseña, invitaciones).</li>
           <li>Darte soporte y proteger la plataforma contra abusos y accesos indebidos.</li>
+          <li>Si tú solicitas el registro de un animal y FEDEANCO lo aprueba, compartir con FEDEANCO los datos de ese animal para control productivo y registro genealógico (ver «Registro con FEDEANCO»).</li>
           <li>Cumplir obligaciones legales.</li>
         </Lista>
         <P>No los usamos para publicidad, no los vendemos y no tomamos decisiones automatizadas sobre ti con efectos legales.</P>
@@ -125,9 +127,36 @@ const SECCIONES: SeccionLegal[] = [
           <li><strong>Vercel</strong>: publica la aplicación y procesa las solicitudes.</li>
           <li><strong>Servicio de correo</strong>: envía los mensajes de confirmación, recuperación e invitación.</li>
           <li><strong>Las personas de tu finca</strong>: según el rol que tú les des.</li>
+          <li><strong>FEDEANCO</strong>: solo los animales cuyo registro tú solicitaste y FEDEANCO aprobó (ver «Registro con FEDEANCO»).</li>
           <li><strong>Autoridades</strong>: solo si una ley o una orden de autoridad competente lo exige.</li>
         </Lista>
-        <P>Fuera de esto, no entregamos tus datos a nadie.</P>
+        <P>Fuera de esto, y de lo que tú solicites expresamente a FEDEANCO, no entregamos tus datos a nadie.</P>
+      </>
+    ),
+  },
+  {
+    id: "federacion",
+    titulo: "Registro con FEDEANCO",
+    contenido: (
+      <>
+        <P>
+          Apriscol es independiente de cualquier federación. <strong>Ninguna federación ve tus datos por el solo hecho de que uses Apriscol</strong>, ni siquiera si eres su afiliado. Solo si tú solicitas el registro de un animal con FEDEANCO, y FEDEANCO lo aprueba, se comparten los datos de ese animal.
+        </P>
+        <Tabla
+          filas={[
+            ["Quién solicita", "El propietario o el administrador de la finca, animal por animal, desde la ficha. Ningún otro rol puede solicitar."],
+            ["Qué animales", "Los animales nuevos (nacimientos y altas individuales). Los animales que ya están en el libro genealógico de FEDEANCO no necesitan solicitud."],
+            ["Solicitar no comparte nada", "Al solicitar lees el texto de consentimiento y pulsas el botón. Hasta que FEDEANCO apruebe, no recibe datos del animal."],
+            ["La visita", "Un empleado de FEDEANCO visita la finca y revisa si el animal cumple sus condiciones. Si no las cumple, queda con observaciones por escrito y no se comparte nada; cuando las resuelvas, puedes pedir una nueva revisión."],
+            ["Qué se comparte al aprobar", "Con la aprobación FEDEANCO le implanta el chip al animal y emite su registro genealógico. Desde ese momento ve la identificación del animal, su genealogía, su producción, su reproducción y su sanidad, y quién eres (el nombre del propietario y de la finca). Nada más."],
+            ["Qué nunca se comparte", "Tus gastos, ventas, costos y nómina, ni los datos de las personas de tu equipo."],
+            ["Para qué", "Control productivo y registro genealógico."],
+            ["La aprobación es definitiva", "Un registro genealógico emitido por FEDEANCO no se revoca ni se retira. Por eso no existe un botón para dejar de compartir un animal aprobado. Esto se te dice antes de solicitar."],
+            ["Cómo queda constancia", "Guardamos qué solicitaste, quién lo hizo, cuándo, qué versión del texto aceptó, el estado de la solicitud y las observaciones y fechas de cada visita."],
+            ["Tus derechos", "Puedes pedirnos conocer, corregir o eliminar los datos que Apriscol guarda de ti. Lo que FEDEANCO ya recibió y registró lo trata como responsable, según su propia política y la ley; para ejercer tus derechos sobre ese registro, escríbele a FEDEANCO."],
+            ["Quién responde de qué", "Apriscol responde de los datos que guarda en Apriscol. FEDEANCO responde, como responsable, de los datos que recibe, con su propia política de privacidad y sus propios canales."],
+          ]}
+        />
       </>
     ),
   },
@@ -202,6 +231,7 @@ export default function PaginaPrivacidad() {
             "Todo vive en Supabase (Canadá), con seguridad por finca y por rol, archivos privados y contraseñas cifradas.",
             "Los documentos del libro genealógico nunca se guardan en claro.",
             "No vendemos tus datos, no hay publicidad ni analítica de terceros.",
+            "Ninguna federación ve tus datos. Con FEDEANCO, solo los animales cuyo registro solicitas y que su empleado aprueba tras visitarlos; esa aprobación es definitiva.",
             "Puedes pedir conocer, corregir o eliminar tus datos cuando quieras.",
           ]}
         />
