@@ -143,8 +143,8 @@ export const CONTENIDO: Record<string, ContenidoOpcion> = {
   },
   "/mas/federacion": {
     escena: escena(Share2, "musgo", Users),
-    lema: "Tú decides qué ve la federación",
-    puntos: ["Comparte toda la finca o solo algunos animales con FEDEANCO", "Hasta que lo autorices, no ve nada; lo quitas cuando quieras"],
+    lema: "Registra tus animales con la federación",
+    puntos: ["Pide el registro animal por animal desde su ficha", "Un empleado de FEDEANCO lo visita; solo si lo aprueba se comparte"],
   },
   "/mas/telegram": {
     escena: escena(Send, "ocre", Activity),

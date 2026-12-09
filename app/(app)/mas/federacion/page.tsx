@@ -1,92 +1,76 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { AccionFederacion } from "@/components/AccionFederacion";
-import { Aviso } from "@/components/Aviso";
-import { Encabezado } from "@/components/Encabezado";
 import { Insignia } from "@/components/Insignia";
 import { Tarjeta } from "@/components/Tarjeta";
+import { Encabezado } from "@/components/Encabezado";
 import { obtenerContexto } from "@/lib/contexto";
-import { estadoCompartido, FEDERACION, FINALIDAD_FEDERACION, TEXTO_AUTORIZACION } from "@/lib/federacion";
-import { formatoFecha } from "@/lib/fechas";
-import { puedeGestionar } from "@/lib/permisos";
+import { FEDERACION, FINALIDAD_FEDERACION, infoEstado } from "@/lib/federacion";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
-export const metadata: Metadata = { title: `Compartir con ${FEDERACION}` };
+export const metadata: Metadata = { title: `Registro con ${FEDERACION}` };
 
-const MAXIMO_LISTA = 20;
+const MAXIMO_LISTA = 50;
 
 /**
- * Compartir con la federación: la finca decide si comparte con FEDEANCO todo su hato o solo algunos animales (estos últimos se eligen desde la ficha de
- * cada animal). Hasta que alguien autorice, la federación no ve nada. Solo propietario y administrador cambian esto; los demás miembros lo ven.
+ * Registro con la federación: aquí se ve cómo funciona y en qué va la solicitud de cada animal. Los animales se piden uno a uno desde su ficha. Hasta que
+ * un empleado de la federación apruebe un animal, la federación no ve nada de él.
  */
 export default async function PaginaFederacion() {
-  const { finca, rol } = await obtenerContexto();
+  const { finca } = await obtenerContexto();
   const supabase = await crearClienteServidor();
-  const puede = puedeGestionar(rol);
 
   const { data: filas } = await supabase
-    .from("autorizaciones_federacion")
-    .select("animal_id, federacion, revocado_en, autorizado_en")
+    .from("solicitudes_registro_federacion")
+    .select("animal_id, estado, solicitado_en")
     .eq("finca_id", finca.id)
     .eq("federacion", FEDERACION)
-    .is("revocado_en", null)
-    .limit(1000);
-  const vigentes = filas ?? [];
-  const estado = estadoCompartido(vigentes);
-  const desde = vigentes.find((f) => f.animal_id === null)?.autorizado_en ?? null;
+    .order("solicitado_en", { ascending: false })
+    .limit(MAXIMO_LISTA + 1);
+  const solicitudes = (filas ?? []).slice(0, MAXIMO_LISTA);
+  const hayMas = (filas ?? []).length > MAXIMO_LISTA;
 
-  const idsSueltos = [...estado.animales];
-  const { data: animales } = idsSueltos.length
-    ? await supabase.from("animales").select("id, numero_arete, nombre").in("id", idsSueltos.slice(0, MAXIMO_LISTA)).order("numero_arete")
-    : { data: [] };
+  const ids = solicitudes.map((s) => s.animal_id);
+  const { data: animales } = ids.length ? await supabase.from("animales").select("id, numero_arete, nombre").in("id", ids) : { data: [] };
+  const porId = new Map((animales ?? []).map((a) => [a.id, a]));
 
   return (
     <>
       <Link href="/mas" className="-ml-2 mt-3 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[0.9375rem] font-semibold text-musgo lg:hidden">
         <ChevronLeft className="size-5" strokeWidth={2} /> Más
       </Link>
-      <Encabezado titulo={`Compartir con ${FEDERACION}`} subtitulo="Tú decides qué se comparte" />
+      <Encabezado titulo={`Registro con ${FEDERACION}`} subtitulo="Animal por animal, con visita de la federación" />
       <div className="space-y-3.5 lg:max-w-2xl">
         <Tarjeta titulo="Cómo funciona">
-          <ul className="list-disc space-y-1.5 pl-5 text-[0.9375rem] leading-relaxed">
-            <li>Tu finca es tuya: {FEDERACION} no ve nada hasta que tú lo autorices.</li>
-            <li>Puedes compartir toda la finca o solo animales concretos, desde la ficha de cada uno. Se usa para {FINALIDAD_FEDERACION.toLowerCase()}.</li>
-            <li>Tus gastos, ventas, costos y nómina nunca se comparten.</li>
-            <li>Puedes dejar de compartir cuando quieras; queda registrado cuándo autorizaste.</li>
-            <li>Solo el propietario y el administrador de la finca pueden cambiarlo.</li>
-          </ul>
+          <ol className="list-decimal space-y-1.5 pl-5 text-[0.9375rem] leading-relaxed">
+            <li>Abre la ficha de un animal y pulsa «Solicitar registro con {FEDERACION}». Pedirlo no comparte nada.</li>
+            <li>Un empleado de {FEDERACION} visita la finca y revisa si el animal cumple las condiciones.</li>
+            <li>Si cumple, le implanta el chip y emite su registro genealógico: desde ahí {FEDERACION} ve su trazabilidad, para {FINALIDAD_FEDERACION.toLowerCase()}.</li>
+            <li>Si no cumple, queda con observaciones y no se comparte. Cuando las resuelvas, pides una nueva revisión.</li>
+          </ol>
+          <p className="mt-2.5 text-[0.9375rem] leading-relaxed">La aprobación es definitiva: no se retira. Tus gastos, ventas, costos y nómina nunca se comparten. Solo el propietario y el administrador pueden pedir el registro.</p>
         </Tarjeta>
 
-        <Tarjeta titulo="Toda la finca" acciones={<Insignia tono={estado.finca ? "ok" : "neutro"}>{estado.finca ? "Compartida" : "No compartida"}</Insignia>}>
-          <div className="space-y-3">
-            <p className="text-[0.9375rem] leading-relaxed text-humo">{TEXTO_AUTORIZACION}</p>
-            {estado.finca && desde ? <p className="text-sm text-humo">Autorizaste el {formatoFecha(desde.slice(0, 10))}.</p> : null}
-            {puede ? (
-              <AccionFederacion activa={estado.finca} nombre="toda la finca" />
-            ) : (
-              <Aviso tipo="info">Solo el propietario o el administrador de la finca puede cambiar esto.</Aviso>
-            )}
-          </div>
-        </Tarjeta>
-
-        <Tarjeta titulo="Animales que compartes uno a uno">
-          {estado.finca ? (
-            <p className="text-[0.9375rem] text-humo">Como compartes toda la finca, todos tus animales ya se comparten.</p>
-          ) : idsSueltos.length === 0 ? (
-            <p className="text-[0.9375rem] text-humo">Ninguno todavía. Para compartir un animal, abre su ficha y busca «Compartir con {FEDERACION}».</p>
+        <Tarjeta titulo="Tus animales solicitados">
+          {solicitudes.length === 0 ? (
+            <p className="text-[0.9375rem] text-humo">Ninguno todavía. Para pedir el registro de un animal, abre su ficha y busca «Registro con {FEDERACION}».</p>
           ) : (
             <div className="space-y-2">
               <ul className="divide-y divide-arena">
-                {(animales ?? []).map((a) => (
-                  <li key={a.id}>
-                    <Link href={`/hato/${a.id}`} className="flex min-h-11 items-center justify-between gap-3 py-2 text-[0.9375rem] font-medium text-musgo">
-                      <span className="min-w-0 [overflow-wrap:anywhere]">{a.nombre ? `${a.numero_arete} · ${a.nombre}` : a.numero_arete}</span>
-                    </Link>
-                  </li>
-                ))}
+                {solicitudes.map((s) => {
+                  const a = porId.get(s.animal_id);
+                  const info = infoEstado(s.estado);
+                  return (
+                    <li key={s.animal_id}>
+                      <Link href={`/hato/${s.animal_id}#federacion`} className="flex min-h-11 items-center justify-between gap-3 py-2 text-[0.9375rem] font-medium text-musgo">
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{a ? (a.nombre ? `${a.numero_arete} · ${a.nombre}` : a.numero_arete) : "Animal"}</span>
+                        <Insignia tono={info.tono}>{info.etiqueta}</Insignia>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
-              {idsSueltos.length > MAXIMO_LISTA ? <p className="text-sm text-humo">Mostrando {MAXIMO_LISTA} de {idsSueltos.length}.</p> : null}
+              {hayMas ? <p className="text-sm text-humo">Mostrando {MAXIMO_LISTA}; los más recientes primero.</p> : null}
             </div>
           )}
         </Tarjeta>

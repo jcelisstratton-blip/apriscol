@@ -433,11 +433,53 @@ export type Database = {
             referencedColumns: ["id", "finca_id"]
           },
           {
+            foreignKeyName: "autorizaciones_federacion_animal_finca_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_pediluvio_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "autorizaciones_federacion_animal_finca_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_podologia_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "autorizaciones_federacion_animal_finca_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_repro_hembras"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
             foreignKeyName: "autorizaciones_federacion_animal_id_fkey"
             columns: ["animal_id"]
             isOneToOne: false
             referencedRelation: "animales"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autorizaciones_federacion_animal_id_fkey"
+            columns: ["animal_id"]
+            isOneToOne: false
+            referencedRelation: "v_pediluvio_animal"
+            referencedColumns: ["animal_id"]
+          },
+          {
+            foreignKeyName: "autorizaciones_federacion_animal_id_fkey"
+            columns: ["animal_id"]
+            isOneToOne: false
+            referencedRelation: "v_podologia_animal"
+            referencedColumns: ["animal_id"]
+          },
+          {
+            foreignKeyName: "autorizaciones_federacion_animal_id_fkey"
+            columns: ["animal_id"]
+            isOneToOne: false
+            referencedRelation: "v_repro_hembras"
+            referencedColumns: ["animal_id"]
           },
           {
             foreignKeyName: "autorizaciones_federacion_finca_id_fkey"
@@ -883,6 +925,40 @@ export type Database = {
           },
         ]
       }
+      chips: {
+        Row: {
+          chip_maestro: string
+          created_at: string
+          entidad: string
+          estado: number | null
+          fecha_recepcion: string | null
+          homologado: string | null
+          id: number
+          nid_propietario: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          chip_maestro: string
+          created_at?: string
+          entidad?: string
+          estado?: number | null
+          fecha_recepcion?: string | null
+          homologado?: string | null
+          id: number
+          nid_propietario?: string | null
+        }
+        Update: {
+          chip_maestro?: string
+          created_at?: string
+          entidad?: string
+          estado?: number | null
+          fecha_recepcion?: string | null
+          homologado?: string | null
+          id?: number
+          nid_propietario?: string | null
+        }
+        Relationships: []
+      }
       comisiones_referido: {
         Row: {
           created_at: string
@@ -924,6 +1000,83 @@ export type Database = {
             columns: ["finca_id"]
             isOneToOne: false
             referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consecutivos: {
+        Row: {
+          animal_id: string | null
+          consec_solicitud: number | null
+          created_at: string
+          dominio: string | null
+          entidad: string
+          estado: number | null
+          fecha_origen: string | null
+          fecha_uso: string | null
+          formulario_codigo: string
+          id: number
+          nid_propietario: string
+          numero: string
+          observaciones: string | null
+          sigla: string | null
+          tercero_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_id?: string | null
+          consec_solicitud?: number | null
+          created_at?: string
+          dominio?: string | null
+          entidad?: string
+          estado?: number | null
+          fecha_origen?: string | null
+          fecha_uso?: string | null
+          formulario_codigo: string
+          id: number
+          nid_propietario: string
+          numero: string
+          observaciones?: string | null
+          sigla?: string | null
+          tercero_id?: string | null
+        }
+        Update: {
+          animal_id?: string | null
+          consec_solicitud?: number | null
+          created_at?: string
+          dominio?: string | null
+          entidad?: string
+          estado?: number | null
+          fecha_origen?: string | null
+          fecha_uso?: string | null
+          formulario_codigo?: string
+          id?: number
+          nid_propietario?: string
+          numero?: string
+          observaciones?: string | null
+          sigla?: string | null
+          tercero_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consecutivos_animal_id_fkey"
+            columns: ["animal_id"]
+            isOneToOne: false
+            referencedRelation: "libro_genealogico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "consecutivos_formulario_codigo_fkey"
+            columns: ["formulario_codigo"]
+            isOneToOne: false
+            referencedRelation: "formularios"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "consecutivos_tercero_id_fkey"
+            columns: ["tercero_id"]
+            isOneToOne: false
+            referencedRelation: "terceros"
             referencedColumns: ["id"]
           },
         ]
@@ -2813,6 +2966,40 @@ export type Database = {
             referencedColumns: ["codigo"]
           },
         ]
+      }
+      formularios: {
+        Row: {
+          anio: number | null
+          aplicativo: string
+          codigo: string | null
+          descripcion: string | null
+          id: number
+          observaciones: string | null
+          perfil: number
+          valor: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          anio?: number | null
+          aplicativo?: string
+          codigo?: string | null
+          descripcion?: string | null
+          id: number
+          observaciones?: string | null
+          perfil?: number
+          valor?: number | null
+        }
+        Update: {
+          anio?: number | null
+          aplicativo?: string
+          codigo?: string | null
+          descripcion?: string | null
+          id?: number
+          observaciones?: string | null
+          perfil?: number
+          valor?: number | null
+        }
+        Relationships: []
       }
       gastos: {
         Row: {
@@ -4989,6 +5176,107 @@ export type Database = {
         }
         Relationships: []
       }
+      prefijos: {
+        Row: {
+          created_at: string
+          criadero: string | null
+          datos_origen: NonNullable<Json>
+          departamento_dane: string | null
+          direccion: string | null
+          entidad: string
+          estado: number | null
+          fecha_asignacion: string | null
+          fecha_solicitud: string | null
+          id: string
+          id_origen: number
+          municipio_dane: string | null
+          nid_asociacion: string | null
+          nid_propietario: string | null
+          observaciones: string | null
+          prefijo: string | null
+          prefijo_solicitado1: string | null
+          prefijo_solicitado2: string | null
+          prefijo_solicitado3: string | null
+          tercero_asociacion_id: string | null
+          tercero_socio_id: string | null
+          tid_asociacion: string | null
+          tid_socio: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          criadero?: string | null
+          datos_origen?: NonNullable<Json>
+          departamento_dane?: string | null
+          direccion?: string | null
+          entidad?: string
+          estado?: number | null
+          fecha_asignacion?: string | null
+          fecha_solicitud?: string | null
+          id?: string
+          id_origen: number
+          municipio_dane?: string | null
+          nid_asociacion?: string | null
+          nid_propietario?: string | null
+          observaciones?: string | null
+          prefijo?: string | null
+          prefijo_solicitado1?: string | null
+          prefijo_solicitado2?: string | null
+          prefijo_solicitado3?: string | null
+          tercero_asociacion_id?: string | null
+          tercero_socio_id?: string | null
+          tid_asociacion?: string | null
+          tid_socio?: string | null
+        }
+        Update: {
+          created_at?: string
+          criadero?: string | null
+          datos_origen?: NonNullable<Json>
+          departamento_dane?: string | null
+          direccion?: string | null
+          entidad?: string
+          estado?: number | null
+          fecha_asignacion?: string | null
+          fecha_solicitud?: string | null
+          id?: string
+          id_origen?: number
+          municipio_dane?: string | null
+          nid_asociacion?: string | null
+          nid_propietario?: string | null
+          observaciones?: string | null
+          prefijo?: string | null
+          prefijo_solicitado1?: string | null
+          prefijo_solicitado2?: string | null
+          prefijo_solicitado3?: string | null
+          tercero_asociacion_id?: string | null
+          tercero_socio_id?: string | null
+          tid_asociacion?: string | null
+          tid_socio?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prefijos_departamento_dane_fkey"
+            columns: ["departamento_dane"]
+            isOneToOne: false
+            referencedRelation: "divipola_departamentos"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "prefijos_tercero_asociacion_id_fkey"
+            columns: ["tercero_asociacion_id"]
+            isOneToOne: false
+            referencedRelation: "terceros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prefijos_tercero_socio_id_fkey"
+            columns: ["tercero_socio_id"]
+            isOneToOne: false
+            referencedRelation: "terceros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       productos_veterinarios: {
         Row: {
           activo: boolean
@@ -5814,6 +6102,94 @@ export type Database = {
           },
         ]
       }
+      solicitudes_registro_federacion: {
+        Row: {
+          animal_id: string
+          aprobado_en: string | null
+          chip: string | null
+          created_at: string
+          estado: string
+          federacion: string
+          finalidad: string
+          finca_id: string
+          id: string
+          numero_registro: string | null
+          solicitado_en: string
+          solicitado_por: string
+          updated_at: string
+          version_politica: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          animal_id: string
+          aprobado_en?: string | null
+          chip?: string | null
+          created_at?: string
+          estado?: string
+          federacion?: string
+          finalidad?: string
+          finca_id: string
+          id?: string
+          numero_registro?: string | null
+          solicitado_en?: string
+          solicitado_por?: string
+          updated_at?: string
+          version_politica?: string | null
+        }
+        Update: {
+          animal_id?: string
+          aprobado_en?: string | null
+          chip?: string | null
+          created_at?: string
+          estado?: string
+          federacion?: string
+          finalidad?: string
+          finca_id?: string
+          id?: string
+          numero_registro?: string | null
+          solicitado_en?: string
+          solicitado_por?: string
+          updated_at?: string
+          version_politica?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "solicitudes_registro_federacion_animal_finca_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "animales"
+            referencedColumns: ["id", "finca_id"]
+          },
+          {
+            foreignKeyName: "solicitudes_registro_federacion_animal_finca_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_pediluvio_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "solicitudes_registro_federacion_animal_finca_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_podologia_animal"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "solicitudes_registro_federacion_animal_finca_fk"
+            columns: ["animal_id", "finca_id"]
+            isOneToOne: false
+            referencedRelation: "v_repro_hembras"
+            referencedColumns: ["animal_id", "finca_id"]
+          },
+          {
+            foreignKeyName: "solicitudes_registro_federacion_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       telegram_vinculos: {
         Row: {
           chat_id: number | null
@@ -5859,6 +6235,115 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "finca_miembros"
             referencedColumns: ["finca_id", "user_id"]
+          },
+        ]
+      }
+      terceros: {
+        Row: {
+          consecutivo_origen: number | null
+          correo: string | null
+          created_at: string
+          datos_origen: NonNullable<Json>
+          departamento_dane: string | null
+          direccion: string | null
+          documento_sospechoso: boolean
+          documento_tipo: string
+          entidad: string
+          estado_tercero: number | null
+          fecha_ingreso: string | null
+          fecha_retiro: string | null
+          id: string
+          municipio_dane: string | null
+          nid_asociacion: string
+          nid_hash: string | null
+          nid_propietario: string
+          nombre: string | null
+          observaciones: string | null
+          persona_juridica: boolean
+          profesion: string | null
+          tabla_origen: number | null
+          telefonos: string | null
+          tid_origen: string
+          tipo_socio: string | null
+          tipo_tercero: string | null
+          titular_id: string | null
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          consecutivo_origen?: number | null
+          correo?: string | null
+          created_at?: string
+          datos_origen?: NonNullable<Json>
+          departamento_dane?: string | null
+          direccion?: string | null
+          documento_sospechoso?: boolean
+          documento_tipo: string
+          entidad?: string
+          estado_tercero?: number | null
+          fecha_ingreso?: string | null
+          fecha_retiro?: string | null
+          id?: string
+          municipio_dane?: string | null
+          nid_asociacion?: string
+          nid_hash?: string | null
+          nid_propietario: string
+          nombre?: string | null
+          observaciones?: string | null
+          persona_juridica?: boolean
+          profesion?: string | null
+          tabla_origen?: number | null
+          telefonos?: string | null
+          tid_origen: string
+          tipo_socio?: string | null
+          tipo_tercero?: string | null
+          titular_id?: string | null
+          url?: string | null
+        }
+        Update: {
+          consecutivo_origen?: number | null
+          correo?: string | null
+          created_at?: string
+          datos_origen?: NonNullable<Json>
+          departamento_dane?: string | null
+          direccion?: string | null
+          documento_sospechoso?: boolean
+          documento_tipo?: string
+          entidad?: string
+          estado_tercero?: number | null
+          fecha_ingreso?: string | null
+          fecha_retiro?: string | null
+          id?: string
+          municipio_dane?: string | null
+          nid_asociacion?: string
+          nid_hash?: string | null
+          nid_propietario?: string
+          nombre?: string | null
+          observaciones?: string | null
+          persona_juridica?: boolean
+          profesion?: string | null
+          tabla_origen?: number | null
+          telefonos?: string | null
+          tid_origen?: string
+          tipo_socio?: string | null
+          tipo_tercero?: string | null
+          titular_id?: string | null
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "terceros_departamento_dane_fkey"
+            columns: ["departamento_dane"]
+            isOneToOne: false
+            referencedRelation: "divipola_departamentos"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "terceros_titular_id_fkey"
+            columns: ["titular_id"]
+            isOneToOne: false
+            referencedRelation: "libro_titulares"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -6066,6 +6551,55 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "finca_terceros"
             referencedColumns: ["id", "finca_id"]
+          },
+        ]
+      }
+      visitas_registro_federacion: {
+        Row: {
+          created_at: string
+          finca_id: string
+          id: string
+          observaciones: string | null
+          resultado: string
+          solicitud_id: string
+          verificador: string | null
+          visitado_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          finca_id: string
+          id?: string
+          observaciones?: string | null
+          resultado: string
+          solicitud_id: string
+          verificador?: string | null
+          visitado_en?: string
+        }
+        Update: {
+          created_at?: string
+          finca_id?: string
+          id?: string
+          observaciones?: string | null
+          resultado?: string
+          solicitud_id?: string
+          verificador?: string | null
+          visitado_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visitas_registro_federacion_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "visitas_registro_federacion_solicitud_id_fkey"
+            columns: ["solicitud_id"]
+            isOneToOne: false
+            referencedRelation: "solicitudes_registro_federacion"
+            referencedColumns: ["id"]
           },
         ]
       }

@@ -1,38 +1,61 @@
 import { AccionFederacion } from "@/components/AccionFederacion";
+import { Aviso } from "@/components/Aviso";
 import { Insignia } from "@/components/Insignia";
 import { Tarjeta } from "@/components/Tarjeta";
-import { animalCompartido, estadoCompartido, FEDERACION, TEXTO_AUTORIZACION } from "@/lib/federacion";
+import { accionPosible, FEDERACION, infoEstado, TEXTO_AUTORIZACION } from "@/lib/federacion";
+import { formatoFecha } from "@/lib/fechas";
 import { puedeGestionar } from "@/lib/permisos";
 import type { CtxFicha } from "./contexto";
 
 /**
- * Compartir este animal con la federación (FEDEANCO). Solo la ve quien gestiona la finca, y solo en animales activos. Si la finca ya comparte todo el
- * hato, lo dice y no ofrece un botón que no cambiaría nada.
+ * Registro de este animal con la federación (FEDEANCO): el estado de su solicitud, las observaciones de la última visita y, si fue aprobado, su chip y su
+ * registro. La pide quien gestiona la finca, y solo en animales activos; los demás miembros ven el estado si ya existe.
  */
 export async function TarjetaFederacion({ c }: { c: CtxFicha }) {
   const { id, animal, finca, rol, supabase } = c;
-  if (!puedeGestionar(rol) || animal.estado !== "activo") return null;
+  const gestiona = puedeGestionar(rol);
 
-  const { data } = await supabase
-    .from("autorizaciones_federacion")
-    .select("animal_id, federacion, revocado_en")
+  const { data: solicitud } = await supabase
+    .from("solicitudes_registro_federacion")
+    .select("id, estado, chip, numero_registro, aprobado_en")
     .eq("finca_id", finca.id)
+    .eq("animal_id", id)
     .eq("federacion", FEDERACION)
-    .is("revocado_en", null)
-    .or(`animal_id.is.null,animal_id.eq.${id}`);
-  const estado = estadoCompartido(data ?? []);
-  const compartido = animalCompartido(estado, id);
+    .maybeSingle();
+  if (!solicitud && (!gestiona || animal.estado !== "activo")) return null;
+
+  const estado = solicitud?.estado ?? null;
+  const info = estado ? infoEstado(estado) : null;
+  const accion = gestiona ? accionPosible(estado) : null;
+
+  const { data: visita } =
+    solicitud && estado === "con_observaciones"
+      ? await supabase
+          .from("visitas_registro_federacion")
+          .select("observaciones, visitado_en, verificador")
+          .eq("solicitud_id", solicitud.id)
+          .eq("resultado", "observaciones")
+          .order("visitado_en", { ascending: false })
+          .limit(1)
+          .maybeSingle()
+      : { data: null };
 
   return (
-    <Tarjeta titulo={`Compartir con ${FEDERACION}`} id="federacion" acciones={<Insignia tono={compartido ? "ok" : "neutro"}>{compartido ? "Compartido" : "No compartido"}</Insignia>}>
-      {estado.finca ? (
-        <p className="text-[0.9375rem] text-humo">Compartes toda tu finca con {FEDERACION}, así que este animal ya se comparte. Puedes cambiarlo en Más → Compartir con {FEDERACION}.</p>
-      ) : (
-        <div className="space-y-3">
-          <p className="text-[0.9375rem] leading-relaxed text-humo">{TEXTO_AUTORIZACION}</p>
-          <AccionFederacion animalId={id} activa={compartido} nombre="este animal" />
-        </div>
-      )}
+    <Tarjeta titulo={`Registro con ${FEDERACION}`} id="federacion" acciones={<Insignia tono={info?.tono ?? "neutro"}>{info?.etiqueta ?? "Sin solicitar"}</Insignia>}>
+      <div className="space-y-3">
+        {info ? <p className="text-[0.9375rem] leading-relaxed text-humo">{info.explicacion}</p> : <p className="text-[0.9375rem] leading-relaxed text-humo">{TEXTO_AUTORIZACION}</p>}
+        {visita?.observaciones ? (
+          <Aviso tipo="info">
+            <span className="font-semibold">Observaciones{visita.visitado_en ? ` del ${formatoFecha(visita.visitado_en.slice(0, 10))}` : ""}:</span> {visita.observaciones}
+          </Aviso>
+        ) : null}
+        {solicitud?.estado === "aprobado" ? (
+          <p className="text-[0.9375rem]">
+            Chip <span className="font-semibold">{solicitud.chip}</span> · Registro <span className="font-semibold">{solicitud.numero_registro}</span>
+          </p>
+        ) : null}
+        {accion ? <AccionFederacion animalId={id} accion={accion} /> : null}
+      </div>
     </Tarjeta>
   );
 }

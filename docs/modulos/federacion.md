@@ -1,15 +1,21 @@
-# Compartir con la federación (FEDEANCO)
+# Registro con la federación (FEDEANCO)
 
-Apriscol es una aplicación independiente de FEDEANCO. **La federación no ve nada de una finca hasta que su propietario o administrador lo autoriza**, y puede dejar de compartir cuando quiera. Lo económico (gastos, ventas, costos, nómina) nunca se comparte.
+Apriscol es una aplicación independiente de FEDEANCO. **La federación no ve nada de una finca ni de un animal hasta que un empleado suyo lo aprueba**, y la aprobación es definitiva. Lo económico (gastos, ventas, costos, nómina) nunca se comparte.
+
+## Flujo (por animal)
+1. **Solicitado:** el propietario o el administrador pulsa «Solicitar registro con FEDEANCO» en la ficha del animal (activo) y acepta el texto (`TEXTO_AUTORIZACION`). No se comparte nada.
+2. **En visita:** la federación asigna a un empleado que va a la finca y revisa si el animal cumple las condiciones.
+3. **Aprobado (definitivo):** se implanta el chip y se emite el registro genealógico; la solicitud guarda `chip`, `numero_registro` y `aprobado_en`. Solo desde aquí la federación ve la trazabilidad del animal. No hay botón de retirar y la base no lo permite.
+4. **Con observaciones:** no se aprueba; cada visita deja sus observaciones por escrito. No se comparte nada. Al resolverlas, el criador pide una nueva revisión y la solicitud vuelve a «solicitado» (misma fila; el historial queda en las visitas).
 
 ## Qué hay
-- **Tabla `autorizaciones_federacion`** (`finca_id`, `animal_id` nulo = toda la finca, `federacion`, `finalidad`, `version_politica`, quién y cuándo autorizó, quién y cuándo revocó). Una autorización **no se edita ni se borra: se revoca** (`revocado_en`); lo exige el disparador `autorizaciones_federacion_guardia`. Solo una autorización vigente por finca, animal y federación (índice único parcial).
-- **Llave compuesta** `(animal_id, finca_id)` hacia `animales`: un animal solo se autoriza en su propia finca. Escribe quien gestiona (propietario y administrador, `private.puede_gestionar`); lee cualquier miembro de la finca (`fincas_miembro`) y el superadmin. `anon` no tiene acceso y `authenticated` no tiene `delete` ni `truncate`.
-- **Pantalla** `/mas/federacion` (Mi finca → «Compartir con FEDEANCO», solo para quien gestiona): explica cómo funciona, muestra el texto que se acepta y autoriza o quita **toda la finca**; lista los animales compartidos uno a uno.
-- **Tarjeta «Compartir con FEDEANCO»** en la ficha del animal (`fichas/TarjetaFederacion.tsx`, solo quien gestiona y en animales activos): autoriza o quita **ese animal**. Si la finca ya comparte todo, lo dice y no ofrece botón.
-- **Acciones** `autorizarFederacion` / `revocarFederacion` (`app/(app)/mas/federacion/actions.ts`): comprueban el rol en el servidor y la base lo vuelve a comprobar con RLS. Un doble toque no falla.
-- **Reglas** en `lib/federacion.ts` (`estadoCompartido`, `animalCompartido`) con pruebas en `tests/federacion.test.mjs`.
+- **`solicitudes_registro_federacion`** (una fila por animal y federación): `estado` (`solicitado`, `en_visita`, `con_observaciones`, `aprobado`), `chip`, `numero_registro`, `aprobado_en`, `version_politica` (la versión del texto que se aceptó). Llave compuesta `(animal_id, finca_id)` hacia `animales`. Lee cualquier miembro de la finca y el superadmin; inserta quien gestiona (`private.puede_gestionar`). **Quien gestiona solo puede mover `con_observaciones` → `solicitado`**; las demás transiciones (`solicitado → en_visita`, `en_visita → con_observaciones | aprobado`) las hace el superadmin, que hoy hace de federación hasta que exista la app de FEDEANCO. Un aprobado no se puede cambiar ni borrar (disparador `solicitudes_registro_federacion_guardia`; check: aprobado ⇔ chip, registro y fecha). Nadie borra (`authenticated` sin `delete` ni `truncate`).
+- **`visitas_registro_federacion`:** historial de visitas (`resultado` observaciones o aprobado, `observaciones` obligatorias si hay observaciones, `verificador`, `visitado_en`). Solo se agrega: la escribe el superadmin (la federación) y no se edita ni se borra.
+- **Pantalla** `/mas/federacion` (Mi finca → «Registro con FEDEANCO»): cómo funciona y la lista de animales solicitados con su estado.
+- **Tarjeta «Registro con FEDEANCO»** en la ficha (`fichas/TarjetaFederacion.tsx`): estado, últimas observaciones, chip y registro si está aprobado, y el botón de solicitar o de pedir nueva revisión (solo quien gestiona).
+- **Acciones** `solicitarRegistro` / `pedirNuevaRevision` (`app/(app)/mas/federacion/actions.ts`): comprueban el rol en el servidor y la base lo vuelve a comprobar con RLS. Un doble toque no falla.
+- **Reglas** en `lib/federacion.ts` (`animalCompartido`, `accionPosible`, `infoEstado`) con pruebas en `tests/federacion.test.mjs`.
 
 ## Pendiente
-- **El texto de autorización (`TEXTO_AUTORIZACION`) está pendiente de revisión legal** (Ley 1581 de 2012). Al aprobar uno definitivo se cambia ahí y se sube `VERSION_TEXTO_FEDERACION`, que queda guardada con cada autorización. Los términos (`/terminos`) y la política (`/privacidad`) deben nombrar a FEDEANCO como destinatario opcional.
-- La **lectura de lo compartido por parte de FEDEANCO** (su propia aplicación) no vive en este repo: se resuelve con permisos sobre esta misma tabla cuando se construya.
+- **El texto (`TEXTO_AUTORIZACION`) está pendiente de revisión legal** (Ley 1581 de 2012), en especial que la aprobación sea definitiva. Al aprobar uno definitivo se cambia ahí y se sube `VERSION_TEXTO_FEDERACION`. Los términos (`/terminos`) y la política (`/privacidad`) deben nombrar a FEDEANCO como destinatario opcional.
+- La **app de FEDEANCO** (bandeja de solicitudes, visitas, aprobación y lectura de lo aprobado) no vive en este repo: se resuelve con permisos sobre estas mismas tablas cuando se construya.
