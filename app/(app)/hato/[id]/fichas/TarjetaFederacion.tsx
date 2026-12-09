@@ -2,7 +2,7 @@ import { AccionFederacion } from "@/components/AccionFederacion";
 import { Aviso } from "@/components/Aviso";
 import { Insignia } from "@/components/Insignia";
 import { Tarjeta } from "@/components/Tarjeta";
-import { accionPosible, FEDERACION, infoEstado, TEXTO_AUTORIZACION } from "@/lib/federacion";
+import { accionPosible, FEDERACION, infoEstado, TEXTO_AUTORIZACION, yaEnLibro } from "@/lib/federacion";
 import { formatoFecha } from "@/lib/fechas";
 import { puedeGestionar } from "@/lib/permisos";
 import type { CtxFicha } from "./contexto";
@@ -14,6 +14,15 @@ import type { CtxFicha } from "./contexto";
 export async function TarjetaFederacion({ c }: { c: CtxFicha }) {
   const { id, animal, finca, rol, supabase } = c;
   const gestiona = puedeGestionar(rol);
+  // Los animales que ya están en el libro genealógico de la federación le pertenecen: no tienen solicitud.
+  if (yaEnLibro(animal.libro_id)) {
+    if (!gestiona) return null;
+    return (
+      <Tarjeta titulo={`Registro con ${FEDERACION}`} id="federacion" acciones={<Insignia tono="ok">Ya registrado</Insignia>}>
+        <p className="text-[0.9375rem] leading-relaxed text-humo">Este animal ya está en el libro genealógico de {FEDERACION}: no necesita solicitar registro. La solicitud es solo para animales nuevos.</p>
+      </Tarjeta>
+    );
+  }
 
   const { data: solicitud } = await supabase
     .from("solicitudes_registro_federacion")

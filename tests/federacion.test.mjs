@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { accionPosible, animalCompartido, infoEstado, FEDERACION, TEXTO_AUTORIZACION } from "../lib/federacion.ts";
+import { accionPosible, animalCompartido, yaEnLibro, infoEstado, FEDERACION, TEXTO_AUTORIZACION } from "../lib/federacion.ts";
 
 test("solo un animal aprobado llega a la federación", () => {
   assert.equal(animalCompartido(null), false);
@@ -31,4 +31,10 @@ test("el texto dice qué se comparte, cuándo, que la aprobación es definitiva 
   assert.match(TEXTO_AUTORIZACION, /genealog/i);
   assert.match(TEXTO_AUTORIZACION, /definitiva/i);
   assert.match(TEXTO_AUTORIZACION, /no se comparten tus gastos, ventas, costos ni nómina/i);
+});
+
+test("un animal traído del libro genealógico ya está registrado; uno nuevo no", () => {
+  assert.equal(yaEnLibro("uuid-del-libro"), true);
+  assert.equal(yaEnLibro(null), false);
+  assert.equal(yaEnLibro(undefined), false);
 });

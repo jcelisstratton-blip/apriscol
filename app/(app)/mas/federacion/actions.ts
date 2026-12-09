@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { obtenerContexto } from "@/lib/contexto";
-import { FEDERACION, FINALIDAD_FEDERACION, VERSION_TEXTO_FEDERACION } from "@/lib/federacion";
+import { FEDERACION, FINALIDAD_FEDERACION, VERSION_TEXTO_FEDERACION, yaEnLibro } from "@/lib/federacion";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
 import { puedeGestionar } from "@/lib/permisos";
 import { crearClienteServidor } from "@/lib/supabase/server";
@@ -24,8 +24,9 @@ export async function solicitarRegistro(animalId: string): Promise<ResultadoFede
   const ctx = await contextoDeGestion(animalId);
   if ("error" in ctx) return { ok: false, error: ctx.error };
   const supabase = await crearClienteServidor();
-  const { data: animal } = await supabase.from("animales").select("estado").eq("id", animalId).eq("finca_id", ctx.fincaId).maybeSingle();
+  const { data: animal } = await supabase.from("animales").select("estado, libro_id").eq("id", animalId).eq("finca_id", ctx.fincaId).maybeSingle();
   if (!animal) return { ok: false, error: "No encontramos ese animal." };
+  if (yaEnLibro(animal.libro_id)) return { ok: false, error: `Este animal ya está en el libro genealógico de ${FEDERACION}: no necesita solicitud.` };
   if (animal.estado !== "activo") return { ok: false, error: "Solo se puede pedir el registro de un animal activo." };
   const { error } = await supabase.from("solicitudes_registro_federacion").insert({
     finca_id: ctx.fincaId,
