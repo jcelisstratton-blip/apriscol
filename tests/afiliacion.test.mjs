@@ -101,3 +101,11 @@ test("los nombres de la federación se igualan con las listas de la app sin mira
   assert.equal(igualarNombre(DEPARTAMENTOS, "Atlantida"), "", "sin coincidencia se pide, no se inventa");
   assert.equal(igualarNombre(DEPARTAMENTOS, null), "");
 });
+
+test("al probar documento + microchip, los datos de FEDEANCO se guardan (solo lo vacío) en el perfil y en la finca", () => {
+  assert.match(leer("app/(app)/libro/actions.ts"), /encontrado\)[\s\S]*?aplicarDatosFederacion\(supabase, user\.id, finca, perfil\)/);
+  const f = leer("lib/datos-federacion.ts");
+  assert.ok(f.includes('rpc("datos_afiliado_federacion")'), "lee de la función que niega sin la prueba");
+  assert.ok(f.includes("vacio(perfil?.nombre)") && f.includes("vacio(finca.vereda)"), "nunca pisa lo que la persona ya escribió");
+  assert.ok(f.includes("d.prefijos[0]"), "el criadero del libro genealógico va primero");
+});
