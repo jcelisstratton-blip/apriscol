@@ -109,3 +109,20 @@ test("al probar documento + microchip, los datos de FEDEANCO se guardan (solo lo
   assert.ok(f.includes("vacio(perfil?.nombre)") && f.includes("vacio(finca.vereda)"), "nunca pisa lo que la persona ya escribió");
   assert.ok(f.includes("d.prefijos[0]"), "el criadero del libro genealógico va primero");
 });
+
+test("«Mis datos» y «Datos de la finca» traen lo de FEDEANCO si aún no hay nada propio, y Hoy no ofrece «Trae tu finca» a quien llegó por la federación", () => {
+  assert.ok(leer("app/(app)/mas/datos/page.tsx").includes("aplicarDatosFederacion("));
+  assert.ok(leer("app/(app)/mas/finca/page.tsx").includes("aplicarDatosFederacion("));
+  const f = leer("lib/datos-federacion.ts");
+  assert.ok(f.includes("personaVacia &&") && f.includes("p && fincaVacia"), "no se los vuelve a poner si la persona los borra");
+  assert.match(leer("app/(app)/page.tsx"), /porFederacion[\s\S]*?!porFederacion && puedeEscribir/);
+});
+
+test("los nombres reales de la federación se reconocen en las listas de la app (Boyacá / El Cocuy)", async () => {
+  const { igualarNombre } = await import("../lib/ubicacion-nombres.ts");
+  const { DEPARTAMENTOS } = await import("../lib/colombia.ts");
+  const { municipiosDe } = await import("../lib/municipios.ts");
+  const d = igualarNombre(DEPARTAMENTOS, "BOYACÁ");
+  assert.equal(d, "Boyacá");
+  assert.equal(igualarNombre(municipiosDe(d), "EL COCUY"), "El Cocuy");
+});
