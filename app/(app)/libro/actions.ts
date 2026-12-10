@@ -8,6 +8,7 @@ import { obtenerContexto, obtenerUsuario } from "@/lib/contexto";
 import { puedeGestionar } from "@/lib/permisos";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
 import type { RespuestaTraer } from "@/lib/tipos";
+import { aplicarDatosFederacion } from "@/lib/datos-federacion";
 
 export type EstadoFormTraer = { error?: string; resultado?: RespuestaTraer } | undefined;
 
@@ -32,6 +33,11 @@ export async function traerAnimales(_: EstadoFormTraer, form: FormData): Promise
   const supabase = await crearClienteServidor();
   const { data, error } = await supabase.rpc("traer_animales_libro", { p_finca: finca.id, p_documento: datos.data.documento, p_chip: datos.data.chip });
   if (error) return { error: mensajeAmigable(error.message) };
+  // Documento + microchip probados: lo que FEDEANCO tiene de la persona y de su criadero queda guardado en «Mis datos» y «Datos de la finca».
+  if ((data as RespuestaTraer).encontrado) {
+    const user = await obtenerUsuario();
+    await aplicarDatosFederacion(supabase, user.id, finca, perfil);
+  }
   revalidatePath("/hato");
   revalidatePath("/", "layout");
   return { resultado: data as RespuestaTraer };
