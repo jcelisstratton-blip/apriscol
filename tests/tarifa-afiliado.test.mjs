@@ -20,7 +20,7 @@ test("sin tarifa de afiliado el precio no cambia", () => {
 });
 
 test("la tarifa solo la asigna la base: columna protegida y función que exige animales del libro", () => {
-  const sql = leer("supabase/migrations/20261210120000_tarifa_afiliado_fedeanco.sql");
+  const sql = leer("supabase/migrations/20261210001657_tarifa_afiliado_fedeanco.sql");
   assert.match(sql, /fincas_tarifa_guard/);
   assert.match(sql, /apriscol\.asignando_tarifa/);
   assert.match(sql, /a\.libro_id is not null/);
