@@ -9,6 +9,7 @@ const SECCIONES = [
   { href: "/admin/fincas", etiqueta: "Fincas" },
   { href: "/admin/planes", etiqueta: "Planes" },
   { href: "/admin/pagos", etiqueta: "Pagos" },
+  { href: "/admin/afiliaciones", etiqueta: "Afiliaciones" },
   { href: "/admin/importaciones", etiqueta: "Importaciones" },
   { href: "/admin/asistente", etiqueta: "Asistente" },
   { href: "/admin/auditoria", etiqueta: "Bitácora" },

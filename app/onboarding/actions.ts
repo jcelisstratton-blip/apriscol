@@ -52,6 +52,9 @@ export async function crearFinca(_: EstadoFinca, form: FormData): Promise<Estado
   // El trigger deja la primera finca como activa; para las siguientes se marca aquí.
   await supabase.from("perfiles").update({ finca_activa_id: data.id }).eq("id", user.id);
   revalidatePath("/", "layout");
+  // Afiliado a FEDEANCO con el correo ya verificado: primero el pago del primer mes (la finca arranca en Cría y el equipo la sube a Hacienda al aprobarlo).
+  const { data: afiliacion } = await supabase.rpc("confirmar_correo_afiliado");
+  if (afiliacion === "correo_verificado") redirect("/onboarding/afiliacion");
   // Primero se elige cómo empezar (migrar desde Excel o de cero); «de cero» sigue al paso único de traer los animales del registro genealógico (solo la primera vez).
   redirect("/onboarding/empezar");
 }

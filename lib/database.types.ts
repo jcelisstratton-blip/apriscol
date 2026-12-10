@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      afiliaciones_federacion: {
+        Row: {
+          aprobada_en: string | null
+          aprobada_por: string | null
+          comprobante_path: string | null
+          correo_verificado_en: string | null
+          created_at: string
+          estado: string
+          finca_id: string | null
+          id: string
+          motivo_rechazo: string | null
+          pago_enviado_en: string | null
+          tercero_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          aprobada_en?: string | null
+          aprobada_por?: string | null
+          comprobante_path?: string | null
+          correo_verificado_en?: string | null
+          created_at?: string
+          estado?: string
+          finca_id?: string | null
+          id?: string
+          motivo_rechazo?: string | null
+          pago_enviado_en?: string | null
+          tercero_id: string
+          user_id: string
+        }
+        Update: {
+          aprobada_en?: string | null
+          aprobada_por?: string | null
+          comprobante_path?: string | null
+          correo_verificado_en?: string | null
+          created_at?: string
+          estado?: string
+          finca_id?: string | null
+          id?: string
+          motivo_rechazo?: string | null
+          pago_enviado_en?: string | null
+          tercero_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "afiliaciones_federacion_finca_id_fkey"
+            columns: ["finca_id"]
+            isOneToOne: false
+            referencedRelation: "fincas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       analisis_leche: {
         Row: {
           animal_id: string | null
@@ -8557,6 +8611,26 @@ export type Database = {
         Returns: undefined
       }
       admin_tarifas_fincas: { Args: never; Returns: { finca_id: string; tarifa: string }[] }
+      confirmar_correo_afiliado: { Args: never; Returns: string }
+      enviar_comprobante_afiliacion: { Args: { p_finca: string; p_ruta: string }; Returns: undefined }
+      admin_listar_afiliaciones: {
+        Args: never
+        Returns: {
+          aprobada_en: string
+          comprobante_path: string
+          correo: string
+          estado: string
+          finca_id: string
+          finca_nombre: string
+          id: string
+          pago_enviado_en: string
+          plan: string
+          tarifa: string
+          tercero_nombre: string
+        }[]
+      }
+      admin_aprobar_afiliacion: { Args: { p_id: string; p_monto_cop?: number; p_referencia?: string }; Returns: string }
+      admin_rechazar_afiliacion: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       marcar_tarifa_afiliado: { Args: { p_finca: string }; Returns: boolean }
       mis_referidos: {
         Args: Record<PropertyKey, never>

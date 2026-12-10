@@ -32,8 +32,6 @@ export async function traerAnimales(_: EstadoFormTraer, form: FormData): Promise
   const supabase = await crearClienteServidor();
   const { data, error } = await supabase.rpc("traer_animales_libro", { p_finca: finca.id, p_documento: datos.data.documento, p_chip: datos.data.chip });
   if (error) return { error: mensajeAmigable(error.message) };
-  // Documento y microchip verificados y animales traídos: la finca queda con la tarifa de afiliado a FEDEANCO. La base lo valida otra vez (exige animales del libro).
-  await supabase.rpc("marcar_tarifa_afiliado", { p_finca: finca.id });
   revalidatePath("/hato");
   revalidatePath("/", "layout");
   return { resultado: data as RespuestaTraer };
