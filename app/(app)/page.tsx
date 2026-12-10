@@ -157,7 +157,9 @@ export default async function PaginaHoy({ searchParams }: { searchParams: Promis
   const novedadesNuevas = destinoNovedad && puedeVer(rol, "novedades", finca.plan) ? await consultaNovedades.then((r) => r.count ?? 0, () => 0) : 0;
 
   // Durante el primer mes de la finca, mientras queden pasos de «Migrar mi finca», Hoy ofrece seguir con el que toca (se puede ocultar).
-  const pasosMigracion = puedeEscribir(rol, "hato", finca.plan) && diasDesde(finca.created_at.slice(0, 10), hoy) <= 30 ? await cargarPasosMigracion(supabase, finca, rol).catch(() => []) : [];
+  // Quien llegó por FEDEANCO ya trajo sus animales del registro genealógico: no se le ofrece «Trae tu finca» (migrar desde Excel) en Hoy.
+  const { data: porFederacion } = await supabase.from("afiliaciones_federacion").select("estado").eq("finca_id", finca.id).maybeSingle();
+  const pasosMigracion = !porFederacion && puedeEscribir(rol, "hato", finca.plan) && diasDesde(finca.created_at.slice(0, 10), hoy) <= 30 ? await cargarPasosMigracion(supabase, finca, rol).catch(() => []) : [];
   const pasoSiguiente = siguientePaso(pasosMigracion);
   const avanceMig = avanceMigracion(pasosMigracion);
 
