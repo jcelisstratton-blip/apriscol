@@ -35,7 +35,7 @@ export type OpcionPrefijo = { valor: string; etiqueta: string; detalle?: string 
  * Crear una finca (al registrarse o al agregar otra) o corregir los datos de la finca activa. Con `siguiente` (una ruta interna) se vuelve allí al guardar
  * en vez de a «Más»: el recorrido de afiliación revisa así los datos de la finca que FEDEANCO ya tenía.
  */
-export function FormFinca({ finca, especiesEnUso = [], siguiente, prefijos }: { finca?: FincaEditable; especiesEnUso?: Especie[]; siguiente?: string; prefijos?: OpcionPrefijo[] }) {
+export function FormFinca({ finca, especiesEnUso = [], siguiente, prefijos, planElegido }: { finca?: FincaEditable; especiesEnUso?: Especie[]; siguiente?: string; prefijos?: OpcionPrefijo[]; planElegido?: string }) {
   const editando = Boolean(finca);
   const [estado, enviar, pendiente] = useActionState(editando ? editarFinca : crearFinca, undefined);
   const [, iniciar] = useTransition();
@@ -59,6 +59,7 @@ export function FormFinca({ finca, especiesEnUso = [], siguiente, prefijos }: { 
   return (
     <form onSubmit={alEnviar} className="space-y-5">
       {siguiente ? <input type="hidden" name="siguiente" value={siguiente} /> : null}
+      {planElegido ? <input type="hidden" name="plan" value={planElegido} /> : null}
       <Campo etiqueta="Nombre de la finca o criadero">
         {(id) => <input id={id} name="nombre" defaultValue={finca?.nombre} required minLength={2} maxLength={120} autoComplete="off" className={CLASE_INPUT} placeholder="Ej. El Mirador" />}
       </Campo>

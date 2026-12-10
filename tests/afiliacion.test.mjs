@@ -176,3 +176,16 @@ test("las funciones viejas de la afiliación se quitaron y nada las llama", () =
   assert.ok(!leer("supabase/migrations/20261210044535_aprobar_afiliacion_usa_prefijos_del_afiliado.sql").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n").includes("prefijos_del_tercero"));
   assert.ok(!leer("app/onboarding/afiliacion/actions.ts").includes("p_finca"), "el comprobante ya no se liga a una finca");
 });
+
+test("quien no es afiliado elige su plan antes de crear la finca y, si pide uno superior, la app lo lleva a pedirlo", () => {
+  const pagina = leer("app/onboarding/page.tsx");
+  assert.match(pagina, /!tieneFincas && !eligio\) redirect\("\/onboarding\/plan"\)/);
+  const plan = leer("app/onboarding/plan/page.tsx");
+  assert.match(plan, /href=\{`\/onboarding\?plan=\$\{p\.id\}`\}/);
+  assert.ok(plan.includes("PLANES.map"), "ofrece los cuatro planes");
+  const acciones = leer("app/onboarding/actions.ts");
+  assert.match(acciones, /rangoPlan\(elegido\.id\) > rangoPlan\("cria"\)\) redirect\(`\/mas\/plan\?elegido=/);
+  // El afiliado no pasa por aquí: va al pago (la base y el contexto lo mandan a /onboarding/afiliacion).
+  assert.ok(acciones.indexOf('redirect("/onboarding/afiliacion")') < acciones.indexOf("elegido.id"), "el afiliado va primero al pago");
+  assert.match(leer("components/FormFinca.tsx"), /name="plan"/);
+});

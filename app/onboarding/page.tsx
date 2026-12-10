@@ -8,16 +8,20 @@ import { obtenerUsuario } from "@/lib/contexto";
 import { redirect } from "next/navigation";
 import { puedeAgregarFinca } from "@/lib/permisos";
 import type { RolFinca } from "@/lib/tipos";
-import { planPorId, precioMes, usd } from "@/lib/planes";
+import { PLANES, planPorId, precioMes, usd } from "@/lib/planes";
 
 export const metadata: Metadata = { title: "Nueva finca" };
 
-export default async function PaginaOnboarding() {
+export default async function PaginaOnboarding({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+  const { plan: planElegido } = await searchParams;
   const user = await obtenerUsuario();
   const supabase = await crearClienteServidor();
   const { data: propias } = await supabase.from("finca_miembros").select("finca_id").eq("user_id", user.id).eq("rol", "propietario");
   const { count } = await supabase.from("finca_miembros").select("*", { count: "exact", head: true }).eq("user_id", user.id);
   const tieneFincas = (count ?? 0) > 0;
+  // Primera finca de una cuenta que no es de un afiliado: primero elige el plan que quiere usar (la finca arranca en Cría y, si pidió otro, la app la lleva a pedirlo).
+  const eligio = PLANES.some((p) => p.id === planElegido);
+  if (!tieneFincas && !eligio) redirect("/onboarding/plan");
   const { data: roles } = await supabase.from("finca_miembros").select("rol").eq("user_id", user.id);
   if (!puedeAgregarFinca((roles ?? []).map((m) => m.rol as RolFinca))) redirect("/mas");
   // Desde la segunda finca propia hay costo y la finca se activa al confirmar el pago (las cuentas de pruebas no pagan).
@@ -43,7 +47,7 @@ export default async function PaginaOnboarding() {
               Esta será tu finca n.º {numero}: {usd(precioMes(plan, false, numero))} al mes, o {usd(precioMes(plan, true, numero) * 12)} al año (10 % menos que la primera). Se activa cuando confirmemos tu pago por Nequi.
             </Aviso>
           ) : null}
-          <FormFinca />
+          <FormFinca planElegido={!tieneFincas && eligio ? planElegido : undefined} />
         </>
       )}
       {tieneFincas ? (

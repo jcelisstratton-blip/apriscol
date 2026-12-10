@@ -13,6 +13,7 @@ import { esMonedaValida } from "@/lib/moneda";
 import { BUCKET_LOGOS, TIPOS_LOGO, rutaLogoValida } from "@/lib/logo-finca";
 import { codigosUbicacion } from "@/lib/ubicacion";
 import { destinoSeguro } from "@/lib/redireccion";
+import { PLANES, rangoPlan } from "@/lib/planes";
 
 export type EstadoFinca = { error?: string } | undefined;
 
@@ -56,6 +57,9 @@ export async function crearFinca(_: EstadoFinca, form: FormData): Promise<Estado
   // Afiliado a FEDEANCO con el correo ya verificado: primero el pago del primer mes (la finca arranca en Cría y el equipo la sube a Hacienda al aprobarlo).
   const { data: afiliacion } = await supabase.rpc("confirmar_correo_afiliado");
   if (afiliacion === "correo_verificado") redirect("/onboarding/afiliacion");
+  // Quien eligió un plan superior a Cría lo pide ahora (solo hacia adelante; la base vuelve a comprobarlo): la pantalla del plan trae el pago por Nequi.
+  const elegido = PLANES.find((p) => p.id === form.get("plan"));
+  if (elegido && rangoPlan(elegido.id) > rangoPlan("cria")) redirect(`/mas/plan?elegido=${elegido.id}`);
   // Primero se elige cómo empezar (migrar desde Excel o de cero); «de cero» sigue al paso único de traer los animales del registro genealógico (solo la primera vez).
   redirect("/onboarding/empezar");
 }
