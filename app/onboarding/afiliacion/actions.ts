@@ -19,6 +19,14 @@ export async function prepararSubidaComprobante(tipoMime: string): Promise<{ pat
   return { path: data.path, token: data.token };
 }
 
+/** ¿Ya aprobaron el pago? Consulta el estado de la afiliación de quien llama (la base lo lee con su sesión). */
+export async function consultarAprobacion(): Promise<{ aprobada: boolean }> {
+  await obtenerUsuario();
+  const supabase = await crearClienteServidor();
+  const { data } = await supabase.from("afiliaciones_federacion").select("estado").maybeSingle();
+  return { aprobada: data?.estado === "aprobada" };
+}
+
 export type EstadoEnvio = { ok: true } | { ok: false; error: string };
 
 /** Registra el comprobante subido: la base comprueba que el correo esté verificado y que el archivo exista. */
