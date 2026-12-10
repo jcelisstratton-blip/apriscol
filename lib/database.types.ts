@@ -2763,6 +2763,7 @@ export type Database = {
           pais: string
           plan: string
           plan_vence_en: string | null
+          tarifa: string
           proposito: Database["public"]["Enums"]["vocacion_animal"]
           umbral_endogamia: number
           updated_at: string
@@ -2790,6 +2791,7 @@ export type Database = {
           pais?: string
           plan?: string
           plan_vence_en?: string | null
+          tarifa?: string
           proposito?: Database["public"]["Enums"]["vocacion_animal"]
           umbral_endogamia?: number
           updated_at?: string
@@ -2816,6 +2818,7 @@ export type Database = {
           pais?: string
           plan?: string
           plan_vence_en?: string | null
+          tarifa?: string
           proposito?: Database["public"]["Enums"]["vocacion_animal"]
           umbral_endogamia?: number
           updated_at?: string
@@ -8553,6 +8556,8 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_tarifas_fincas: { Args: never; Returns: { finca_id: string; tarifa: string }[] }
+      marcar_tarifa_afiliado: { Args: { p_finca: string }; Returns: boolean }
       mis_referidos: {
         Args: Record<PropertyKey, never>
         Returns: {

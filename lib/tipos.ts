@@ -7,6 +7,8 @@ export type RolFinca = "propietario" | "administrador" | "ordenador" | "veterina
 export type ModuloApp =
   | "hato" | "genealogia" | "leche" | "carne" | "sanidad" | "reproduccion" | "nutricion" | "ambiente" | "contabilidad" | "ferias" | "corrales" | "proyecciones" | "novedades" | "inventario";
 export type PlanId = "cria" | "hato" | "profesional" | "hacienda";
+/** Tarifa de la finca: la estándar o la de afiliado a FEDEANCO (plan Hacienda por US$ 20). Solo la asigna la base al verificar la afiliación. */
+export type Tarifa = "estandar" | "afiliado_fedeanco";
 export type UsoMacho = "reproductor" | "carne";
 export type Jornada = "manana" | "tarde" | "noche" | "unico";
 export type TipoBaja = "venta" | "sacrificio" | "muerte" | "perdida";
@@ -123,6 +125,7 @@ export type Finca = {
   /** Moneda de la finca (ISO 4217, de fábrica COP): con ella se escribe todo el dinero. Ver `lib/moneda.ts`. */
   moneda: string;
   plan: PlanId;
+  tarifa: Tarifa;
   /** Último día pagado del plan (null: sin vencimiento registrado). */
   plan_vence_en: string | null;
   /** Cuándo se activó la finca. null = pendiente: una finca adicional espera la confirmación del pago y no deja registrar nada. */
@@ -1829,6 +1832,8 @@ export type Database = {
         Args: { p_finca: string; p_desde: string | null; p_hasta: string | null };
         Returns: { linea: LineaVenta; total: number; por_cobrar: number; vencido: number; movimientos: number }[];
       };
+      marcar_tarifa_afiliado: { Args: { p_finca: string }; Returns: boolean };
+      admin_tarifas_fincas: { Args: Record<string, never>; Returns: { finca_id: string; tarifa: string }[] };
       marcar_cobro_venta: { Args: { p_finca: string; p_origen: OrigenVenta; p_id: string; p_fecha: string | null }; Returns: undefined };
       recordar_precio_producto: { Args: { p_finca: string; p_producto: string; p_precio: number }; Returns: undefined };
       costos_posible_doble_conteo: {

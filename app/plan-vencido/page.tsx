@@ -18,8 +18,8 @@ export default async function PaginaPlanVencido() {
   const supabase = await crearClienteServidor();
   const numero = await numeroDeFinca(supabase, fincas, finca.id);
   const plan = planPorId(finca.plan);
-  const mes = precioMes(plan, false, numero);
-  const mesAnual = precioMes(plan, true, numero);
+  const mes = precioMes(plan, false, numero, finca.tarifa);
+  const mesAnual = precioMes(plan, true, numero, finca.tarifa);
   const cambio = await pesosPorDolar();
   const { data: pendiente } = await supabase.from("solicitudes_plan").select("periodo").eq("finca_id", finca.id).eq("estado", "pendiente").maybeSingle();
 

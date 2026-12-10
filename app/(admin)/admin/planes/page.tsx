@@ -25,6 +25,9 @@ export default async function PaginaSolicitudesPlan() {
   const filas = (data ?? []).filter((s) => !idsPendientes.has(s.finca_id));
   const { data: comisiones } = await supabase.rpc("admin_listar_comisiones");
   const { data: vigencias } = await supabase.rpc("admin_cobranza");
+  // Fincas con tarifa de afiliado a FEDEANCO: se cobran con ese precio, no con el estándar.
+  const { data: tarifasData } = await supabase.rpc("admin_tarifas_fincas");
+  const afiliadas = new Set((tarifasData ?? []).filter((t) => t.tarifa === "afiliado_fedeanco").map((t) => t.finca_id));
 
   return (
     <>
@@ -85,7 +88,8 @@ export default async function PaginaSolicitudesPlan() {
           {filas.map((s) => {
             const plan = planPorId(s.plan_nuevo);
             const anual = s.periodo === "anual";
-            const mes = precioMes(plan, anual, s.numero_finca);
+            const afiliada = afiliadas.has(s.finca_id);
+            const mes = precioMes(plan, anual, s.numero_finca, afiliada ? "afiliado_fedeanco" : "estandar");
             return (
               <li key={s.id} className="min-w-0 space-y-3 rounded-3xl bg-papel p-4 ring-1 ring-arena">
                 <div className="flex items-start justify-between gap-3">
@@ -107,6 +111,7 @@ export default async function PaginaSolicitudesPlan() {
                   )}
                   {anual ? `anual, ${usd(mes * 12)} al año` : `mensual, ${usd(mes)} al mes`}
                   {s.numero_finca > 1 ? ` · finca n.º ${s.numero_finca}, con 10 % menos` : ""}
+                  {afiliada ? " · tarifa de afiliado a FEDEANCO" : ""}
                 </p>
                 <p className="text-xs text-humo">Pedida el {formatoFecha(s.creada_en.slice(0, 10), { day: "numeric", month: "short" })}</p>
                 <AccionActivarPlan fincaId={s.finca_id} plan={s.plan_nuevo} periodo={s.periodo} />
@@ -119,7 +124,7 @@ export default async function PaginaSolicitudesPlan() {
         <section className="mt-8 space-y-3 lg:max-w-2xl" aria-label="Vigencia de los planes">
           <h2 className="font-display text-xl font-semibold">Cobranza y vigencia de los planes</h2>
           <p className="text-sm text-humo">Hasta qué día está pagada cada finca. Al vencer tiene 7 días en solo lectura y después se bloquea (solo puede descargar sus datos y pedir la renovación). Filtra por estado y recuérdales con el mensaje ya redactado.</p>
-          <ListaVigencias filas={vigencias ?? []} nequi={datosNequi()} />
+          <ListaVigencias filas={(vigencias ?? []).map((f) => ({ ...f, tarifa: afiliadas.has(f.finca_id) ? ("afiliado_fedeanco" as const) : ("estandar" as const) }))} nequi={datosNequi()} />
         </section>
       ) : null}
       {(comisiones ?? []).length > 0 ? (

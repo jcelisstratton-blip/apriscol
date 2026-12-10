@@ -6,7 +6,7 @@ import { Aviso } from "@/components/Aviso";
 import { Boton } from "@/components/Boton";
 import { solicitarMejora, type ResultadoMejora } from "@/app/(app)/mas/plan/actions";
 import { DESCUENTO_FINCA_ADICIONAL, nombrePlan, PLANES, pesos, planesSuperiores, precioMes, rangoPlan, usd } from "@/lib/planes";
-import type { PlanId } from "@/lib/tipos";
+import type { PlanId, Tarifa } from "@/lib/tipos";
 
 /** Lo que suma un plan frente al actual: los servicios de los planes intermedios y del propio plan. */
 function loQueSumas(actual: PlanId, destino: PlanId): string[] {
@@ -15,7 +15,7 @@ function loQueSumas(actual: PlanId, destino: PlanId): string[] {
 
 /** Los planes a los que se puede pasar (solo hacia adelante) con el cambio mensual / anual y el botón para pedir la mejora. */
 /** `cambio`: pesos por dólar (TRM del día), si se conoce; con él se muestra el valor aproximado en pesos que se paga por Nequi. */
-export function MejorarPlan({ actual, numeroFinca = 1, cambio = null }: { actual: PlanId; numeroFinca?: number; cambio?: number | null }) {
+export function MejorarPlan({ actual, numeroFinca = 1, cambio = null, tarifa = "estandar" }: { actual: PlanId; numeroFinca?: number; cambio?: number | null; tarifa?: Tarifa }) {
   const [anual, setAnual] = useState(false);
   const [pendiente, iniciar] = useTransition();
   const [eligiendo, setEligiendo] = useState<PlanId | null>(null);
@@ -55,7 +55,7 @@ export function MejorarPlan({ actual, numeroFinca = 1, cambio = null }: { actual
 
       <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {planesSuperiores(actual).map((p) => {
-          const mes = precioMes(p, anual, numeroFinca);
+          const mes = precioMes(p, anual, numeroFinca, tarifa);
           const suma = loQueSumas(actual, p.id);
           return (
             <li key={p.id} className={`flex min-w-0 flex-col rounded-3xl bg-papel p-5 ${p.recomendado ? "ring-2 ring-musgo" : "ring-1 ring-arena"}`}>

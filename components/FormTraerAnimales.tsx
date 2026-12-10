@@ -4,13 +4,37 @@ import { useActionState } from "react";
 import { Aviso } from "@/components/Aviso";
 import { Boton } from "@/components/Boton";
 import { Campo, CLASE_INPUT } from "@/components/Campo";
-import { traerAnimales } from "@/app/(app)/libro/actions";
+import { traerAnimales, type EstadoFormTraer } from "@/app/(app)/libro/actions";
+import { PRECIO_AFILIADO_FEDEANCO, usd } from "@/lib/planes";
+
+/** Tras estos intentos fallidos se deja de pedir datos y se sigue con un plan normal (la base, además, limita los intentos por hora). */
+const INTENTOS_MAXIMOS = 3;
+type Estado = (NonNullable<EstadoFormTraer> & { fallos?: number }) | undefined;
 
 /** Paso único de «traer mis animales». `alFinalizar` cierra el paso (terminar u omitir) y lleva al panel. */
 export function FormTraerAnimales({ alFinalizar }: { alFinalizar: () => Promise<void> }) {
-  const [estado, enviar, pendiente] = useActionState(traerAnimales, undefined);
+  const [estado, enviar, pendiente] = useActionState(async (anterior: Estado, form: FormData): Promise<Estado> => {
+    const nuevo = await traerAnimales(anterior, form);
+    const fallo = Boolean(nuevo?.resultado && !nuevo.resultado.encontrado);
+    return { ...nuevo, fallos: (anterior?.fallos ?? 0) + (fallo ? 1 : 0) };
+  }, undefined);
+  const agotado = (estado?.fallos ?? 0) >= INTENTOS_MAXIMOS;
   const r = estado?.resultado;
   const trajo = Boolean(r && r.encontrado && r.importados > 0);
+
+  if (agotado) {
+    return (
+      <div className="space-y-5">
+        <Aviso tipo="atencion">
+          No pudimos verificar tu afiliación a FEDEANCO con esos datos. Si estás afiliado, escríbenos y lo revisamos; mientras tanto puedes continuar y elegir un
+          plan normal.
+        </Aviso>
+        <form action={alFinalizar}>
+          <Boton type="submit">Continuar con un plan normal</Boton>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -58,7 +82,8 @@ export function FormTraerAnimales({ alFinalizar }: { alFinalizar: () => Promise<
         {r && r.encontrado && r.importados > 0 ? (
           <Aviso tipo="exito">
             Listo: trajimos {r.importados} {r.importados === 1 ? "animal" : "animales"} a tu finca. Si tienes más a nombre de otro documento (una empresa, por
-            ejemplo), escríbelo y vuelve a traer; si no, continúa.
+            ejemplo), escríbelo y vuelve a traer; si no, continúa. Tu finca queda con la tarifa de afiliado a FEDEANCO: el plan Hacienda completo por {usd(PRECIO_AFILIADO_FEDEANCO)} al
+            mes, que activas desde Más → Plan.
           </Aviso>
         ) : null}
 
