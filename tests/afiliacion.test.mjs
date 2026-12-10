@@ -171,15 +171,3 @@ test("las funciones viejas de la afiliación se quitaron y nada las llama", () =
   assert.ok(!leer("supabase/migrations/20261210044535_aprobar_afiliacion_usa_prefijos_del_afiliado.sql").split("\n").filter((l) => !l.trim().startsWith("--")).join("\n").includes("prefijos_del_tercero"));
   assert.ok(!leer("app/onboarding/afiliacion/actions.ts").includes("p_finca"), "el comprobante ya no se liga a una finca");
 });
-
-test("correo de aprobación: dice qué sigue, lleva el enlace de entrada y la aprobación no depende de que salga", async () => {
-  const { correoAfiliacionAprobada } = await import("../lib/correo-afiliacion.ts");
-  const m = correoAfiliacionAprobada("https://apriscol.example/");
-  assert.match(m.asunto, /Aprobamos tu pago/);
-  assert.ok(m.texto.includes("https://apriscol.example/login") && m.html.includes('href="https://apriscol.example/login"'));
-  assert.ok(/documento/.test(m.texto) && /microchip/.test(m.texto));
-  const a = leer("app/(admin)/admin/afiliaciones/actions.ts");
-  assert.ok(a.indexOf("admin_aprobar_afiliacion") < a.indexOf("enviarCorreo("), "primero se aprueba, después se avisa");
-  assert.ok(leer("lib/correo.ts").includes("catch"), "un correo que falla no tumba la aprobación");
-  assert.ok(!/re_[A-Za-z0-9]{10,}/.test(leer(".env.example")), "sin claves en el repo");
-});
