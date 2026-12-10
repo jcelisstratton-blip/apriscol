@@ -55,12 +55,17 @@ test("el bucket de comprobantes es privado, sin SVG, y solo sube el propietario 
   assert.match(sql, /es_admin_plataforma/);
 });
 
-test("el registro responde igual con o sin afiliación y la casilla viaja en los datos del registro", () => {
+test("el registro responde igual con o sin afiliación y se deduce por el correo, sin casilla", () => {
   const acciones = leer("app/login/actions.ts");
-  assert.match(acciones, /afiliado: "true"/);
-  // Ninguna ramificación del mensaje depende de si el correo existe: solo de lo que la persona marcó.
+  assert.doesNotMatch(acciones, /afiliado: |"afiliado"/, "ni casilla ni datos de afiliado en el registro");
   assert.doesNotMatch(acciones, /tercero|terceros/);
+  assert.doesNotMatch(leer("components/FormAuth.tsx"), /Soy afiliado|name="afiliado"/);
+  const sql = leer("supabase/migrations/20261210160718_afiliacion_al_registrarse_por_correo.sql");
+  assert.match(sql, /tercero_afiliado_libre\(new\.email\)/);
+  assert.doesNotMatch(sql.split("\n").filter((l) => !l.trim().startsWith("--")).join("\n"), /raw_user_meta_data/);
+  assert.match(leer("app/auth/confirm/route.ts"), /!next\.startsWith\("\/invitacion"\)/);
 });
+
 
 test("el pago va antes de la finca: el comprobante sube a la carpeta de la persona y aprobar crea la finca", () => {
   const a = leer("supabase/migrations/20261210014426_afiliacion_pago_antes_de_finca.sql");

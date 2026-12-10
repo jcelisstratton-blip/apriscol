@@ -81,17 +81,6 @@ export function FormAuth({
           />
         )}
       </Campo>
-      {esRegistro ? (
-        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl bg-papel p-3 ring-1 ring-arena">
-          <input type="checkbox" name="afiliado" value="si" className="mt-0.5 size-5 shrink-0 accent-musgo" />
-          <span className="min-w-0 text-[0.9375rem]">
-            <span className="block font-semibold">Soy afiliado a FEDEANCO</span>
-            <span className="block text-sm text-humo">
-              Usa el correo con el que estás registrado en la federación. Lo verificamos, pagas el primer mes de Hacienda a tarifa de afiliado y traemos tus animales.
-            </span>
-          </span>
-        </label>
-      ) : null}
       <Campo etiqueta="Contraseña" ayuda={esRegistro ? "Mínimo 8 caracteres." : undefined}>
         {(id) => (
           <CampoClave id={id} name="password" autoComplete={esRegistro ? "new-password" : "current-password"} minLength={esRegistro ? 8 : 1} />
