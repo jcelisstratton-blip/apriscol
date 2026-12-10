@@ -20,6 +20,13 @@ export const NOMBRE_FORMULARIO: Record<string, string> = {
   A04: "denuncia de nacimiento",
 };
 
+/** Una opción por formulario: el consecutivo más bajo disponible, ya elegido de entrada (la persona puede cambiarlo). Devuelve `{ codigo: id }`. */
+export function consecutivosSugeridos(c: ConsecutivosCrg): Record<string, number> {
+  const r: Record<string, number> = {};
+  for (const f of c.requeridos) if (f.numeros[0]) r[f.codigo] = f.numeros[0].id;
+  return r;
+}
+
 /** Los formularios que el afiliado no tiene disponibles (estado 0) para esta cría. */
 export function formulariosFaltantes(c: ConsecutivosCrg): string[] {
   return c.requeridos.filter((r) => !(r.disponibles > 0)).map((r) => r.codigo);

@@ -5,7 +5,7 @@ import { etiquetaAnimal } from "@/lib/animal";
 import { infoEstado, FEDERACION, yaEnLibro } from "@/lib/federacion";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/tipos";
-import type { Cria, EstadoSolicitudFederacion } from "@/lib/tipos";
+import type { ConsecutivosCrg, Cria, EstadoSolicitudFederacion } from "@/lib/tipos";
 
 /**
  * «Solicitar CRG» de las crías vivas de este parto que ya son animales activos del hato (las que no tienen arete aún no se pueden registrar). Solo lo ve quien
@@ -23,6 +23,7 @@ export async function TarjetaCrg({ supabase, fincaId, partoId, crias }: { supaba
     supabase.rpc("consecutivos_para_crg", { p_parto: partoId }),
   ]);
   const afiliado = Boolean(consecutivos?.afiliado);
+  const datos: ConsecutivosCrg = consecutivos ?? { afiliado: false, requeridos: [] };
 
   return (
     <Tarjeta titulo="Certificado de registro (CRG)" id="crg">
@@ -39,7 +40,7 @@ export async function TarjetaCrg({ supabase, fincaId, partoId, crias }: { supaba
                 <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{etiquetaAnimal(a!)}</span>
                 {info ? <Insignia tono={info.tono}>{info.etiqueta}</Insignia> : null}
               </div>
-              {!s ? <SolicitarCrg partoId={partoId} animalId={c.animal_id as string} afiliado={afiliado} /> : null}
+              {!s ? <SolicitarCrg partoId={partoId} animalId={c.animal_id as string} consecutivos={datos} /> : null}
             </li>
           );
         })}

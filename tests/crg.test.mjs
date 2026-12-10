@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { avisoFaltantes, formulariosFaltantes, RUTA_AFILIARME } from "../lib/crg.ts";
+import { avisoFaltantes, consecutivosSugeridos, formulariosFaltantes, RUTA_AFILIARME } from "../lib/crg.ts";
 
-const monta = (a01, a04) => ({ afiliado: true, requeridos: [{ codigo: "A01", disponibles: a01 }, { codigo: "A04", disponibles: a04 }] });
+const nums = (n) => Array.from({ length: n }, (_, i) => ({ id: 100 + i, numero: String(2000 + i) }));
+const monta = (a01, a04) => ({ afiliado: true, requeridos: [{ codigo: "A01", disponibles: a01, numeros: nums(a01) }, { codigo: "A04", disponibles: a04, numeros: nums(a04).map((x) => ({ ...x, id: x.id + 500 })) }] });
 
 test("con A01 y A04 disponibles no falta nada y no hay aviso", () => {
   assert.deepEqual(formulariosFaltantes(monta(3, 1)), []);
@@ -27,7 +28,7 @@ test("si solo falta uno, nombra cuál", () => {
 
 test("cada servicio pide su formulario: embriones A03, inseminación A02, monta grupal A01a", () => {
   for (const [codigo, nombre] of [["A03", /embriones/], ["A02", /inseminaci/], ["A01a", /grupal/]]) {
-    const c = { afiliado: true, requeridos: [{ codigo, disponibles: 0 }, { codigo: "A04", disponibles: 1 }] };
+    const c = { afiliado: true, requeridos: [{ codigo, disponibles: 0, numeros: [] }, { codigo: "A04", disponibles: 1, numeros: nums(1) }] };
     assert.deepEqual(formulariosFaltantes(c), [codigo]);
     assert.match(avisoFaltantes(c), nombre);
   }
@@ -35,4 +36,9 @@ test("cada servicio pide su formulario: embriones A03, inseminación A02, monta 
 
 test("quien no es afiliado va a la pantalla de pago", () => {
   assert.equal(RUTA_AFILIARME, "/onboarding/afiliarme");
+});
+
+test("se sugiere el primer consecutivo disponible de cada formulario y se omite el que no tiene", () => {
+  assert.deepEqual(consecutivosSugeridos(monta(3, 2)), { A01: 100, A04: 600 });
+  assert.deepEqual(consecutivosSugeridos(monta(0, 2)), { A04: 600 });
 });

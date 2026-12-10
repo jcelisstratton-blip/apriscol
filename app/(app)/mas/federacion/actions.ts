@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { obtenerContexto } from "@/lib/contexto";
-import { avisoFaltantes } from "@/lib/crg";
 import { FEDERACION, FINALIDAD_FEDERACION, VERSION_TEXTO_FEDERACION, yaEnLibro } from "@/lib/federacion";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
 import { puedeGestionar } from "@/lib/permisos";
@@ -67,20 +66,21 @@ function revalidarFederacion(animalId: string) {
 }
 
 /**
- * «Solicitar CRG» de una cría nacida en un parto. Solo para afiliados a FEDEANCO con los consecutivos disponibles (`consecutivos_para_crg`); si falta alguno
- * se avisa cuál. Con todos, la solicitud es la misma de siempre (`solicitarRegistro`). Los consecutivos no se gastan aquí: los usa la federación al registrar.
+ * «Solicitar CRG» de una cría nacida en un parto, con los consecutivos que la persona eligió (uno de cada formulario que le toca). La base (`solicitar_crg`)
+ * lo hace todo en una transacción: comprueba que son suyos y están disponibles (estado 0), los pasa a usado (estado 1) y crea la solicitud de registro. Un doble
+ * toque no gasta nada. Solo para afiliados a FEDEANCO; quien gestiona la finca.
  */
-export async function solicitarCRG(partoId: string, animalId: string): Promise<ResultadoFederacion> {
+export async function solicitarCRG(partoId: string, animalId: string, consecutivos: number[]): Promise<ResultadoFederacion> {
   if (!UUID.test(partoId)) return { ok: false, error: "No encontramos ese parto." };
+  if (!Array.isArray(consecutivos) || consecutivos.length === 0 || consecutivos.length > 6 || !consecutivos.every((n) => Number.isInteger(n) && n > 0)) {
+    return { ok: false, error: "Elige un consecutivo de cada formulario." };
+  }
   const ctx = await contextoDeGestion(animalId);
   if ("error" in ctx) return { ok: false, error: ctx.error };
   const supabase = await crearClienteServidor();
-  const { data: cria } = await supabase.from("crias").select("id").eq("parto_id", partoId).eq("animal_id", animalId).eq("finca_id", ctx.fincaId).maybeSingle();
-  if (!cria) return { ok: false, error: "Esa cría no es de este parto." };
-  const { data, error } = await supabase.rpc("consecutivos_para_crg", { p_parto: partoId });
-  if (error || !data) return { ok: false, error: mensajeAmigable(error?.message ?? "") };
-  if (!data.afiliado) return { ok: false, error: `Para solicitar el CRG primero debes afiliarte a ${FEDERACION}.` };
-  const aviso = avisoFaltantes(data);
-  if (aviso) return { ok: false, error: aviso };
-  return solicitarRegistro(animalId);
+  const { error } = await supabase.rpc("solicitar_crg", { p_parto: partoId, p_animal: animalId, p_consecutivos: consecutivos, p_version: VERSION_TEXTO_FEDERACION });
+  if (error) return { ok: false, error: mensajeAmigable(error.message) };
+  revalidarFederacion(animalId);
+  revalidatePath(`/reproduccion/partos/${partoId}`);
+  return { ok: true };
 }

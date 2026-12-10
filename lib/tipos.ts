@@ -369,7 +369,7 @@ export type AfiliacionFederacion = {
   created_at: string;
 };
 /** Consecutivos de FEDEANCO que necesita registrar a una cría y cuántos tiene disponibles (estado 0) el afiliado (`consecutivos_para_crg`). */
-export type ConsecutivosCrg = { afiliado: boolean; requeridos: { codigo: string; disponibles: number }[] };
+export type ConsecutivosCrg = { afiliado: boolean; requeridos: { codigo: string; disponibles: number; numeros: { id: number; numero: string }[] }[] };
 /** Lo que FEDEANCO tiene de la persona y de sus criaderos (`datos_afiliado_federacion`); el criadero del libro genealógico va primero. */
 export type DatosAfiliadoFederacion = {
   persona: {
@@ -1886,6 +1886,7 @@ export type Database = {
       enviar_comprobante_afiliacion: { Args: { p_ruta: string }; Returns: undefined };
       datos_afiliado_federacion: { Args: Record<string, never>; Returns: DatosAfiliadoFederacion };
       consecutivos_para_crg: { Args: { p_parto: string }; Returns: ConsecutivosCrg };
+      solicitar_crg: { Args: { p_parto: string; p_animal: string; p_consecutivos: number[]; p_version: string }; Returns: { solicitud_id: string; ya_existia: boolean } };
       vincular_datos_federacion: { Args: { p_finca: string; p_documento: string; p_chip: string }; Returns: { encontrado: boolean } };
       admin_listar_afiliaciones: { Args: Record<string, never>; Returns: FilaAfiliacionAdmin[] };
       admin_aprobar_afiliacion: { Args: { p_id: string; p_monto_cop?: number | null; p_referencia?: string | null }; Returns: string };
