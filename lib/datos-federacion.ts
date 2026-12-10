@@ -16,29 +16,34 @@ const vacio = (v: string | null | undefined) => !v || !v.trim() || v.trim() === 
  * pantalla. Solo trae los datos mientras no haya nada propio (nunca pisa lo que la persona ya escribió ni se los vuelve a poner si los borra) y, si algo falla, no estorba a traer los animales. Devuelve lo que guardó, para que la pantalla que lo pidió lo muestre sin esperar otra carga. Se llama al traer los animales y también al abrir «Mis datos» y «Datos de la finca» (así una cuenta que trajo sus animales antes de este cambio también los ve).
  */
 export type CambiosFederacion = {
-  persona: Partial<Pick<Perfil, "nombre" | "telefono" | "direccion" | "profesion" | "departamento" | "municipio">>;
+  /** Lo que FEDEANCO tiene (null si la persona no es afiliada verificada): también lo usan las pantallas para mostrar lo informativo. */
+  datos: DatosAfiliadoFederacion | null;
+  persona: Partial<Pick<Perfil, "nombre" | "telefono" | "direccion" | "profesion" | "departamento" | "municipio" | "url">>;
   finca: Partial<Pick<Finca, "nombre" | "vereda" | "departamento" | "municipio">>;
 };
 
 export async function aplicarDatosFederacion(supabase: Cliente, userId: string, finca: Pick<Finca, "id" | "nombre" | "departamento" | "municipio" | "vereda" | "pais">, perfil: Perfil | null): Promise<CambiosFederacion> {
-  const aplicados: CambiosFederacion = { persona: {}, finca: {} };
+  const aplicados: CambiosFederacion = { datos: null, persona: {}, finca: {} };
   try {
     const { data, error } = await supabase.rpc("datos_afiliado_federacion");
     if (error || !data) return aplicados;
     const d = data as DatosAfiliadoFederacion;
+    aplicados.datos = d;
 
     // Solo se trae cuando todavía no hay nada propio: si la persona ya llenó o vació sus datos, no se le vuelve a poner lo de la federación.
-    const personaVacia = vacio(perfil?.nombre) && vacio(perfil?.telefono) && vacio(perfil?.direccion) && vacio(perfil?.departamento) && vacio(perfil?.profesion);
+    const personaVacia = vacio(perfil?.nombre) && vacio(perfil?.telefono) && vacio(perfil?.direccion) && vacio(perfil?.departamento) && vacio(perfil?.profesion) && vacio(perfil?.url);
     const fincaVacia = !finca.departamento && !finca.vereda;
 
     // La persona (`terceros`).
     const depto = igualarNombre(DEPARTAMENTOS, d.persona.departamento);
     const celular = normalizarCelular((d.persona.telefonos ?? "").split(/[,;/]/)[0]?.trim() ?? "");
-    const persona: Partial<Pick<Perfil, "nombre" | "telefono" | "direccion" | "profesion" | "departamento" | "municipio">> = {};
+    const persona: CambiosFederacion["persona"] = {};
     if (vacio(perfil?.nombre) && d.persona.nombre?.trim()) persona.nombre = d.persona.nombre.trim().slice(0, 120);
     if (vacio(perfil?.telefono) && celular) persona.telefono = celular;
     if (vacio(perfil?.direccion) && d.persona.direccion?.trim()) persona.direccion = d.persona.direccion.trim().slice(0, 200);
     if (vacio(perfil?.profesion) && d.persona.profesion?.trim()) persona.profesion = d.persona.profesion.trim().slice(0, 80);
+    const url = (d.persona.url ?? "").trim();
+    if (vacio(perfil?.url) && /^https?:\/\/\S+$/i.test(url) && url.length <= 200) persona.url = url;
     if (vacio(perfil?.departamento) && depto) {
       persona.departamento = depto;
       const mpio = igualarNombre(municipiosDe(depto), d.persona.municipio);

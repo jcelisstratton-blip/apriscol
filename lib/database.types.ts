@@ -4887,6 +4887,7 @@ export type Database = {
           referido_por: string | null
           telefono: string | null
           updated_at: string
+          url: string | null
         }
         ComputedFields: never
         Insert: {
@@ -4904,6 +4905,7 @@ export type Database = {
           referido_por?: string | null
           telefono?: string | null
           updated_at?: string
+          url?: string | null
         }
         Update: {
           codigo_referido?: string | null
@@ -4920,6 +4922,7 @@ export type Database = {
           referido_por?: string | null
           telefono?: string | null
           updated_at?: string
+          url?: string | null
         }
         Relationships: [
           {
