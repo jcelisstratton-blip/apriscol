@@ -2,8 +2,9 @@ import type { ConsecutivosCrg } from "@/lib/tipos";
 
 /**
  * «Solicitar CRG» (certificado de registro genealógico) en los nacimientos. Solo lo ve el afiliado a FEDEANCO; quien no lo es ve «Afiliarse a FEDEANCO».
- * Para registrar a la cría el afiliado debe tener consecutivos disponibles (`consecutivos.estado = 0`): siempre A01 y A04; si la hembra quedó por
- * transferencia de embriones, además A03; si fue con semen colectado (inseminación), además A10. Esa regla vive en la base (`consecutivos_para_crg`);
+ * Para registrar a la cría el afiliado debe tener consecutivos disponibles (`consecutivos.estado = 0`) del servicio con que quedó preñada la hembra
+ * (monta directa A01, monta grupal o empadronamiento A01a, inseminación A02, transferencia de embriones A03) y A04, la denuncia de nacimiento.
+ * A08 (lavado de embriones) y A10 (colecta de semen) son de la donante y del macho: no se exigen. Esa regla vive en la base (`consecutivos_para_crg`);
  * aquí solo se lee su respuesta y se arma el aviso.
  */
 // El nombre va escrito aquí (igual a `FEDERACION` de lib/federacion.ts) para que este archivo no importe a otros y se pueda probar solo.
@@ -13,9 +14,10 @@ export const RUTA_AFILIARME = "/onboarding/afiliarme";
 /** Nombre corto de cada formulario, para decirle a la persona qué le falta. */
 export const NOMBRE_FORMULARIO: Record<string, string> = {
   A01: "denuncia de servicio por monta directa",
+  A01a: "certificación de servicio grupal por monta directa",
+  A02: "denuncia de servicio por inseminación artificial",
   A03: "denuncia de servicio por transferencia de embriones",
   A04: "denuncia de nacimiento",
-  A10: "denuncia de colecta y registro de semen",
 };
 
 /** Los formularios que el afiliado no tiene disponibles (estado 0) para esta cría. */

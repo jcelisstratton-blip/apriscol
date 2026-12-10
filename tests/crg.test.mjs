@@ -25,11 +25,12 @@ test("si solo falta uno, nombra cuál", () => {
   assert.doesNotMatch(a, /A01/);
 });
 
-test("por embriones también se exige A03 y por semen colectado A10", () => {
-  const emb = { afiliado: true, requeridos: [{ codigo: "A01", disponibles: 1 }, { codigo: "A04", disponibles: 1 }, { codigo: "A03", disponibles: 0 }] };
-  assert.deepEqual(formulariosFaltantes(emb), ["A03"]);
-  const sem = { afiliado: true, requeridos: [{ codigo: "A01", disponibles: 1 }, { codigo: "A04", disponibles: 1 }, { codigo: "A10", disponibles: 0 }] };
-  assert.match(avisoFaltantes(sem), /A10/);
+test("cada servicio pide su formulario: embriones A03, inseminación A02, monta grupal A01a", () => {
+  for (const [codigo, nombre] of [["A03", /embriones/], ["A02", /inseminaci/], ["A01a", /grupal/]]) {
+    const c = { afiliado: true, requeridos: [{ codigo, disponibles: 0 }, { codigo: "A04", disponibles: 1 }] };
+    assert.deepEqual(formulariosFaltantes(c), [codigo]);
+    assert.match(avisoFaltantes(c), nombre);
+  }
 });
 
 test("quien no es afiliado va a la pantalla de pago", () => {
