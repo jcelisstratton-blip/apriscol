@@ -7,6 +7,7 @@ import { Boton, clasesBoton } from "@/components/Boton";
 import { Campo, CLASE_INPUT } from "@/components/Campo";
 import { CamposUbicacion } from "@/components/CamposUbicacion";
 import { Segmentado } from "@/components/Segmentado";
+import { Selector } from "@/components/Selector";
 import { SubirFoto } from "@/components/SubirFoto";
 import { urlLogo } from "@/lib/logo-finca";
 import { MONEDA_DEFECTO } from "@/lib/moneda";
@@ -23,17 +24,23 @@ export type FincaEditable = {
   moneda: string;
   especies: Especie[];
   logo_path: string | null;
+  /** Prefijo en la federación (solo afiliados). */
+  prefijo?: string | null;
 };
+
+/** Un prefijo para elegir (los del afiliado en FEDEANCO): el del libro genealógico va primero. */
+export type OpcionPrefijo = { valor: string; etiqueta: string; detalle?: string };
 
 /**
  * Crear una finca (al registrarse o al agregar otra) o corregir los datos de la finca activa. Con `siguiente` (una ruta interna) se vuelve allí al guardar
  * en vez de a «Más»: el recorrido de afiliación revisa así los datos de la finca que FEDEANCO ya tenía.
  */
-export function FormFinca({ finca, especiesEnUso = [], siguiente }: { finca?: FincaEditable; especiesEnUso?: Especie[]; siguiente?: string }) {
+export function FormFinca({ finca, especiesEnUso = [], siguiente, prefijos }: { finca?: FincaEditable; especiesEnUso?: Especie[]; siguiente?: string; prefijos?: OpcionPrefijo[] }) {
   const editando = Boolean(finca);
   const [estado, enviar, pendiente] = useActionState(editando ? editarFinca : crearFinca, undefined);
   const [, iniciar] = useTransition();
   const [proposito, setProposito] = useState<Vocacion>(finca?.proposito ?? "leche");
+  const [prefijo, setPrefijo] = useState<string>(finca?.prefijo ?? prefijos?.[0]?.valor ?? "");
   const moneda = finca?.moneda ?? MONEDA_DEFECTO;
   const [especies, setEspecies] = useState<Especie[]>(finca?.especies ?? ["caprino"]);
   const [subiendoLogo, setSubiendoLogo] = useState(false);
@@ -55,6 +62,12 @@ export function FormFinca({ finca, especiesEnUso = [], siguiente }: { finca?: Fi
       <Campo etiqueta="Nombre de la finca o criadero">
         {(id) => <input id={id} name="nombre" defaultValue={finca?.nombre} required minLength={2} maxLength={120} autoComplete="off" className={CLASE_INPUT} placeholder="Ej. El Mirador" />}
       </Campo>
+
+      {prefijos && prefijos.length > 0 ? (
+        <Campo etiqueta="Prefijo" ayuda="Los prefijos que FEDEANCO tiene registrados para ti; el primero es el de tu registro genealógico.">
+          {(id) => <Selector id={id} nombre="prefijo" valor={prefijo} onCambio={(v) => setPrefijo(v || "")} titulo="Prefijo de la finca" opciones={prefijos} />}
+        </Campo>
+      ) : null}
 
       {editando && finca ? (
         <div className="space-y-2">

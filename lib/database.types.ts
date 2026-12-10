@@ -2820,6 +2820,7 @@ export type Database = {
           pais: string
           plan: string
           plan_vence_en: string | null
+          prefijo: string | null
           tarifa: string
           proposito: Database["public"]["Enums"]["vocacion_animal"]
           umbral_endogamia: number
@@ -2848,6 +2849,7 @@ export type Database = {
           pais?: string
           plan?: string
           plan_vence_en?: string | null
+          prefijo?: string | null
           tarifa?: string
           proposito?: Database["public"]["Enums"]["vocacion_animal"]
           umbral_endogamia?: number
@@ -2875,6 +2877,7 @@ export type Database = {
           pais?: string
           plan?: string
           plan_vence_en?: string | null
+          prefijo?: string | null
           tarifa?: string
           proposito?: Database["public"]["Enums"]["vocacion_animal"]
           umbral_endogamia?: number

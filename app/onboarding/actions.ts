@@ -8,7 +8,7 @@ import { crearClienteServidor } from "@/lib/supabase/server";
 import { obtenerContexto, obtenerUsuario } from "@/lib/contexto";
 import { puedeAgregarFinca, puedeGestionar } from "@/lib/permisos";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
-import type { RolFinca } from "@/lib/tipos";
+import type { DatosAfiliadoFederacion, RolFinca } from "@/lib/tipos";
 import { esMonedaValida } from "@/lib/moneda";
 import { BUCKET_LOGOS, TIPOS_LOGO, rutaLogoValida } from "@/lib/logo-finca";
 import { codigosUbicacion } from "@/lib/ubicacion";
@@ -111,10 +111,20 @@ export async function editarFinca(_: EstadoFinca, form: FormData): Promise<Estad
     }
   }
 
+  // El prefijo (solo afiliados a la federación) viaja únicamente si el formulario lo trae; los demás no lo ven ni lo cambian.
+  const prefijoNuevo = form.has("prefijo") ? String(form.get("prefijo") ?? "").trim().toUpperCase() : undefined;
+  if (prefijoNuevo !== undefined && !/^[A-Z0-9]{0,12}$/.test(prefijoNuevo)) return { error: "El prefijo no es válido." };
+  // Solo puede ser uno de los prefijos del propio afiliado (la base los entrega solo a quien probó documento + microchip): nadie se atribuye el de otro criador.
+  if (prefijoNuevo) {
+    const { data: federacion } = await supabase.rpc("datos_afiliado_federacion");
+    const propios = new Set(((federacion as DatosAfiliadoFederacion | null)?.prefijos ?? []).map((x) => x.prefijo?.toUpperCase()).filter(Boolean));
+    if (!propios.has(prefijoNuevo)) return { error: "Ese prefijo no es uno de los tuyos en FEDEANCO." };
+  }
+
   const codigos = await codigosUbicacion(supabase, d.departamento, d.municipio, finca.pais);
   const { error } = await supabase
     .from("fincas")
-    .update({ nombre: d.nombre, departamento: d.departamento ?? null, municipio: d.municipio ?? null, ...codigos, vereda: d.vereda ?? null, proposito: d.proposito, moneda: d.moneda, especies: d.especies, logo_path: logoNuevo })
+    .update({ ...(prefijoNuevo !== undefined ? { prefijo: prefijoNuevo || null } : {}), nombre: d.nombre, departamento: d.departamento ?? null, municipio: d.municipio ?? null, ...codigos, vereda: d.vereda ?? null, proposito: d.proposito, moneda: d.moneda, especies: d.especies, logo_path: logoNuevo })
     .eq("id", finca.id);
   if (error) return { error: mensajeAmigable(error.message) };
 

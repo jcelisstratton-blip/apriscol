@@ -133,8 +133,18 @@ test("«Mis datos» muestra lo informativo de la federación, «Datos de la finc
   assert.ok(sql.includes("search_path = ''"));
   const datos = leer("app/(app)/mas/datos/page.tsx");
   for (const t of ["Tipo de identificación", "Número de identificación", "Correo", "Fecha de ingreso a la federación"]) assert.ok(datos.includes(t), t);
-  assert.ok(leer("app/(app)/mas/finca/page.tsx").includes("Tus prefijos en FEDEANCO"));
+  assert.ok(leer("app/(app)/mas/finca/page.tsx").includes("Fecha de asignación del prefijo"));
   const form = leer("components/FormFinca.tsx");
   assert.ok(form.includes("Nombre de la finca o criadero") && form.includes("Vereda o dirección"));
   assert.ok(!form.includes('etiqueta="Moneda"') && form.includes('name="moneda"'), "la moneda se conserva pero no se pregunta");
+});
+
+test("los prefijos del afiliado salen sin repetir: el asignado y los tres que pidió, el del libro genealógico primero, en una lista de selección", () => {
+  const sql = leer("supabase/migrations/20261210035528_fincas_prefijo_y_prefijos_del_afiliado.sql");
+  for (const c of ["f.prefijo, 1", "f.prefijo_solicitado1, 2", "f.prefijo_solicitado2, 3", "f.prefijo_solicitado3, 4", "distinct on (c.pref)", "order by x.en_libro desc, x.asignado desc"]) assert.ok(sql.includes(c), c);
+  assert.ok(sql.includes("revoke execute on function private.prefijos_del_afiliado(uuid) from public, anon, authenticated;"));
+  const form = leer("components/FormFinca.tsx");
+  assert.ok(form.includes('nombre="prefijo"') && form.includes("Selector"));
+  assert.ok(leer("app/onboarding/actions.ts").includes('form.has("prefijo")'), "solo los afiliados (que ven el campo) lo cambian");
+  assert.ok(leer("app/onboarding/actions.ts").includes('rpc("datos_afiliado_federacion")'), "el prefijo tiene que ser uno de los del propio afiliado");
 });
