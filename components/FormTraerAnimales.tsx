@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useTransition } from "react";
 import { Aviso } from "@/components/Aviso";
 import { Boton } from "@/components/Boton";
 import { Campo, CLASE_INPUT } from "@/components/Campo";
+import { Cargando } from "@/components/Cargando";
 import { traerAnimales, type EstadoFormTraer } from "@/app/(app)/libro/actions";
 import { PRECIO_AFILIADO_FEDEANCO, usd } from "@/lib/planes";
 
@@ -11,7 +12,10 @@ import { PRECIO_AFILIADO_FEDEANCO, usd } from "@/lib/planes";
 const INTENTOS_MAXIMOS = 3;
 type Estado = (NonNullable<EstadoFormTraer> & { fallos?: number }) | undefined;
 
-/** Paso único de «traer mis animales». `alFinalizar` cierra el paso (terminar u omitir) y lleva al panel. */
+/**
+ * Paso único de «traer mis animales». `alFinalizar` cierra el paso (terminar u omitir) y lleva a lo siguiente. Cada socio tiene sus animales y
+ * nada más: apenas se traen, el paso se cierra solo y la persona sigue, sin botones ni textos que sobren.
+ */
 export function FormTraerAnimales({ alFinalizar }: { alFinalizar: () => Promise<void> }) {
   const [estado, enviar, pendiente] = useActionState(async (anterior: Estado, form: FormData): Promise<Estado> => {
     const nuevo = await traerAnimales(anterior, form);
@@ -21,6 +25,22 @@ export function FormTraerAnimales({ alFinalizar }: { alFinalizar: () => Promise<
   const agotado = (estado?.fallos ?? 0) >= INTENTOS_MAXIMOS;
   const r = estado?.resultado;
   const trajo = Boolean(r && r.encontrado && r.importados > 0);
+  const [, seguir] = useTransition();
+  useEffect(() => {
+    if (trajo) seguir(() => alFinalizar());
+  }, [trajo, alFinalizar]);
+
+  if (trajo && r?.encontrado) {
+    return (
+      <div className="space-y-4">
+        <Aviso tipo="exito">
+          Listo: trajimos {r.importados} {r.importados === 1 ? "animal" : "animales"} a tu finca. Tu plan Hacienda con la tarifa de afiliado ({usd(PRECIO_AFILIADO_FEDEANCO)} al
+          mes) ya está activo.
+        </Aviso>
+        <Cargando texto="Te llevamos a tu finca…" />
+      </div>
+    );
+  }
 
   if (agotado) {
     return (
@@ -79,25 +99,17 @@ export function FormTraerAnimales({ alFinalizar }: { alFinalizar: () => Promise<
         {r && r.encontrado && r.importados === 0 ? (
           <Aviso tipo="info">Los animales de ese documento ya están en una finca.</Aviso>
         ) : null}
-        {r && r.encontrado && r.importados > 0 ? (
-          <Aviso tipo="exito">
-            Listo: trajimos {r.importados} {r.importados === 1 ? "animal" : "animales"} a tu finca. Si tienes más a nombre de otro documento (una empresa, por
-            ejemplo), escríbelo y vuelve a traer; si no, continúa. Tu plan Hacienda con la tarifa de afiliado ({usd(PRECIO_AFILIADO_FEDEANCO)} al mes) ya está activo.
-          </Aviso>
-        ) : null}
 
-        <Boton type="submit" pendiente={pendiente} cargando="Trayendo animales…" variante={trajo ? "secundario" : "primario"}>
+        <Boton type="submit" pendiente={pendiente} cargando="Trayendo animales…" variante="primario">
           Traer mis animales
         </Boton>
       </form>
       <form action={alFinalizar}>
-        <Boton type="submit" variante={trajo ? "primario" : "fantasma"}>
-          {trajo ? "Continuar" : "Omitir: registraré mis animales yo"}
+        <Boton type="submit" variante="fantasma">
+          Omitir: registraré mis animales yo
         </Boton>
       </form>
-      {trajo ? null : (
-        <p className="text-center text-sm text-humo">Esta opción es de una sola vez. Si omites, los animales nuevos los registras tú desde el hato.</p>
-      )}
+      <p className="text-center text-sm text-humo">Esta opción es de una sola vez. Si omites, los animales nuevos los registras tú desde el hato.</p>
     </div>
   );
 }
