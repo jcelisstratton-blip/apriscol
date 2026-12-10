@@ -6,6 +6,9 @@ import { esAdminPlataforma } from "@/lib/contexto";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
 import { leerNumero } from "@/lib/numeros";
 import { BUCKET_COMPROBANTES } from "@/lib/afiliacion";
+import { enviarCorreo } from "@/lib/correo";
+import { correoAfiliacionAprobada } from "@/lib/correo-afiliacion";
+import { urlDelSitio } from "@/lib/sitio";
 
 export type ResultadoAfiliacion = { ok: true; detalle: string } | { ok: false; error: string };
 
@@ -27,10 +30,21 @@ export async function aprobarAfiliacion(afiliacionId: string, montoCop: string, 
   const monto = montoCop.trim() ? leerNumero(montoCop) : null;
   if (monto !== null && !(monto > 0)) return { ok: false, error: "El monto recibido no es válido." };
   const supabase = await crearClienteServidor();
+  // El correo de la cuenta se lee antes de aprobar (la lista del superadmin es la única que lo trae).
+  const { data: filas } = await supabase.rpc("admin_listar_afiliaciones");
+  const correo = (filas ?? []).find((f) => f.id === afiliacionId)?.correo ?? "";
   const { error } = await supabase.rpc("admin_aprobar_afiliacion", { p_id: afiliacionId, p_monto_cop: monto, p_referencia: referencia.trim().slice(0, 120) || null });
   if (error) return { ok: false, error: mensajeAmigable(error.message) };
   for (const ruta of ["/admin/afiliaciones", "/admin/planes", "/admin/pagos", "/admin/auditoria", "/admin"]) revalidatePath(ruta);
-  return { ok: true, detalle: "Afiliación aprobada: la finca quedó en Hacienda con la tarifa de afiliado." };
+  // Aviso a la persona: si el correo no sale (o no está configurado), la aprobación sigue valiendo y aquí se le dice al superadmin.
+  const m = correoAfiliacionAprobada(await urlDelSitio());
+  const enviado = await enviarCorreo({ para: correo, ...m });
+  return {
+    ok: true,
+    detalle: enviado
+      ? "Afiliación aprobada: la finca quedó en Hacienda con la tarifa de afiliado y le enviamos el correo a la persona."
+      : "Afiliación aprobada: la finca quedó en Hacienda con la tarifa de afiliado. El correo de aviso NO salió (falta configurarlo o falló): avísale a la persona.",
+  };
 }
 
 /** Rechaza el comprobante con un motivo que verá la persona; podrá enviar otro. */
