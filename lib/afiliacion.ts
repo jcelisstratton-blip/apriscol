@@ -27,6 +27,6 @@ export const MONTO_AFILIACION = PRECIO_AFILIADO_FEDEANCO;
 export const PASOS_AFILIACION: Record<EstadoAfiliacion, { titulo: string; detalle: string }> = {
   correo_pendiente: { titulo: "Verifica tu correo", detalle: "Abre el correo que te enviamos y confirma tu cuenta. Después sigues con el pago." },
   correo_verificado: { titulo: "Paga el primer mes", detalle: "Paga por Nequi y adjunta el comprobante. El equipo de Apriscol lo revisa, crea tu finca y activa tu plan." },
-  pago_enviado: { titulo: "Revisando tu comprobante", detalle: "El equipo de Apriscol revisa tu pago. Cuando lo apruebe, entras con tu usuario y tu contraseña y sigues con tus animales y tus datos." },
+  pago_enviado: { titulo: "Revisando tu comprobante", detalle: "El equipo de Apriscol revisa tu pago. Cuando lo apruebe, vuelves a entrar con tu usuario y tu contraseña y sigues con tus animales y tus datos." },
   aprobada: { titulo: "Afiliación aprobada", detalle: `Tu plan Hacienda con tarifa de afiliado ya está activo. Falta traer tus animales de ${FEDERACION} y revisar tus datos.` },
 };
