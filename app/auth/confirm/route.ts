@@ -22,7 +22,8 @@ export async function GET(request: NextRequest) {
     // Correo verificado: si la cuenta pidió la afiliación a FEDEANCO, pasa a «correo verificado» y sigue al pago. Cualquier otro caso no cambia nada.
     if (tipo !== "recovery") {
       const { data: afiliacion } = await supabase.rpc("confirmar_correo_afiliado");
-      if (afiliacion === "correo_verificado") return NextResponse.redirect(new URL("/onboarding/afiliacion", origin));
+      // Quien llega por una invitación a una finca sigue a la invitación (el pago de la afiliación lo retoma al entrar).
+      if (afiliacion === "correo_verificado" && !next.startsWith("/invitacion")) return NextResponse.redirect(new URL("/onboarding/afiliacion", origin));
     }
     return NextResponse.redirect(new URL(next, origin));
   }
