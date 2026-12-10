@@ -219,6 +219,18 @@ export const AYUDA_PANTALLA: Record<string, Ayuda> = {
     enlace: { href: "/mas/miembros#agregar", texto: "Ir a «Agregar a alguien»" },
   },
 
+  "/mas/datos": {
+    titulo: "Mis datos",
+    tutorial: 2,
+    puntos: [
+      { titulo: "Para qué sirve", texto: "Aquí quedan tus datos personales: nombre, celular, dirección, dónde vives y a qué te dedicas. Son tuyos, no de la finca." },
+      { titulo: "Tu celular", texto: "Con él el asistente de Apriscol te reconoce como cliente cuando escribes y el equipo puede avisarte sobre tu plan." },
+      { titulo: "Si eres afiliado", texto: "Si FEDEANCO ya tenía tus datos, te los mostramos para que los revises y los corrijas; no se cambia nada sin que lo guardes." },
+      { titulo: "Siempre editable", texto: "Si dejas un campo vacío, se borra: nunca guardamos en silencio el valor anterior." },
+    ],
+    enlace: { href: "/mas/finca", texto: "Revisar los datos de la finca" },
+  },
+
   "/mas/telegram": {
     titulo: "Telegram",
     tutorial: 25,

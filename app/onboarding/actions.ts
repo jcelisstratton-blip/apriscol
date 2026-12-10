@@ -12,6 +12,7 @@ import type { RolFinca } from "@/lib/tipos";
 import { esMonedaValida } from "@/lib/moneda";
 import { BUCKET_LOGOS, TIPOS_LOGO, rutaLogoValida } from "@/lib/logo-finca";
 import { codigosUbicacion } from "@/lib/ubicacion";
+import { destinoSeguro } from "@/lib/redireccion";
 
 export type EstadoFinca = { error?: string } | undefined;
 
@@ -121,7 +122,8 @@ export async function editarFinca(_: EstadoFinca, form: FormData): Promise<Estad
   if (finca.logo_path && finca.logo_path !== logoNuevo) await supabase.storage.from(BUCKET_LOGOS).remove([finca.logo_path]);
 
   revalidatePath("/", "layout");
-  redirect("/mas?guardado=1");
+  // `siguiente` solo puede ser una ruta interna (el recorrido de afiliación sigue a «Tus datos»).
+  redirect(destinoSeguro(form.get("siguiente"), "/mas?guardado=1"));
 }
 
 export async function cambiarFinca(fincaId: string): Promise<{ error?: string }> {

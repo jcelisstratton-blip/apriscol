@@ -1,4 +1,4 @@
-import { CirclePlay, Inbox, Plug, Smartphone, WifiOff, Activity, Baby, Beef, Boxes, Download, Droplets, Fence, FileBarChart2, Gift, GitFork, Home, MapPin, Package, PawPrint, Plus, Rocket, Send, SlidersHorizontal, Syringe, TrendingUp, Trophy, Users, Wallet, Scissors, Share2, type LucideIcon } from "lucide-react";
+import { CirclePlay, Inbox, Plug, Smartphone, WifiOff, Activity, Baby, Beef, Boxes, Download, Droplets, Fence, FileBarChart2, Gift, GitFork, Home, MapPin, Package, PawPrint, Plus, Rocket, Send, SlidersHorizontal, Syringe, TrendingUp, Trophy, Users, Wallet, Scissors, Share2, UserRound, type LucideIcon } from "lucide-react";
 import { puedeEscribir, puedeGestionar, puedeVer, revisaNovedades } from "@/lib/permisos";
 import { reportesVisibles } from "@/lib/reportes/catalogo";
 import { areasSemaforo } from "@/lib/semaforos";
@@ -128,6 +128,7 @@ export function menuPrincipal(v: VisibilidadMenu): GrupoMenu[] {
 export function menuFinca(v: VisibilidadMenu): EntradaMenu[] {
   return [
     ...(v.datosFinca ? [{ href: "/mas/finca", etiqueta: "Datos de la finca", Icono: MapPin }] : []),
+    { href: "/mas/datos", etiqueta: "Mis datos", Icono: UserRound },
     { href: "/mas/ajustes", etiqueta: "Ajustes de la finca", Icono: SlidersHorizontal },
     ...(v.equipo ? [{ href: "/mas/miembros", etiqueta: "Equipo", Icono: Users }] : []),
     ...(v.datosFinca ? [{ href: "/mas/federacion", etiqueta: "Registro con FEDEANCO", Icono: Share2 }] : []),

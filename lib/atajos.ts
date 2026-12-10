@@ -1,7 +1,7 @@
 import {
   Activity, ArrowRightLeft, Baby, Banknote, BarChart3, Beef, CalendarClock, ClipboardCheck, Droplets, FileText, FlaskConical, GitFork, HeartPulse, Download, FileSpreadsheet, Home, KeyRound, Layers, MapPin,
   Microscope, Package, PawPrint, Plus, Rocket, Scale, Shuffle, SlidersHorizontal, Snowflake, Syringe, Trophy, Truck, UserPlus, Users, Wallet, Wrench, Fence, Sheet, type LucideIcon,
-  HardHat, Gift, Inbox, Boxes, Utensils, Wheat, FileBarChart2, TrendingUp, Send, Plug, CirclePlay, Scissors, FileArchive, WifiOff, Smartphone, Share2,
+  HardHat, Gift, Inbox, Boxes, Utensils, Wheat, FileBarChart2, TrendingUp, Send, Plug, CirclePlay, Scissors, FileArchive, WifiOff, Smartphone, Share2, UserRound,
 } from "lucide-react";
 import { puedeEscribir, puedeGestionar, puedeVer } from "@/lib/permisos";
 import { visibilidadMenu, type VisibilidadMenu } from "@/lib/menu";
@@ -147,6 +147,7 @@ export const ATAJOS: Atajo[] = [
   { grupo: "Cuenta", tipo: "ir", titulo: "Referidos", detalle: "Tu enlace: 5 % del plan de quien refieras durante 6 meses", href: "/mas/referidos", Icono: Gift, clave: "referir invitar enlace comision ganar" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Equipo y pagos", detalle: "Quién tiene acceso, su contrato y lo que se les paga", href: "/mas/miembros", Icono: Users, menu: "equipo" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Datos de la finca", detalle: "Nombre, ubicación y umbral de endogamia", href: "/mas/finca", Icono: MapPin, gestion: true },
+  { grupo: "Cuenta", tipo: "ir", titulo: "Mis datos", detalle: "Tu nombre, celular, dirección y profesión", href: "/mas/datos", Icono: UserRound, clave: "perfil cuenta personal celular telefono direccion profesion nombre datos personales" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Ajustes de la finca", detalle: "Tiempos, límites y criterios con los que avisa la finca", href: "/mas/ajustes", Icono: SlidersHorizontal, clave: "umbrales gestacion gdp celulas somaticas pediluvio nomina configuracion" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Mi plan", detalle: "Tu plan y cómo mejorarlo", href: "/mas/plan", Icono: Rocket, propietario: true, clave: "mejorar plan precio" },
   { grupo: "Cuenta", tipo: "registrar", titulo: "Agregar otra finca", detalle: "Una finca más en tu cuenta", href: "/onboarding", Icono: Plus, menu: "agregarFinca" },

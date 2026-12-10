@@ -26,8 +26,11 @@ export type FincaEditable = {
   logo_path: string | null;
 };
 
-/** Crear una finca (al registrarse o al agregar otra) o corregir los datos de la finca activa. */
-export function FormFinca({ finca, especiesEnUso = [] }: { finca?: FincaEditable; especiesEnUso?: Especie[] }) {
+/**
+ * Crear una finca (al registrarse o al agregar otra) o corregir los datos de la finca activa. Con `siguiente` (una ruta interna) se vuelve allí al guardar
+ * en vez de a «Más»: el recorrido de afiliación revisa así los datos de la finca que FEDEANCO ya tenía.
+ */
+export function FormFinca({ finca, especiesEnUso = [], siguiente }: { finca?: FincaEditable; especiesEnUso?: Especie[]; siguiente?: string }) {
   const editando = Boolean(finca);
   const [estado, enviar, pendiente] = useActionState(editando ? editarFinca : crearFinca, undefined);
   const [, iniciar] = useTransition();
@@ -49,6 +52,7 @@ export function FormFinca({ finca, especiesEnUso = [] }: { finca?: FincaEditable
 
   return (
     <form onSubmit={alEnviar} className="space-y-5">
+      {siguiente ? <input type="hidden" name="siguiente" value={siguiente} /> : null}
       <Campo etiqueta="Nombre de la finca">
         {(id) => <input id={id} name="nombre" defaultValue={finca?.nombre} required minLength={2} maxLength={120} autoComplete="off" className={CLASE_INPUT} placeholder="Ej. El Mirador" />}
       </Campo>
@@ -141,8 +145,8 @@ export function FormFinca({ finca, especiesEnUso = [] }: { finca?: FincaEditable
           {editando ? "Guardar cambios" : "Crear finca"}
         </Boton>
         {editando ? (
-          <Link href="/mas" className={clasesBoton("fantasma")}>
-            Cancelar
+          <Link href={siguiente ?? "/mas"} className={clasesBoton("fantasma")}>
+            {siguiente ? "Omitir por ahora" : "Cancelar"}
           </Link>
         ) : null}
       </div>

@@ -21,6 +21,7 @@ export type Database = {
           comprobante_path: string | null
           correo_verificado_en: string | null
           created_at: string
+          datos_verificados_en: string | null
           estado: string
           finca_id: string | null
           id: string
@@ -36,6 +37,7 @@ export type Database = {
           comprobante_path?: string | null
           correo_verificado_en?: string | null
           created_at?: string
+          datos_verificados_en?: string | null
           estado?: string
           finca_id?: string | null
           id?: string
@@ -50,6 +52,7 @@ export type Database = {
           comprobante_path?: string | null
           correo_verificado_en?: string | null
           created_at?: string
+          datos_verificados_en?: string | null
           estado?: string
           finca_id?: string | null
           id?: string
@@ -4871,6 +4874,10 @@ export type Database = {
       perfiles: {
         Row: {
           codigo_referido: string | null
+          departamento: string | null
+          direccion: string | null
+          municipio: string | null
+          profesion: string | null
           created_at: string
           exenta_vigencia: boolean
           finca_activa_id: string | null
@@ -4884,6 +4891,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           codigo_referido?: string | null
+          departamento?: string | null
+          direccion?: string | null
+          municipio?: string | null
+          profesion?: string | null
           created_at?: string
           exenta_vigencia?: boolean
           finca_activa_id?: string | null
@@ -4896,6 +4907,10 @@ export type Database = {
         }
         Update: {
           codigo_referido?: string | null
+          departamento?: string | null
+          direccion?: string | null
+          municipio?: string | null
+          profesion?: string | null
           created_at?: string
           exenta_vigencia?: boolean
           finca_activa_id?: string | null
@@ -8612,7 +8627,8 @@ export type Database = {
       }
       admin_tarifas_fincas: { Args: never; Returns: { finca_id: string; tarifa: string }[] }
       confirmar_correo_afiliado: { Args: never; Returns: string }
-      enviar_comprobante_afiliacion: { Args: { p_finca: string; p_ruta: string }; Returns: undefined }
+      enviar_comprobante_afiliacion: { Args: { p_ruta: string }; Returns: undefined }
+      datos_afiliado_federacion: { Args: never; Returns: Json }
       admin_listar_afiliaciones: {
         Args: never
         Returns: {

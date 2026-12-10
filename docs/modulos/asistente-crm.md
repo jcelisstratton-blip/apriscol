@@ -53,7 +53,7 @@ Límite conocido (aceptado por ahora): el celular que la persona escribe (en el 
 - **Ficha** (`/admin/asistente/[id]`, `admin_bot_contacto` en un solo jsonb; vista en `components/FichaContactoBotVista.tsx`): datos, cupo dicho en palabras, constancia del aviso, cuenta vinculada con sus fincas (enlace a la ficha de la finca), **estado como tarjetas** (`admin_bot_cambiar_estado`), **vincular / cambiar / quitar la cuenta** en una hoja (`admin_bot_vincular`; quitar solo si el contacto tiene celular), **notas** (`admin_bot_agregar_nota`) y la **conversación** (`admin_bot_mensajes`, por tramos, de la más reciente a la más antigua, con la marca «Empezó la conversación»).
 - Todas las funciones `admin_bot_*` validan `private.exigir_admin_plataforma()`.
 
-## «Mi celular» de la cuenta (`/mas/celular`, fila «Mi celular» en «Mi cuenta» de Más)
+## «Mi celular» de la cuenta (ahora dentro de «Mis datos», `/mas/datos`, en «Mi finca» del menú; `/mas/celular` redirige allí)
 
 Antes ninguna pantalla llenaba `perfiles.telefono` (existía la columna, vacía en todas las cuentas). Ahora la persona escribe su celular; se guarda
 normalizado (`normalizarCelular`) y vacío lo borra. Lo usan el cruce del asistente y los recordatorios de pago del superadmin (`admin_cobranza` ya lo mostraba).

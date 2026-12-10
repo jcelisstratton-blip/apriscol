@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, FileText, KeyRound, LogOut, MapPin, ShieldCheck, Smartphone, type LucideIcon } from "lucide-react";
+import { ChevronRight, FileText, KeyRound, LogOut, MapPin, ShieldCheck, type LucideIcon } from "lucide-react";
 import { Encabezado } from "@/components/Encabezado";
 import { AvisoGuardado } from "@/components/AvisoGuardado";
 import { FincaSelector } from "@/components/FincaSelector";
@@ -105,7 +105,6 @@ export default async function PaginaMas({ searchParams }: { searchParams: Promis
         <Tarjeta titulo="Mi cuenta">
           <div className="divide-y divide-arena">
             {admin ? <Fila href="/admin" Icono={ShieldCheck} texto="Panel superadmin" ocre /> : null}
-            <Fila href="/mas/celular" Icono={Smartphone} texto="Mi celular" />
             <Fila href="/cambiar-clave" Icono={KeyRound} texto="Cambiar contraseña" />
             <Fila href="/terminos" Icono={FileText} texto="Términos y privacidad" />
             <form action={cerrarSesion}>
