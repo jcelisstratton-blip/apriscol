@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sprout, Wheat, Crown, Landmark } from "lucide-react";
+import { Sprout, Wheat, Crown, Landmark, Handshake } from "lucide-react";
 import { PantallaAuth } from "@/components/PantallaAuth";
 import { RecuadroTarjetas, TarjetaOpcion } from "@/components/TarjetaOpcion";
 import { escena } from "@/lib/escenas";
@@ -37,6 +37,9 @@ export default function PaginaElegirPlan() {
             />
           ))}
         </div>
+      </RecuadroTarjetas>
+      <RecuadroTarjetas compacto>
+        <TarjetaOpcion tamano="normal" escena={escena(Handshake, "arcilla")} titulo="Afiliarme a FEDEANCO" detalle="Si eres afiliado a la federación, paga tu afiliación y trae tus animales." href="/onboarding/afiliarme" />
       </RecuadroTarjetas>
     </PantallaAuth>
   );
