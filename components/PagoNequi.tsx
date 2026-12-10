@@ -17,7 +17,7 @@ export function PagoNequi({ titulo, monto, pesos, nequi, referencia }: { titulo:
               <Smartphone className="mt-0.5 size-5 shrink-0 text-musgo" strokeWidth={1.75} aria-hidden="true" />
               <div className="min-w-0">
                 <p className="font-display text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{nequi.numero}</p>
-                <p className="text-sm text-humo [overflow-wrap:anywhere]">Nequi · a nombre de {nequi.titular}</p>
+                <p className="text-sm text-humo [overflow-wrap:anywhere]">Nequi{nequi.titular ? ` · a nombre de ${nequi.titular}` : ""}</p>
               </div>
             </div>
             <p className="text-[0.9375rem]">
