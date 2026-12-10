@@ -35,7 +35,7 @@ export async function iniciarSesion(_: EstadoAuth, form: FormData): Promise<Esta
 }
 
 /** Freno a quien prueba correos de afiliados: pocos registros «soy afiliado» por hora y por dirección (en memoria por instancia, como el del chat). */
-export const MAX_REGISTROS_AFILIADO_HORA = 8;
+const MAX_REGISTROS_AFILIADO_HORA = 8;
 const limiteAfiliados = crearLimiteMensajes(MAX_REGISTROS_AFILIADO_HORA);
 
 export async function registrarse(_: EstadoAuth, form: FormData): Promise<EstadoAuth> {
