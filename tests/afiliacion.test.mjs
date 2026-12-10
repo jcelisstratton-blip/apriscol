@@ -163,3 +163,11 @@ test("cuentas anteriores: se vinculan con documento + microchip y la base lo exi
     assert.match(t, /FormVincularFederacion/);
   }
 });
+
+test("las funciones viejas de la afiliación se quitaron y nada las llama", () => {
+  const sql = leer("supabase/migrations/20261210044548_quitar_funciones_afiliacion_viejas.sql");
+  assert.match(sql, /drop function if exists public\.enviar_comprobante_afiliacion\(uuid, text\)/);
+  assert.match(sql, /drop function if exists private\.prefijos_del_tercero\(uuid\)/);
+  assert.ok(!leer("supabase/migrations/20261210044535_aprobar_afiliacion_usa_prefijos_del_afiliado.sql").includes("prefijos_del_tercero"));
+  assert.ok(!leer("app/onboarding/afiliacion/actions.ts").includes("p_finca"), "el comprobante ya no se liga a una finca");
+});

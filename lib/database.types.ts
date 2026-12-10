@@ -2821,8 +2821,8 @@ export type Database = {
           plan: string
           plan_vence_en: string | null
           prefijo: string | null
-          tarifa: string
           proposito: Database["public"]["Enums"]["vocacion_animal"]
+          tarifa: string
           umbral_endogamia: number
           updated_at: string
           vereda: string | null
@@ -2850,8 +2850,8 @@ export type Database = {
           plan?: string
           plan_vence_en?: string | null
           prefijo?: string | null
-          tarifa?: string
           proposito?: Database["public"]["Enums"]["vocacion_animal"]
+          tarifa?: string
           umbral_endogamia?: number
           updated_at?: string
           vereda?: string | null
@@ -2878,8 +2878,8 @@ export type Database = {
           plan?: string
           plan_vence_en?: string | null
           prefijo?: string | null
-          tarifa?: string
           proposito?: Database["public"]["Enums"]["vocacion_animal"]
+          tarifa?: string
           umbral_endogamia?: number
           updated_at?: string
           vereda?: string | null
@@ -4877,16 +4877,16 @@ export type Database = {
       perfiles: {
         Row: {
           codigo_referido: string | null
+          created_at: string
           departamento: string | null
           direccion: string | null
-          municipio: string | null
-          profesion: string | null
-          created_at: string
           exenta_vigencia: boolean
           finca_activa_id: string | null
           id: string
           libro_resuelto_en: string | null
+          municipio: string | null
           nombre: string | null
+          profesion: string | null
           referido_por: string | null
           telefono: string | null
           updated_at: string
@@ -4895,16 +4895,16 @@ export type Database = {
         ComputedFields: never
         Insert: {
           codigo_referido?: string | null
+          created_at?: string
           departamento?: string | null
           direccion?: string | null
-          municipio?: string | null
-          profesion?: string | null
-          created_at?: string
           exenta_vigencia?: boolean
           finca_activa_id?: string | null
           id: string
           libro_resuelto_en?: string | null
+          municipio?: string | null
           nombre?: string | null
+          profesion?: string | null
           referido_por?: string | null
           telefono?: string | null
           updated_at?: string
@@ -4912,16 +4912,16 @@ export type Database = {
         }
         Update: {
           codigo_referido?: string | null
+          created_at?: string
           departamento?: string | null
           direccion?: string | null
-          municipio?: string | null
-          profesion?: string | null
-          created_at?: string
           exenta_vigencia?: boolean
           finca_activa_id?: string | null
           id?: string
           libro_resuelto_en?: string | null
+          municipio?: string | null
           nombre?: string | null
+          profesion?: string | null
           referido_por?: string | null
           telefono?: string | null
           updated_at?: string
@@ -6525,6 +6525,36 @@ export type Database = {
           },
         ]
       }
+      vinculos_federacion: {
+        Row: {
+          tercero_id: string
+          titular_id: string
+          user_id: string
+          verificado_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          tercero_id: string
+          titular_id: string
+          user_id: string
+          verificado_en?: string
+        }
+        Update: {
+          tercero_id?: string
+          titular_id?: string
+          user_id?: string
+          verificado_en?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vinculos_federacion_tercero_id_fkey"
+            columns: ["tercero_id"]
+            isOneToOne: false
+            referencedRelation: "terceros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       visitas_registro_federacion: {
         Row: {
           created_at: string
@@ -7753,6 +7783,10 @@ export type Database = {
         Args: { p_motivo: string; p_pago: string }
         Returns: undefined
       }
+      admin_aprobar_afiliacion: {
+        Args: { p_id: string; p_monto_cop?: number; p_referencia?: string }
+        Returns: string
+      }
       admin_asignar_plan_finca: {
         Args: { p_finca: string; p_plan: string }
         Returns: number
@@ -7857,6 +7891,22 @@ export type Database = {
       admin_guardar_notificaciones: {
         Args: { p_datos: Json; p_finca: string; p_user: string }
         Returns: undefined
+      }
+      admin_listar_afiliaciones: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          aprobada_en: string
+          comprobante_path: string
+          correo: string
+          estado: string
+          finca_id: string
+          finca_nombre: string
+          id: string
+          pago_enviado_en: string
+          plan: string
+          tarifa: string
+          tercero_nombre: string
+        }[]
       }
       admin_listar_auditoria: {
         Args: { p_cantidad?: number; p_desde?: number }
@@ -7981,6 +8031,10 @@ export type Database = {
         Args: { p_email: string }
         Returns: boolean
       }
+      admin_rechazar_afiliacion: {
+        Args: { p_id: string; p_motivo: string }
+        Returns: undefined
+      }
       admin_resumen: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_revertir_importacion: {
         Args: { p_solicitud: string }
@@ -7999,6 +8053,13 @@ export type Database = {
           periodo: string
           plan_actual: string
           plan_nuevo: string
+        }[]
+      }
+      admin_tarifas_fincas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          finca_id: string
+          tarifa: string
         }[]
       }
       admin_vigencias: {
@@ -8165,6 +8226,10 @@ export type Database = {
         Args: { p_generaciones?: number; p_libro: string }
         Returns: number
       }
+      confirmar_correo_afiliado: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       corregir_crias: {
         Args: { p_crias: Json; p_finca: string; p_parto: string }
         Returns: number
@@ -8289,6 +8354,10 @@ export type Database = {
           rubro: string
         }[]
       }
+      datos_afiliado_federacion: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       definir_cobertura: {
         Args: { p_animales: string[]; p_cobertura: string; p_finca: string }
         Returns: number
@@ -8378,6 +8447,10 @@ export type Database = {
           hembra_id: string
           sobre_umbral: boolean
         }[]
+      }
+      enviar_comprobante_afiliacion: {
+        Args: { p_ruta: string }
+        Returns: undefined
       }
       equipo_notificaciones: {
         Args: { p_finca: string }
@@ -8631,29 +8704,6 @@ export type Database = {
         }
         Returns: undefined
       }
-      admin_tarifas_fincas: { Args: never; Returns: { finca_id: string; tarifa: string }[] }
-      confirmar_correo_afiliado: { Args: never; Returns: string }
-      enviar_comprobante_afiliacion: { Args: { p_ruta: string }; Returns: undefined }
-      datos_afiliado_federacion: { Args: never; Returns: Json }
-      vincular_datos_federacion: { Args: { p_chip: string; p_documento: string; p_finca: string }; Returns: Json }
-      admin_listar_afiliaciones: {
-        Args: never
-        Returns: {
-          aprobada_en: string
-          comprobante_path: string
-          correo: string
-          estado: string
-          finca_id: string
-          finca_nombre: string
-          id: string
-          pago_enviado_en: string
-          plan: string
-          tarifa: string
-          tercero_nombre: string
-        }[]
-      }
-      admin_aprobar_afiliacion: { Args: { p_id: string; p_monto_cop?: number; p_referencia?: string }; Returns: string }
-      admin_rechazar_afiliacion: { Args: { p_id: string; p_motivo: string }; Returns: undefined }
       marcar_tarifa_afiliado: { Args: { p_finca: string }; Returns: boolean }
       mis_referidos: {
         Args: Record<PropertyKey, never>
@@ -8905,6 +8955,10 @@ export type Database = {
           nombre: string
           tarjeta_profesional: string
         }[]
+      }
+      vincular_datos_federacion: {
+        Args: { p_chip: string; p_documento: string; p_finca: string }
+        Returns: Json
       }
     }
     Enums: {
