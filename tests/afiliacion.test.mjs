@@ -146,4 +146,5 @@ test("los prefijos del afiliado salen sin repetir: el asignado y los tres que pi
   const form = leer("components/FormFinca.tsx");
   assert.ok(form.includes('nombre="prefijo"') && form.includes("Selector"));
   assert.ok(leer("app/onboarding/actions.ts").includes('form.has("prefijo")'), "solo los afiliados (que ven el campo) lo cambian");
+  assert.ok(leer("app/onboarding/actions.ts").includes('rpc("datos_afiliado_federacion")'), "el prefijo tiene que ser uno de los del propio afiliado");
 });
