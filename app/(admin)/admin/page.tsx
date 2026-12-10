@@ -28,6 +28,8 @@ export default async function PanelGlobal() {
   // Una finca por activar que ya avisó el pago aparece también como solicitud: se cuenta una sola vez.
   const idsPorActivar = new Set((porActivar ?? []).map((f) => f.finca_id));
   const pendientesPlan = (porActivar ?? []).length + (solicitudes ?? []).filter((s) => !idsPorActivar.has(s.finca_id)).length;
+  const { data: afiliaciones } = await supabase.rpc("admin_listar_afiliaciones");
+  const porRevisarAfiliacion = (afiliaciones ?? []).filter((a) => a.estado === "pago_enviado").length;
   const enFincas = r.libro_total > 0 ? Math.round((r.libro_en_fincas / r.libro_total) * 100) : 0;
 
   const tiles: { etiqueta: string; valor: string; detalle?: string; href?: string }[] = [
@@ -38,6 +40,7 @@ export default async function PanelGlobal() {
     { etiqueta: "Libro genealógico", valor: num(r.libro_total), detalle: `${num(r.libro_en_fincas)} ya en fincas · ${enFincas} %` },
     { etiqueta: "Importaciones", valor: num(r.importaciones), href: "/admin/importaciones" },
     { etiqueta: "Solicitudes de plan", valor: num(pendientesPlan), detalle: pendientesPlan === 1 ? "pendiente de activar" : "pendientes de activar", href: "/admin/planes" },
+    { etiqueta: "Afiliaciones FEDEANCO", valor: num(porRevisarAfiliacion), detalle: porRevisarAfiliacion === 1 ? "comprobante por revisar" : "comprobantes por revisar", href: "/admin/afiliaciones" },
   ];
 
   return (

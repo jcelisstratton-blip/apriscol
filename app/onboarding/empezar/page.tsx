@@ -18,7 +18,8 @@ export const metadata: Metadata = { title: "¿Cómo quieres empezar?" };
 export default async function PaginaEmpezar() {
   const { finca, rol, perfil, vigencia } = await obtenerContexto();
   if (!puedeGestionar(rol) || vigencia === "pendiente" || vigencia === "bloqueada") redirect("/");
-  const siguiente = perfil?.libro_resuelto_en ? "/" : "/onboarding/animales";
+  // La afiliación a FEDEANCO (si la hay) decide si falta pagar o ya se pueden traer los animales; sin afiliación, esa pantalla manda a Hoy.
+  const siguiente = perfil?.libro_resuelto_en ? "/" : "/onboarding/afiliacion";
 
   return (
     <PantallaAuth titulo="¿Cómo quieres empezar?" subtitulo={`Tu finca «${finca.nombre}» ya está creada. Elige cómo llenarla: puedes cambiar de idea cuando quieras desde Hato → Migrar mi finca.`}>

@@ -18,7 +18,14 @@ export async function GET(request: NextRequest) {
   } else if (code) {
     ({ error } = await supabase.auth.exchangeCodeForSession(code));
   }
-  if (!error) return NextResponse.redirect(new URL(next, origin));
+  if (!error) {
+    // Correo verificado: si la cuenta pidió la afiliación a FEDEANCO, pasa a «correo verificado» y sigue al pago. Cualquier otro caso no cambia nada.
+    if (tipo !== "recovery") {
+      const { data: afiliacion } = await supabase.rpc("confirmar_correo_afiliado");
+      if (afiliacion === "correo_verificado") return NextResponse.redirect(new URL("/onboarding/afiliacion", origin));
+    }
+    return NextResponse.redirect(new URL(next, origin));
+  }
   const destino = next === "/cambiar-clave" ? "/recuperar?error=enlace" : "/login?error=enlace";
   return NextResponse.redirect(new URL(destino, origin));
 }

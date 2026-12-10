@@ -8,6 +8,8 @@ import { destinoSeguro } from "@/lib/redireccion";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
 import { obtenerUsuario } from "@/lib/contexto";
 import { codigoValido } from "@/lib/referidos";
+import { headers } from "next/headers";
+import { crearLimiteMensajes, ipDe } from "@/lib/asistente/limite";
 
 export type EstadoAuth = { error?: string; aviso?: string } | undefined;
 
@@ -32,6 +34,10 @@ export async function iniciarSesion(_: EstadoAuth, form: FormData): Promise<Esta
   redirect(destinoSeguro(form.get("next")));
 }
 
+/** Freno a quien prueba correos de afiliados: pocos registros «soy afiliado» por hora y por dirección (en memoria por instancia, como el del chat). */
+export const MAX_REGISTROS_AFILIADO_HORA = 8;
+const limiteAfiliados = crearLimiteMensajes(MAX_REGISTROS_AFILIADO_HORA);
+
 export async function registrarse(_: EstadoAuth, form: FormData): Promise<EstadoAuth> {
   const datos = esquemaRegistro.safeParse({
     nombre: form.get("nombre"),
@@ -41,19 +47,28 @@ export async function registrarse(_: EstadoAuth, form: FormData): Promise<Estado
   if (!datos.success) return { error: datos.error.issues[0]?.message };
 
   const next = destinoSeguro(form.get("next"));
+  // «Soy afiliado a FEDEANCO»: la base compara el correo con el de los afiliados al crear la cuenta, sin decir nunca si coincide. La respuesta es la misma.
+  const afiliado = form.get("afiliado") === "si";
+  if (afiliado && !limiteAfiliados.permitir(ipDe(await headers()))) {
+    return { error: "Demasiados intentos desde esta conexión. Espera un rato e inténtalo de nuevo." };
+  }
   const supabase = await crearClienteServidor();
   const { data, error } = await supabase.auth.signUp({
     email: datos.data.email,
     password: datos.data.password,
     options: {
       // `ref`: el código de quien lo invitó con su enlace; la base lo convierte en referido (un código que no existe no cuenta).
-      data: { nombre: datos.data.nombre, ref: codigoValido(form.get("ref")) },
+      data: { nombre: datos.data.nombre, ref: codigoValido(form.get("ref")), ...(afiliado ? { afiliado: "true" } : {}) },
       emailRedirectTo: `${await urlDelSitio()}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
   });
   if (error) return { error: mensajeAmigable(error.message) };
   if (data.session) redirect(next);
-  return { aviso: "Te enviamos un correo para confirmar tu cuenta. Ábrelo desde este mismo teléfono y vuelve aquí." };
+  return {
+    aviso: afiliado
+      ? "Te enviamos un correo para confirmar tu cuenta. Ábrelo desde este mismo teléfono: al confirmarlo seguimos con tu afiliación."
+      : "Te enviamos un correo para confirmar tu cuenta. Ábrelo desde este mismo teléfono y vuelve aquí.",
+  };
 }
 
 export async function cerrarSesion() {

@@ -82,8 +82,7 @@ export function FormTraerAnimales({ alFinalizar }: { alFinalizar: () => Promise<
         {r && r.encontrado && r.importados > 0 ? (
           <Aviso tipo="exito">
             Listo: trajimos {r.importados} {r.importados === 1 ? "animal" : "animales"} a tu finca. Si tienes más a nombre de otro documento (una empresa, por
-            ejemplo), escríbelo y vuelve a traer; si no, continúa. Tu finca queda con la tarifa de afiliado a FEDEANCO: el plan Hacienda completo por {usd(PRECIO_AFILIADO_FEDEANCO)} al
-            mes, que activas desde Más → Plan.
+            ejemplo), escríbelo y vuelve a traer; si no, continúa. Tu plan Hacienda con la tarifa de afiliado ({usd(PRECIO_AFILIADO_FEDEANCO)} al mes) ya está activo.
           </Aviso>
         ) : null}
 

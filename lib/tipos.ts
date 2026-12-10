@@ -345,6 +345,32 @@ export type ResultadoFeria =
 
 /** Solicitud del criador para registrar un animal con una federación (FEDEANCO). Se comparte solo al quedar `aprobado`; la aprobación es definitiva. */
 export type EstadoSolicitudFederacion = "solicitado" | "en_visita" | "con_observaciones" | "aprobado";
+/** Lo que la propia cuenta puede leer de su afiliación a FEDEANCO (sin el tercero ni la ruta del comprobante). Ver `lib/afiliacion.ts`. */
+export type AfiliacionFederacion = {
+  id: string;
+  user_id: string;
+  finca_id: string | null;
+  estado: "correo_pendiente" | "correo_verificado" | "pago_enviado" | "aprobada";
+  motivo_rechazo: string | null;
+  correo_verificado_en: string | null;
+  pago_enviado_en: string | null;
+  aprobada_en: string | null;
+  created_at: string;
+};
+export type FilaAfiliacionAdmin = {
+  id: string;
+  estado: "pago_enviado" | "aprobada";
+  finca_id: string | null;
+  finca_nombre: string | null;
+  correo: string;
+  tercero_nombre: string | null;
+  comprobante_path: string | null;
+  pago_enviado_en: string | null;
+  aprobada_en: string | null;
+  plan: string | null;
+  tarifa: string | null;
+};
+
 export type SolicitudRegistroFederacion = {
   id: string;
   finca_id: string;
@@ -1628,6 +1654,7 @@ export type Database = {
       diagnosticos_gestacion: Tabla<DiagnosticoGestacion, "finca_id" | "hembra_id" | "resultado">;
       crias: Tabla<Cria, "finca_id" | "parto_id">;
       ferias: Tabla<Feria, "finca_id" | "nombre" | "fecha_inicio">;
+      afiliaciones_federacion: Tabla<AfiliacionFederacion, "user_id">;
       solicitudes_registro_federacion: Tabla<SolicitudRegistroFederacion, "finca_id" | "animal_id">;
       visitas_registro_federacion: Tabla<VisitaRegistroFederacion, "finca_id" | "solicitud_id" | "resultado">;
       esquilas: Tabla<Esquila, "finca_id" | "fecha">;
@@ -1833,6 +1860,11 @@ export type Database = {
         Returns: { linea: LineaVenta; total: number; por_cobrar: number; vencido: number; movimientos: number }[];
       };
       marcar_tarifa_afiliado: { Args: { p_finca: string }; Returns: boolean };
+      confirmar_correo_afiliado: { Args: Record<string, never>; Returns: string | null };
+      enviar_comprobante_afiliacion: { Args: { p_finca: string; p_ruta: string }; Returns: undefined };
+      admin_listar_afiliaciones: { Args: Record<string, never>; Returns: FilaAfiliacionAdmin[] };
+      admin_aprobar_afiliacion: { Args: { p_id: string; p_monto_cop?: number | null; p_referencia?: string | null }; Returns: string };
+      admin_rechazar_afiliacion: { Args: { p_id: string; p_motivo: string }; Returns: undefined };
       admin_tarifas_fincas: { Args: Record<string, never>; Returns: { finca_id: string; tarifa: string }[] };
       marcar_cobro_venta: { Args: { p_finca: string; p_origen: OrigenVenta; p_id: string; p_fecha: string | null }; Returns: undefined };
       recordar_precio_producto: { Args: { p_finca: string; p_producto: string; p_precio: number }; Returns: undefined };
