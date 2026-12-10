@@ -8,7 +8,7 @@ import { Campo, CLASE_INPUT } from "@/components/Campo";
 import { CamposUbicacion } from "@/components/CamposUbicacion";
 import { guardarMisDatos } from "@/app/(app)/mas/datos/actions";
 
-export type DatosPersonales = { nombre: string; telefono: string; direccion: string; departamento: string; municipio: string; profesion: string };
+export type DatosPersonales = { nombre: string; telefono: string; direccion: string; departamento: string; municipio: string; profesion: string; url: string };
 
 /**
  * Los datos personales de la cuenta. Se envía con `onSubmit` para no borrar lo escrito si hay un error. `destino` es adónde se va al guardar
@@ -44,6 +44,9 @@ export function FormMisDatos({ inicial, destino = "/mas?guardado=1", omitir }: {
       <CamposUbicacion departamentoInicial={inicial.departamento} municipioInicial={inicial.municipio} />
       <Campo etiqueta="Profesión u oficio" ayuda="Opcional.">
         {(id) => <input id={id} name="profesion" defaultValue={inicial.profesion} maxLength={80} autoComplete="organization-title" className={CLASE_INPUT} />}
+      </Campo>
+      <Campo etiqueta="Página web o red social" ayuda="Opcional. Con https://, por ejemplo https://mifinca.co.">
+        {(id) => <input id={id} name="url" type="url" inputMode="url" defaultValue={inicial.url} maxLength={200} autoComplete="url" className={CLASE_INPUT} placeholder="https://" />}
       </Campo>
       {error ? <Aviso tipo="error">{error}</Aviso> : null}
       <div className="space-y-2">

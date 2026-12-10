@@ -126,3 +126,15 @@ test("los nombres reales de la federación se reconocen en las listas de la app 
   assert.equal(d, "Boyacá");
   assert.equal(igualarNombre(municipiosDe(d), "EL COCUY"), "El Cocuy");
 });
+
+test("«Mis datos» muestra lo informativo de la federación, «Datos de la finca» lista los prefijos y la moneda ya no se pregunta", () => {
+  const sql = leer("supabase/migrations/20261210034021_mis_datos_url_y_datos_federacion_completos.sql");
+  for (const campo of ["'documento_tipo'", "'documento'", "'correo'", "'url'", "'fecha_ingreso'"]) assert.ok(sql.includes(campo), campo);
+  assert.ok(sql.includes("search_path = ''"));
+  const datos = leer("app/(app)/mas/datos/page.tsx");
+  for (const t of ["Tipo de identificación", "Número de identificación", "Correo", "Fecha de ingreso a la federación"]) assert.ok(datos.includes(t), t);
+  assert.ok(leer("app/(app)/mas/finca/page.tsx").includes("Tus prefijos en FEDEANCO"));
+  const form = leer("components/FormFinca.tsx");
+  assert.ok(form.includes("Nombre de la finca o criadero") && form.includes("Vereda o dirección"));
+  assert.ok(!form.includes('etiqueta="Moneda"') && form.includes('name="moneda"'), "la moneda se conserva pero no se pregunta");
+});

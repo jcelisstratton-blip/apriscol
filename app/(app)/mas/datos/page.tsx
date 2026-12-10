@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { AyudaModulo } from "@/components/AyudaModulo";
+import { DatosSoloLectura } from "@/components/DatosSoloLectura";
 import { Encabezado } from "@/components/Encabezado";
 import { FormMisDatos } from "@/components/FormMisDatos";
 import { Tarjeta } from "@/components/Tarjeta";
@@ -12,6 +13,8 @@ import { aplicarDatosFederacion } from "@/lib/datos-federacion";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Mis datos" };
+
+const fechaLarga = (f: string | null | undefined) => (f ? new Date(`${f.slice(0, 10)}T12:00:00`).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" }) : null);
 
 /** Los datos personales de la cuenta (no de la finca): nombre, celular, dirección, ubicación y profesión. */
 export default async function PaginaMisDatos() {
@@ -28,6 +31,20 @@ export default async function PaginaMisDatos() {
       <Encabezado titulo="Mis datos" subtitulo="Tus datos personales, no los de la finca" />
       <AyudaModulo ayuda={AYUDA_PANTALLA["/mas/datos"]} />
       <div className="lg:max-w-xl">
+        {federacion.datos ? (
+          <div className="mb-4">
+            <DatosSoloLectura
+              titulo="Tus datos en FEDEANCO"
+              filas={[
+                { etiqueta: "Tipo de identificación", valor: federacion.datos.persona.documento_tipo },
+                { etiqueta: "Número de identificación", valor: federacion.datos.persona.documento },
+                { etiqueta: "Correo", valor: federacion.datos.persona.correo },
+                { etiqueta: "Fecha de ingreso a la federación", valor: fechaLarga(federacion.datos.persona.fecha_ingreso) },
+              ]}
+              nota="Estos datos los maneja la federación: aquí solo se muestran. Si alguno está mal, pídele a FEDEANCO que lo corrija."
+            />
+          </div>
+        ) : null}
         <Tarjeta>
           <FormMisDatos
             inicial={{
@@ -37,6 +54,7 @@ export default async function PaginaMisDatos() {
               departamento: p.departamento ?? "",
               municipio: p.municipio ?? "",
               profesion: p.profesion ?? "",
+              url: p.url ?? "",
             }}
           />
         </Tarjeta>

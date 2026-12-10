@@ -177,6 +177,8 @@ export type Perfil = {
   departamento: string | null;
   municipio: string | null;
   profesion: string | null;
+  /** Dirección web, opcional. */
+  url: string | null;
   finca_activa_id: string | null;
   libro_resuelto_en: string | null;
   /** Su código de referidos y, si llegó por el enlace de alguien, quién lo refirió. */
@@ -366,7 +368,11 @@ export type AfiliacionFederacion = {
 };
 /** Lo que FEDEANCO tiene de la persona y de sus criaderos (`datos_afiliado_federacion`); el criadero del libro genealógico va primero. */
 export type DatosAfiliadoFederacion = {
-  persona: { nombre?: string | null; telefonos?: string | null; direccion?: string | null; profesion?: string | null; departamento?: string | null; municipio?: string | null };
+  persona: {
+    nombre?: string | null; telefonos?: string | null; direccion?: string | null; profesion?: string | null; departamento?: string | null; municipio?: string | null;
+    /** Solo informativos (no se pueden cambiar): identificación, correo y fecha de ingreso a la federación. */
+    documento_tipo?: string | null; documento?: string | null; correo?: string | null; url?: string | null; fecha_ingreso?: string | null;
+  };
   prefijos: { prefijo: string | null; criadero: string | null; direccion: string | null; en_libro: boolean; departamento: string | null; municipio: string | null }[];
 };
 export type FilaAfiliacionAdmin = {

@@ -42,6 +42,7 @@ export default async function PaginaDatosAfiliado({ searchParams }: { searchPara
       departamento: perfil?.departamento || depto,
       municipio: perfil?.municipio || (depto ? igualarNombre(municipiosDe(depto), datos.persona.municipio) : ""),
       profesion: perfil?.profesion || datos.persona.profesion || "",
+      url: perfil?.url || (/^https?:\/\//i.test(datos.persona.url ?? "") ? (datos.persona.url ?? "") : ""),
     };
     return (
       <PantallaAuth titulo="Tus datos" subtitulo="Estos son los datos que FEDEANCO tiene de ti. Revísalos y corrige lo que haga falta; después los puedes cambiar en «Mis datos».">

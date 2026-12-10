@@ -16,6 +16,7 @@ const esquema = z.object({
   departamento: z.string().trim().max(60),
   municipio: z.string().trim().max(80),
   profesion: z.string().trim().max(80),
+  url: z.string().trim().max(200),
 });
 
 /**
@@ -24,8 +25,9 @@ const esquema = z.object({
  */
 export async function guardarMisDatos(form: FormData): Promise<ResultadoDatos> {
   const user = await obtenerUsuario();
-  const d = esquema.safeParse(Object.fromEntries(["nombre", "telefono", "direccion", "departamento", "municipio", "profesion"].map((k) => [k, String(form.get(k) ?? "")])));
+  const d = esquema.safeParse(Object.fromEntries(["nombre", "telefono", "direccion", "departamento", "municipio", "profesion", "url"].map((k) => [k, String(form.get(k) ?? "")])));
   if (!d.success) return { ok: false, error: "Revisa los datos: alguno es demasiado largo." };
+  if (d.data.url && !/^https?:\/\/\S+\.\S+$/i.test(d.data.url)) return { ok: false, error: "Escribe la dirección web completa, por ejemplo https://mifinca.co." };
   const celular = d.data.telefono ? normalizarCelular(d.data.telefono) : null;
   if (d.data.telefono && !celular) return { ok: false, error: "Escribe un celular válido, por ejemplo 300 123 4567. Si es de otro país, empieza con + y el indicativo." };
   const supabase = await crearClienteServidor();
@@ -38,6 +40,7 @@ export async function guardarMisDatos(form: FormData): Promise<ResultadoDatos> {
       departamento: d.data.departamento || null,
       municipio: d.data.municipio || null,
       profesion: d.data.profesion || null,
+      url: d.data.url || null,
     })
     .eq("id", user.id);
   if (error) return { ok: false, error: mensajeAmigable(error.message) };
