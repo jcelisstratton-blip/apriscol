@@ -7,6 +7,7 @@ import { MotorCampo } from "@/components/MotorCampo";
 import { ProveedorMoneda } from "@/components/ProveedorMoneda";
 import { esAdminPlataforma, obtenerContexto } from "@/lib/contexto";
 import { visibilidadMenu } from "@/lib/menu";
+import { crearClienteServidor } from "@/lib/supabase/server";
 
 /**
  * Celular: una columna con la barra inferior. Computador (desde `lg`): menú lateral fijo y contenido más ancho.
@@ -19,6 +20,12 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
   if (estado === "bloqueada") redirect("/plan-vencido");
   // Finca adicional que aún espera la confirmación de su pago: solo se ve cuánto cuesta y cómo pagar (/activar-finca).
   if (estado === "pendiente") redirect("/activar-finca");
+  // Afiliado con el pago aprobado que todavía no trajo sus animales (documento + microchip): ese es su siguiente paso. Quien ya lo resolvió u omitió no paga la consulta.
+  if (perfil && !perfil.libro_resuelto_en) {
+    const supabase = await crearClienteServidor();
+    const { data: afiliacion } = await supabase.from("afiliaciones_federacion").select("estado").eq("user_id", user.id).eq("estado", "aprobada").maybeSingle();
+    if (afiliacion) redirect("/onboarding/animales");
+  }
 
   return (
     <ProveedorMoneda moneda={finca.moneda}>

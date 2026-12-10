@@ -43,5 +43,7 @@ export async function finalizarTraerAnimales() {
   const supabase = await crearClienteServidor();
   await supabase.from("perfiles").update({ libro_resuelto_en: new Date().toISOString() }).eq("id", user.id);
   revalidatePath("/", "layout");
-  redirect("/");
+  // Afiliado que probó documento + microchip: sigue la revisión de los datos de su finca y los suyos, que FEDEANCO ya tenía.
+  const { data: afiliacion } = await supabase.from("afiliaciones_federacion").select("datos_verificados_en").eq("user_id", user.id).maybeSingle();
+  redirect(afiliacion?.datos_verificados_en ? "/onboarding/datos" : "/");
 }

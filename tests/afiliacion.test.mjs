@@ -4,16 +4,16 @@ import { readFileSync } from "node:fs";
 import { comprobanteValido, MONTO_AFILIACION, TIPOS_COMPROBANTE } from "../lib/afiliacion.ts";
 
 const leer = (ruta) => readFileSync(new URL(`../${ruta}`, import.meta.url), "utf8");
-const FINCA = "0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d";
+const PERSONA = "0b1c2d3e-4f50-4a6b-8c7d-9e0f1a2b3c4d";
 const ARCHIVO = "11111111-2222-4333-8444-555555555555";
 
-test("el comprobante solo vale en la carpeta de su propia finca y con un formato permitido", () => {
-  assert.equal(comprobanteValido(`${FINCA}/${ARCHIVO}.jpg`, FINCA), true);
-  assert.equal(comprobanteValido(`${FINCA}/${ARCHIVO}.pdf`, FINCA), true);
-  assert.equal(comprobanteValido(`${FINCA}/${ARCHIVO}.svg`, FINCA), false);
-  assert.equal(comprobanteValido(`${FINCA}/../${ARCHIVO}.jpg`, FINCA), false);
-  assert.equal(comprobanteValido(`99999999-2222-4333-8444-555555555555/${ARCHIVO}.jpg`, FINCA), false);
-  assert.equal(comprobanteValido(`${FINCA}/otra/${ARCHIVO}.jpg`, FINCA), false);
+test("el comprobante solo vale en la carpeta de su propia cuenta (aún no hay finca) y con un formato permitido", () => {
+  assert.equal(comprobanteValido(`${PERSONA}/${ARCHIVO}.jpg`, PERSONA), true);
+  assert.equal(comprobanteValido(`${PERSONA}/${ARCHIVO}.pdf`, PERSONA), true);
+  assert.equal(comprobanteValido(`${PERSONA}/${ARCHIVO}.svg`, PERSONA), false);
+  assert.equal(comprobanteValido(`${PERSONA}/../${ARCHIVO}.jpg`, PERSONA), false);
+  assert.equal(comprobanteValido(`99999999-2222-4333-8444-555555555555/${ARCHIVO}.jpg`, PERSONA), false);
+  assert.equal(comprobanteValido(`${PERSONA}/otra/${ARCHIVO}.jpg`, PERSONA), false);
   assert.deepEqual(Object.values(TIPOS_COMPROBANTE).sort(), ["jpg", "pdf", "png", "webp"]);
   assert.equal(MONTO_AFILIACION, 20);
 });
@@ -60,4 +60,44 @@ test("el registro responde igual con o sin afiliación y la casilla viaja en los
   assert.match(acciones, /afiliado: "true"/);
   // Ninguna ramificación del mensaje depende de si el correo existe: solo de lo que la persona marcó.
   assert.doesNotMatch(acciones, /tercero|terceros/);
+});
+
+test("el pago va antes de la finca: el comprobante sube a la carpeta de la persona y aprobar crea la finca", () => {
+  const a = leer("supabase/migrations/20261210014426_afiliacion_pago_antes_de_finca.sql");
+  const b = leer("supabase/migrations/20261210014635_afiliacion_pago_funciones.sql");
+  assert.ok(a.includes("(storage.foldername(name))[1] = (select auth.uid())::text"));
+  assert.ok(a.includes("a.estado in ('correo_verificado', 'pago_enviado')"));
+  assert.ok(a.includes("estado <> 'aprobada' or finca_id is not null"), "aprobada siempre tiene finca");
+  assert.ok(b.includes("revoke execute on function public.enviar_comprobante_afiliacion(text) from public, anon;"));
+  assert.ok(b.includes("revoke execute on function public.datos_afiliado_federacion() from public, anon;"));
+  assert.ok(b.includes("revoke execute on function private.prefijos_del_tercero(uuid) from public, anon, authenticated;"));
+  // Aprobar: solo el superadmin; crea la finca con el nombre del criadero si no tiene una; el pago queda confirmado.
+  assert.match(b, /admin_aprobar_afiliacion[\s\S]*?es_admin_plataforma[\s\S]*?insert into public\.fincas[\s\S]*?admin_confirmar_pago\(v_finca, 'hacienda', 'mensual', 20/);
+  // Los datos de FEDEANCO solo salen tras probar documento + microchip, y el prefijo del libro genealógico va primero.
+  assert.ok(b.includes("datos_verificados_en is not null"));
+  assert.ok(b.includes("order by 6 desc"));
+  const codigo = (x) => x.split(String.fromCharCode(10)).filter((l) => !l.trim().startsWith("--")).join(String.fromCharCode(10));
+  for (const sql of [codigo(a), codigo(b)]) {
+    assert.equal((sql.match(/security definer/g) ?? []).length, (sql.match(/security definer set search_path = ''/g) ?? []).length);
+  }
+  const c = leer("supabase/migrations/20261210014651_traer_animales_anota_verificacion.sql");
+  assert.ok(c.includes("set datos_verificados_en = coalesce(datos_verificados_en, now())"));
+  assert.ok(c.includes("a.estado = 'aprobada' and a.finca_id = p_finca"), "sigue exigiendo la afiliación aprobada");
+});
+
+test("quien inicia sesión sin finca cae en la afiliación, y la pantalla de pago no exige finca", () => {
+  assert.match(leer("lib/contexto.ts"), /afiliaciones_federacion[\s\S]*?\/onboarding\/afiliacion/);
+  const pagina = leer("app/onboarding/afiliacion/page.tsx");
+  assert.doesNotMatch(pagina, /obtenerContexto/);
+  assert.doesNotMatch(leer("app/onboarding/afiliacion/actions.ts"), /obtenerContexto/);
+  assert.match(leer("app/(app)/layout.tsx"), /estado", "aprobada"[\s\S]*?\/onboarding\/animales/);
+});
+
+test("los nombres de la federación se igualan con las listas de la app sin mirar mayúsculas, tildes ni puntuación", async () => {
+  const { igualarNombre } = await import("../lib/ubicacion-nombres.ts");
+  const { DEPARTAMENTOS } = await import("../lib/colombia.ts");
+  assert.equal(igualarNombre(DEPARTAMENTOS, "ANTIOQUIA"), "Antioquia");
+  assert.equal(igualarNombre(DEPARTAMENTOS, "BOGOTÁ, D.C."), "Bogotá D.C.");
+  assert.equal(igualarNombre(DEPARTAMENTOS, "Atlantida"), "", "sin coincidencia se pide, no se inventa");
+  assert.equal(igualarNombre(DEPARTAMENTOS, null), "");
 });

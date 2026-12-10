@@ -172,6 +172,11 @@ export type Perfil = {
   id: string;
   nombre: string | null;
   telefono: string | null;
+  /** Datos personales de «Mis datos» (opcionales). */
+  direccion: string | null;
+  departamento: string | null;
+  municipio: string | null;
+  profesion: string | null;
   finca_activa_id: string | null;
   libro_resuelto_en: string | null;
   /** Su código de referidos y, si llegó por el enlace de alguien, quién lo refirió. */
@@ -355,7 +360,14 @@ export type AfiliacionFederacion = {
   correo_verificado_en: string | null;
   pago_enviado_en: string | null;
   aprobada_en: string | null;
+  /** Cuándo probó documento + microchip: desde ahí puede ver los datos que FEDEANCO tiene de ella y de su finca. */
+  datos_verificados_en: string | null;
   created_at: string;
+};
+/** Lo que FEDEANCO tiene de la persona y de sus criaderos (`datos_afiliado_federacion`); el criadero del libro genealógico va primero. */
+export type DatosAfiliadoFederacion = {
+  persona: { nombre?: string | null; telefonos?: string | null; direccion?: string | null; profesion?: string | null; departamento?: string | null; municipio?: string | null };
+  prefijos: { prefijo: string | null; criadero: string | null; direccion: string | null; en_libro: boolean; departamento: string | null; municipio: string | null }[];
 };
 export type FilaAfiliacionAdmin = {
   id: string;
@@ -1861,7 +1873,8 @@ export type Database = {
       };
       marcar_tarifa_afiliado: { Args: { p_finca: string }; Returns: boolean };
       confirmar_correo_afiliado: { Args: Record<string, never>; Returns: string | null };
-      enviar_comprobante_afiliacion: { Args: { p_finca: string; p_ruta: string }; Returns: undefined };
+      enviar_comprobante_afiliacion: { Args: { p_ruta: string }; Returns: undefined };
+      datos_afiliado_federacion: { Args: Record<string, never>; Returns: DatosAfiliadoFederacion };
       admin_listar_afiliaciones: { Args: Record<string, never>; Returns: FilaAfiliacionAdmin[] };
       admin_aprobar_afiliacion: { Args: { p_id: string; p_monto_cop?: number | null; p_referencia?: string | null }; Returns: string };
       admin_rechazar_afiliacion: { Args: { p_id: string; p_motivo: string }; Returns: undefined };
