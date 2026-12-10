@@ -1883,6 +1883,7 @@ export type Database = {
       confirmar_correo_afiliado: { Args: Record<string, never>; Returns: string | null };
       enviar_comprobante_afiliacion: { Args: { p_ruta: string }; Returns: undefined };
       datos_afiliado_federacion: { Args: Record<string, never>; Returns: DatosAfiliadoFederacion };
+      vincular_datos_federacion: { Args: { p_finca: string; p_documento: string; p_chip: string }; Returns: { encontrado: boolean } };
       admin_listar_afiliaciones: { Args: Record<string, never>; Returns: FilaAfiliacionAdmin[] };
       admin_aprobar_afiliacion: { Args: { p_id: string; p_monto_cop?: number | null; p_referencia?: string | null }; Returns: string };
       admin_rechazar_afiliacion: { Args: { p_id: string; p_motivo: string }; Returns: undefined };

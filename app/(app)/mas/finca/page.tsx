@@ -10,6 +10,8 @@ import { aplicarDatosFederacion, opcionesPrefijo } from "@/lib/datos-federacion"
 import { puedeGestionar } from "@/lib/permisos";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import type { Especie } from "@/lib/tipos";
+import { FormVincularFederacion } from "@/components/FormVincularFederacion";
+import { Tarjeta } from "@/components/Tarjeta";
 import { AyudaModulo } from "@/components/AyudaModulo";
 import { AYUDA_PANTALLA } from "@/lib/ayuda-pantallas";
 
@@ -52,6 +54,12 @@ export default async function PaginaEditarFinca() {
             ]}
             nota="Estos datos los maneja la federación: aquí solo se muestran."
           />
+        ) : null}
+        {!federacion.datos ? (
+          <Tarjeta>
+            <h2 className="mb-2 text-base font-semibold">¿Eres afiliado a FEDEANCO?</h2>
+            <FormVincularFederacion />
+          </Tarjeta>
         ) : null}
         <FormFinca
           finca={{ id: finca.id, nombre: finca.nombre, departamento: finca.departamento, municipio: finca.municipio, vereda: finca.vereda, proposito: finca.proposito, moneda: finca.moneda, especies: finca.especies, logo_path: finca.logo_path, prefijo: finca.prefijo }}

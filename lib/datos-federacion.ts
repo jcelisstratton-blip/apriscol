@@ -23,7 +23,7 @@ export type CambiosFederacion = {
   finca: Partial<Pick<Finca, "nombre" | "vereda" | "departamento" | "municipio" | "prefijo">>;
 };
 
-export async function aplicarDatosFederacion(supabase: Cliente, userId: string, finca: Pick<Finca, "id" | "nombre" | "departamento" | "municipio" | "vereda" | "pais" | "prefijo">, perfil: Perfil | null): Promise<CambiosFederacion> {
+export async function aplicarDatosFederacion(supabase: Cliente, userId: string, finca: Pick<Finca, "id" | "nombre" | "departamento" | "municipio" | "vereda" | "pais" | "prefijo">, perfil: Perfil | null, opciones: { alVincular?: boolean } = {}): Promise<CambiosFederacion> {
   const aplicados: CambiosFederacion = { datos: null, persona: {}, finca: {} };
   try {
     const { data, error } = await supabase.rpc("datos_afiliado_federacion");
@@ -33,7 +33,8 @@ export async function aplicarDatosFederacion(supabase: Cliente, userId: string, 
 
     // Solo se trae cuando todavía no hay nada propio: si la persona ya llenó o vació sus datos, no se le vuelve a poner lo de la federación.
     const personaVacia = vacio(perfil?.nombre) && vacio(perfil?.telefono) && vacio(perfil?.direccion) && vacio(perfil?.departamento) && vacio(perfil?.profesion) && vacio(perfil?.url);
-    const fincaVacia = !finca.departamento && !finca.vereda;
+    // Al vincular una cuenta que ya existía, su ubicación escrita a mano (sin vereda) se reemplaza por la oficial de la federación, una sola vez.
+    const fincaVacia = opciones.alVincular ? !finca.vereda : !finca.departamento && !finca.vereda;
 
     // La persona (`terceros`).
     const depto = igualarNombre(DEPARTAMENTOS, d.persona.departamento);
@@ -69,7 +70,7 @@ export async function aplicarDatosFederacion(supabase: Cliente, userId: string, 
       const cambios: Partial<Pick<Finca, "nombre" | "vereda" | "departamento" | "municipio">> & Partial<Awaited<ReturnType<typeof codigosUbicacion>>> = {};
       if (vacio(finca.nombre) && p.criadero?.trim()) cambios.nombre = p.criadero.trim().slice(0, 120);
       if (vacio(finca.vereda) && p.direccion?.trim()) cambios.vereda = p.direccion.trim().slice(0, 80);
-      if (vacio(finca.departamento) && dep) {
+      if ((opciones.alVincular || vacio(finca.departamento)) && dep) {
         const mun = igualarNombre(municipiosDe(dep), p.municipio) || null;
         Object.assign(cambios, { departamento: dep, municipio: mun }, await codigosUbicacion(supabase, dep, mun, finca.pais));
       }
