@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { obtenerContexto } from "@/lib/contexto";
+import { avisoFaltantes } from "@/lib/crg";
 import { FEDERACION, FINALIDAD_FEDERACION, VERSION_TEXTO_FEDERACION, yaEnLibro } from "@/lib/federacion";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
 import { puedeGestionar } from "@/lib/permisos";
@@ -63,4 +64,23 @@ export async function pedirNuevaRevision(animalId: string): Promise<ResultadoFed
 function revalidarFederacion(animalId: string) {
   revalidatePath("/mas/federacion");
   revalidatePath(`/hato/${animalId}`);
+}
+
+/**
+ * «Solicitar CRG» de una cría nacida en un parto. Solo para afiliados a FEDEANCO con los consecutivos disponibles (`consecutivos_para_crg`); si falta alguno
+ * se avisa cuál. Con todos, la solicitud es la misma de siempre (`solicitarRegistro`). Los consecutivos no se gastan aquí: los usa la federación al registrar.
+ */
+export async function solicitarCRG(partoId: string, animalId: string): Promise<ResultadoFederacion> {
+  if (!UUID.test(partoId)) return { ok: false, error: "No encontramos ese parto." };
+  const ctx = await contextoDeGestion(animalId);
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const supabase = await crearClienteServidor();
+  const { data: cria } = await supabase.from("crias").select("id").eq("parto_id", partoId).eq("animal_id", animalId).eq("finca_id", ctx.fincaId).maybeSingle();
+  if (!cria) return { ok: false, error: "Esa cría no es de este parto." };
+  const { data, error } = await supabase.rpc("consecutivos_para_crg", { p_parto: partoId });
+  if (error || !data) return { ok: false, error: mensajeAmigable(error?.message ?? "") };
+  if (!data.afiliado) return { ok: false, error: `Para solicitar el CRG primero debes afiliarte a ${FEDERACION}.` };
+  const aviso = avisoFaltantes(data);
+  if (aviso) return { ok: false, error: aviso };
+  return solicitarRegistro(animalId);
 }

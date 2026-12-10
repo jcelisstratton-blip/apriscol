@@ -8354,6 +8354,10 @@ export type Database = {
           rubro: string
         }[]
       }
+      consecutivos_para_crg: {
+        Args: { p_parto: string }
+        Returns: Json
+      }
       datos_afiliado_federacion: {
         Args: Record<PropertyKey, never>
         Returns: Json

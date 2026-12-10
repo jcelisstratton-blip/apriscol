@@ -84,7 +84,7 @@ export const AYUDA_PANTALLA: Record<string, Ayuda> = {
       { titulo: "Resumen", texto: "Las gestaciones en curso y los partos que se acercan. La app calcula la fecha prevista con los días de gestación de tu finca." },
       { titulo: "Empadre", texto: "Las temporadas de monta: qué hembras entran, con qué macho y cuánto dura. Antes de cruzar, puedes ver la endogamia de la pareja." },
       { titulo: "Servicios", texto: "Cada monta o inseminación, y después el diagnóstico de gestación: así se sabe quién quedó preñada, quién repite y a quién hay que revisar." },
-      { titulo: "Partos", texto: "El parto con sus crías y la lactancia que empieza. Las crías quedan registradas con su madre y su padre." },
+      { titulo: "Partos", texto: "El parto con sus crías y la lactancia que empieza. Las crías quedan registradas con su madre y su padre. Si eres afiliado a FEDEANCO, en el parto puedes pedir el CRG de cada cría viva con arete." },
       { titulo: "Avisos", texto: "Los partos próximos y los diagnósticos pendientes aparecen en Semáforos, en Hoy y en Telegram, con los plazos de tus Ajustes." },
     ],
     enlace: { href: "/hato?vista=empadronamiento", texto: "Armar una temporada de monta" },

@@ -1,0 +1,35 @@
+import type { ConsecutivosCrg } from "@/lib/tipos";
+
+/**
+ * «Solicitar CRG» (certificado de registro genealógico) en los nacimientos. Solo lo ve el afiliado a FEDEANCO; quien no lo es ve «Afiliarse a FEDEANCO».
+ * Para registrar a la cría el afiliado debe tener consecutivos disponibles (`consecutivos.estado = 0`): siempre A01 y A04; si la hembra quedó por
+ * transferencia de embriones, además A03; si fue con semen colectado (inseminación), además A10. Esa regla vive en la base (`consecutivos_para_crg`);
+ * aquí solo se lee su respuesta y se arma el aviso.
+ */
+// El nombre va escrito aquí (igual a `FEDERACION` de lib/federacion.ts) para que este archivo no importe a otros y se pueda probar solo.
+const FEDERACION = "FEDEANCO";
+export const RUTA_AFILIARME = "/onboarding/afiliarme";
+
+/** Nombre corto de cada formulario, para decirle a la persona qué le falta. */
+export const NOMBRE_FORMULARIO: Record<string, string> = {
+  A01: "denuncia de servicio por monta directa",
+  A03: "denuncia de servicio por transferencia de embriones",
+  A04: "denuncia de nacimiento",
+  A10: "denuncia de colecta y registro de semen",
+};
+
+/** Los formularios que el afiliado no tiene disponibles (estado 0) para esta cría. */
+export function formulariosFaltantes(c: ConsecutivosCrg): string[] {
+  return c.requeridos.filter((r) => !(r.disponibles > 0)).map((r) => r.codigo);
+}
+
+/** Aviso cuando faltan formularios; `null` si están todos y se puede solicitar. */
+export function avisoFaltantes(c: ConsecutivosCrg): string | null {
+  const faltan = formulariosFaltantes(c);
+  if (faltan.length === 0) return null;
+  const lista = faltan.map((f) => (NOMBRE_FORMULARIO[f] ? `${f} (${NOMBRE_FORMULARIO[f]})` : f)).join(", ");
+  const todos = faltan.length === c.requeridos.length;
+  return todos
+    ? `No tienes ningún formulario disponible. Para registrar al nuevo animal con ${FEDERACION} debes adquirir los consecutivos correspondientes: ${lista}.`
+    : `Para registrar al nuevo animal con ${FEDERACION} te falta adquirir los consecutivos: ${lista}.`;
+}

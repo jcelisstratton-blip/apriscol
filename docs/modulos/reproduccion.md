@@ -59,3 +59,10 @@ Quién aparece como veterinario: el personal activo con `es_veterinario` (se mar
 - Cada parte respeta el módulo: los corrales solo si el rol ve Corrales, la sanidad solo si ve Sanidad.
 
 **Sin señal:** monta, diagnóstico y **parto con sus crías** también se anotan en «Registrar sin señal» (`/campo`) con las mismas reglas (`lib/servicio-reglas.ts`, `lib/diagnostico-reglas.ts`, `lib/parto-reglas.ts`) y se envían solos sin duplicar; ver `docs/modulos/sin-senal.md`.
+
+## Solicitar CRG en un nacimiento
+
+En `/reproduccion/partos/<id>` (solo quien gestiona la finca) la tarjeta «Certificado de registro (CRG)» (`TarjetaCrg.tsx`) lista las crías **vivas, activas y con arete** que no vienen del libro genealógico. Por cada una, sin solicitud todavía:
+- **Afiliado a FEDEANCO** (afiliación aprobada o vínculo verificado): botón «Solicitar CRG» (`solicitarCRG` en `app/(app)/mas/federacion/actions.ts`). Antes de crear la solicitud (la misma de «Solicitar registro con FEDEANCO») se revisan sus consecutivos con `consecutivos_para_crg(parto)`: tabla `consecutivos` (`tercero_id` del afiliado, `formulario_codigo`, **`estado = 0` = disponible**; 1 = usado con animal y fecha; solo la lee el superadmin, por eso la función es `security definer` y devuelve solo conteos). Siempre **A01 y A04**; si el servicio del parto fue `transferencia_embrionaria`, además **A03**; si fue `inseminacion` (semen colectado), además **A10**; monta natural o sin servicio, solo A01 y A04. Basta con 1 disponible de cada uno. Si falta alguno, el aviso dice cuál y que debe adquirir los consecutivos; si no tiene ninguno, que para registrar al nuevo animal debe adquirir los consecutivos correspondientes. Los consecutivos **no se gastan** al solicitar: los usa la federación al registrar.
+- **No afiliado:** botón «Afiliarse a FEDEANCO» → `/onboarding/afiliarme` (pago provisional por Nequi, `AFILIACION_MANUAL`).
+Reglas de aviso en `lib/crg.ts` (pruebas en `tests/crg.test.mjs`); la regla de qué formularios exige vive solo en la función SQL.

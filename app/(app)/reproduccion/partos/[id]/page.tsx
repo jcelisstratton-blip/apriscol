@@ -14,6 +14,7 @@ import { puedeEscribir, puedeGestionar } from "@/lib/permisos";
 import { etiquetaAnimal } from "@/lib/animal";
 import { formatoFecha, hoyBogota } from "@/lib/fechas";
 import { eliminarParto } from "@/app/(app)/reproduccion/actions";
+import { TarjetaCrg } from "./TarjetaCrg";
 
 export const metadata: Metadata = { title: "Editar parto" };
 const ID_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -63,6 +64,7 @@ export default async function PaginaEditarParto({ params }: { params: Promise<{ 
             </ul>
           </Tarjeta>
         ) : null}
+        {puedeGestionar(rol) ? <TarjetaCrg supabase={supabase} fincaId={finca.id} partoId={id} crias={crias ?? []} /> : null}
         <FormParto hembraId={animal.id} veterinarios={veterinarios} puedeAgregarVeterinario={puedeAgregarVeterinario} hoy={hoyBogota()} parto={parto} crias={crias ?? []} />
         {puedeGestionar(rol) ? (
           <EliminarRegistro
