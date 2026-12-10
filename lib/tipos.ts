@@ -116,6 +116,8 @@ export type Finca = {
   departamento_dane: string | null;
   municipio_dane: string | null;
   vereda: string | null;
+  /** Prefijo de la finca en la federación (el asignado u otro de los que pidió), opcional. */
+  prefijo: string | null;
   latitud: number | null;
   longitud: number | null;
   especies: Especie[];
@@ -373,7 +375,7 @@ export type DatosAfiliadoFederacion = {
     /** Solo informativos (no se pueden cambiar): identificación, correo y fecha de ingreso a la federación. */
     documento_tipo?: string | null; documento?: string | null; correo?: string | null; url?: string | null; fecha_ingreso?: string | null;
   };
-  prefijos: { prefijo: string | null; criadero: string | null; direccion: string | null; en_libro: boolean; departamento: string | null; municipio: string | null }[];
+  prefijos: { prefijo: string | null; criadero: string | null; direccion: string | null; en_libro: boolean; asignado?: boolean; fecha_asignacion?: string | null; departamento: string | null; municipio: string | null }[];
 };
 export type FilaAfiliacionAdmin = {
   id: string;

@@ -4,6 +4,7 @@ import { DEPARTAMENTOS } from "@/lib/colombia";
 import { municipiosDe } from "@/lib/municipios";
 import { codigosUbicacion } from "@/lib/ubicacion";
 import { igualarNombre } from "@/lib/ubicacion-nombres";
+import type { OpcionPrefijo } from "@/components/FormFinca";
 import type { DatosAfiliadoFederacion, Finca, Perfil } from "@/lib/tipos";
 
 type Cliente = Awaited<ReturnType<typeof crearClienteServidor>>;
@@ -19,10 +20,10 @@ export type CambiosFederacion = {
   /** Lo que FEDEANCO tiene (null si la persona no es afiliada verificada): también lo usan las pantallas para mostrar lo informativo. */
   datos: DatosAfiliadoFederacion | null;
   persona: Partial<Pick<Perfil, "nombre" | "telefono" | "direccion" | "profesion" | "departamento" | "municipio" | "url">>;
-  finca: Partial<Pick<Finca, "nombre" | "vereda" | "departamento" | "municipio">>;
+  finca: Partial<Pick<Finca, "nombre" | "vereda" | "departamento" | "municipio" | "prefijo">>;
 };
 
-export async function aplicarDatosFederacion(supabase: Cliente, userId: string, finca: Pick<Finca, "id" | "nombre" | "departamento" | "municipio" | "vereda" | "pais">, perfil: Perfil | null): Promise<CambiosFederacion> {
+export async function aplicarDatosFederacion(supabase: Cliente, userId: string, finca: Pick<Finca, "id" | "nombre" | "departamento" | "municipio" | "vereda" | "pais" | "prefijo">, perfil: Perfil | null): Promise<CambiosFederacion> {
   const aplicados: CambiosFederacion = { datos: null, persona: {}, finca: {} };
   try {
     const { data, error } = await supabase.rpc("datos_afiliado_federacion");
@@ -57,6 +58,12 @@ export async function aplicarDatosFederacion(supabase: Cliente, userId: string, 
 
     // La finca (`prefijos`): el criadero del libro genealógico va primero.
     const p = d.prefijos[0];
+    // El prefijo del libro genealógico queda como el de la finca mientras no haya elegido otro.
+    if (p?.prefijo && !finca.prefijo) {
+      const { error: e } = await supabase.from("fincas").update({ prefijo: p.prefijo }).eq("id", finca.id);
+      if (e) console.warn("[apriscol] prefijo de la finca desde FEDEANCO:", e.message);
+      else aplicados.finca.prefijo = p.prefijo;
+    }
     if (p && fincaVacia) {
       const dep = igualarNombre(DEPARTAMENTOS, p.departamento);
       const cambios: Partial<Pick<Finca, "nombre" | "vereda" | "departamento" | "municipio">> & Partial<Awaited<ReturnType<typeof codigosUbicacion>>> = {};
@@ -76,4 +83,11 @@ export async function aplicarDatosFederacion(supabase: Cliente, userId: string, 
     console.warn("[apriscol] datos desde FEDEANCO:", e instanceof Error ? e.message : e);
   }
   return aplicados;
+}
+
+/** Los prefijos del afiliado como opciones del formulario de la finca: el del libro genealógico primero y luego el asignado y los que pidió (sin repetir; la base ya los entrega así). */
+export function opcionesPrefijo(datos: DatosAfiliadoFederacion | null): OpcionPrefijo[] {
+  return (datos?.prefijos ?? [])
+    .filter((x) => x.prefijo)
+    .map((x) => ({ valor: x.prefijo!, etiqueta: x.prefijo!, detalle: x.en_libro ? "En tu registro genealógico" : x.asignado ? "Asignado por la federación" : "Solicitado a la federación" }));
 }

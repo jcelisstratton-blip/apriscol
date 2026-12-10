@@ -111,10 +111,14 @@ export async function editarFinca(_: EstadoFinca, form: FormData): Promise<Estad
     }
   }
 
+  // El prefijo (solo afiliados a la federación) viaja únicamente si el formulario lo trae; los demás no lo ven ni lo cambian.
+  const prefijoNuevo = form.has("prefijo") ? String(form.get("prefijo") ?? "").trim().toUpperCase() : undefined;
+  if (prefijoNuevo !== undefined && !/^[A-Z0-9]{0,12}$/.test(prefijoNuevo)) return { error: "El prefijo no es válido." };
+
   const codigos = await codigosUbicacion(supabase, d.departamento, d.municipio, finca.pais);
   const { error } = await supabase
     .from("fincas")
-    .update({ nombre: d.nombre, departamento: d.departamento ?? null, municipio: d.municipio ?? null, ...codigos, vereda: d.vereda ?? null, proposito: d.proposito, moneda: d.moneda, especies: d.especies, logo_path: logoNuevo })
+    .update({ ...(prefijoNuevo !== undefined ? { prefijo: prefijoNuevo || null } : {}), nombre: d.nombre, departamento: d.departamento ?? null, municipio: d.municipio ?? null, ...codigos, vereda: d.vereda ?? null, proposito: d.proposito, moneda: d.moneda, especies: d.especies, logo_path: logoNuevo })
     .eq("id", finca.id);
   if (error) return { error: mensajeAmigable(error.message) };
 
