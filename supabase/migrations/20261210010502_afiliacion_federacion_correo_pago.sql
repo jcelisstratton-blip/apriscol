@@ -44,8 +44,8 @@ create function private.correo_comparable(p_correo text) returns text
 language sql immutable set search_path = ''
 as $$ select lower(btrim(replace(coalesce(p_correo, ''), '＠', '@'))) $$;
 
--- El tercero afiliado de ese correo que aún no está reclamado (null si no hay). «Afiliado» = en el listado de la federación, sin fecha de retiro,
--- activo y no marcado «no socio». Es la única definición: si la regla cambia, cambia aquí.
+-- El tercero afiliado de ese correo que aún no está reclamado (null si no hay). «Afiliado» = en el listado de la federación, sin fecha de retiro
+-- y no marcado «no socio» (`estado_tercero` no se usa: su significado no está confirmado). Es la única definición: si la regla cambia, cambia aquí.
 create function private.tercero_afiliado_libre(p_correo text) returns uuid
 language plpgsql stable security definer set search_path = ''
 as $$
@@ -60,7 +60,6 @@ begin
     from public.terceros t
    where private.correo_comparable(t.correo) = v_correo
      and t.fecha_retiro is null
-     and coalesce(t.estado_tercero, 0) = 0
      and upper(replace(coalesce(t.tipo_socio, ''), ' ', '')) not in ('NOSOCIO')
      and not exists (select 1 from public.afiliaciones_federacion a where a.tercero_id = t.id and a.estado <> 'correo_pendiente')
    order by t.fecha_ingreso desc nulls last, t.id

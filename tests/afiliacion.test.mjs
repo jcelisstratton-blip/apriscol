@@ -19,7 +19,7 @@ test("el comprobante solo vale en la carpeta de su propia finca y con un formato
 });
 
 test("la base exige cada paso: nadie se autoactiva y las funciones no quedan abiertas a anon", () => {
-  const sql = leer("supabase/migrations/20261210120000_afiliacion_federacion_correo_pago.sql");
+  const sql = leer("supabase/migrations/20261210010502_afiliacion_federacion_correo_pago.sql");
   assert.match(sql, /alter table public\.afiliaciones_federacion enable row level security|enable row level security/);
   assert.match(sql, /revoke all on public\.afiliaciones_federacion from anon, authenticated/);
   // Las funciones de la cuenta y del equipo no se ofrecen a anon.
@@ -40,14 +40,14 @@ test("la base exige cada paso: nadie se autoactiva y las funciones no quedan abi
 });
 
 test("traer animales exige la afiliación aprobada y la tarifa ya no se puede pedir sola", () => {
-  const sql = leer("supabase/migrations/20261210120200_traer_animales_exige_afiliacion_aprobada.sql");
+  const sql = leer("supabase/migrations/20261210010547_traer_animales_exige_afiliacion_aprobada.sql");
   assert.match(sql, /a\.estado = 'aprobada' and a\.finca_id = p_finca/);
   assert.match(sql, /revoke execute on function public\.marcar_tarifa_afiliado\(uuid\) from public, anon, authenticated/);
   assert.doesNotMatch(leer("app/(app)/libro/actions.ts"), /marcar_tarifa_afiliado/);
 });
 
 test("el bucket de comprobantes es privado, sin SVG, y solo sube el propietario con el correo verificado", () => {
-  const sql = leer("supabase/migrations/20261210120100_comprobantes_pago_bucket.sql");
+  const sql = leer("supabase/migrations/20261210010525_comprobantes_pago_bucket.sql");
   assert.match(sql, /'comprobantes-pago', 'comprobantes-pago', false, 5242880/);
   assert.doesNotMatch(sql, /svg/);
   assert.match(sql, /rol_en\(private\.carpeta_finca\(name\)\)\) = 'propietario'/);
