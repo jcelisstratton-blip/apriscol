@@ -11,7 +11,7 @@ import { Tarjeta } from "@/components/Tarjeta";
 import { obtenerContexto } from "@/lib/contexto";
 import { formatoFecha } from "@/lib/fechas";
 import { datosNequi, pesosPorDolar } from "@/lib/pago-manual";
-import { nombrePlan, pesos, planesSuperiores, planPorId, precioMes, usd } from "@/lib/planes";
+import { nombrePlan, PLANES, pesos, planesSuperiores, planPorId, precioMes, usd } from "@/lib/planes";
 import { numeroDeFinca } from "@/lib/planes-servidor";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import type { PlanId } from "@/lib/tipos";
@@ -21,7 +21,9 @@ import { AYUDA_PANTALLA } from "@/lib/ayuda-pantallas";
 export const metadata: Metadata = { title: "Mejorar mi plan" };
 
 /** Mejorar el plan de la finca: solo hacia adelante. Muestra lo que ya tienes y lo que sumas con cada plan superior. */
-export default async function PaginaPlan() {
+export default async function PaginaPlan({ searchParams }: { searchParams: Promise<{ elegido?: string }> }) {
+  const { elegido } = await searchParams;
+  const planElegido = PLANES.find((p) => p.id === elegido);
   const { user, finca, fincas, rol, vigencia } = await obtenerContexto();
   const actual = planPorId(finca.plan);
   const superiores = planesSuperiores(finca.plan);
@@ -52,6 +54,9 @@ export default async function PaginaPlan() {
       <AyudaModulo ayuda={AYUDA_PANTALLA["/mas/plan"]} />
 
       <div className="space-y-3.5">
+        {planElegido && rol === "propietario" ? (
+          <Aviso tipo="info">Elegiste el plan {planElegido.nombre}. Tu finca ya está creada en Cría: pídelo abajo y, cuando pagues por Nequi, el equipo lo activa.</Aviso>
+        ) : null}
         <Tarjeta titulo="Tu plan">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
