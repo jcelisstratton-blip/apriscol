@@ -1,5 +1,5 @@
 /** Planes de Apriscol: de menor a mayor. Se cobra por los servicios que incluye cada plan, nunca por número de animales. **Cada finca tiene su propio plan.** Precios en dólares (US$) por mes, siempre en dólares enteros; el anual descuenta 20 % y, desde la segunda finca, 10 % menos. */
-import type { ModuloApp, PlanId } from "@/lib/tipos";
+import type { ModuloApp, PlanId, Tarifa } from "@/lib/tipos";
 
 export type Plan = {
   id: PlanId;
@@ -14,6 +14,9 @@ export type Plan = {
   incluyeDe?: string;
   funciones: string[];
 };
+
+/** Tarifa de afiliado a FEDEANCO: el plan Hacienda completo (con todo lo suyo, salvo el soporte prioritario) por este valor al mes. */
+export const PRECIO_AFILIADO_FEDEANCO = 20;
 
 export const DESCUENTO_ANUAL = 0.2;
 /** Cada finca adicional (desde la segunda) paga su plan con este descuento. */
@@ -87,8 +90,10 @@ export const PLANES: Plan[] = [
  * Precio mensual de un plan en dólares enteros. `numeroFinca` es el lugar de la finca entre las del propietario (1 = la primera, que paga el precio completo; desde la 2,
  * 10 % menos). El 20 % del pago anual se aplica sobre ese resultado y el precio final se redondea al dólar.
  */
-export function precioMes(p: Plan, anual: boolean, numeroFinca = 1): number {
-  const base = p.mensual * (anual ? 1 - DESCUENTO_ANUAL : 1) * (numeroFinca > 1 ? 1 - DESCUENTO_FINCA_ADICIONAL : 1);
+export function precioMes(p: Plan, anual: boolean, numeroFinca = 1, tarifa: Tarifa = "estandar"): number {
+  // La tarifa de afiliado solo existe para Hacienda; en cualquier otro plan se paga el precio normal.
+  const mensual = tarifa === "afiliado_fedeanco" && p.id === "hacienda" ? PRECIO_AFILIADO_FEDEANCO : p.mensual;
+  const base = mensual * (anual ? 1 - DESCUENTO_ANUAL : 1) * (numeroFinca > 1 ? 1 - DESCUENTO_FINCA_ADICIONAL : 1);
   return Math.round(base);
 }
 

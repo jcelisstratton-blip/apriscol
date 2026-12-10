@@ -10,7 +10,7 @@ import { textoAuditoria } from "@/lib/auditoria-texto";
 import { diasHasta, fechaHoraBogota, formatoFecha, hoyBogota } from "@/lib/fechas";
 import type { DatosNequi } from "@/lib/pago-manual";
 import { nombrePlan } from "@/lib/planes";
-import type { FichaFinca } from "@/lib/tipos";
+import type { FichaFinca, Tarifa } from "@/lib/tipos";
 
 const ETIQUETA = { vigente: "Al día", por_vencer: "Por vencer", gracia: "Solo lectura", bloqueada: "Bloqueada", pendiente: "Pendiente de pago" } as const;
 const TONO = { vigente: "musgo", por_vencer: "aviso", gracia: "aviso", bloqueada: "alerta", pendiente: "aviso" } as const;
@@ -26,14 +26,14 @@ function Fila({ etiqueta, children }: { etiqueta: string; children: React.ReactN
 }
 
 /** Una finca a fondo para el superadmin: dueño y contacto, plan y vigencia con sus acciones, uso, pagos, solicitudes y bitácora de esa finca. */
-export function FichaFincaVista({ ficha, nequi }: { ficha: FichaFinca; nequi: DatosNequi | null }) {
+export function FichaFincaVista({ ficha, nequi, tarifa = "estandar" }: { ficha: FichaFinca; nequi: DatosNequi | null; tarifa?: Tarifa }) {
   const { finca, propietario, uso } = ficha;
   const dueno = propietario ?? { email: "", nombre: "", telefono: "", ultimo_ingreso: null, registrado_en: finca.creada_en, cuenta_pruebas: false };
   const mensaje = mensajeCobranza(
     {
       finca_id: finca.id, nombre: finca.nombre, propietario_email: dueno.email, propietario_nombre: dueno.nombre, telefono: dueno.telefono, plan: finca.plan,
       plan_vence_en: finca.plan_vence_en, estado: finca.estado, dias_restantes: finca.plan_vence_en ? diasHasta(finca.plan_vence_en, hoyBogota()) : null,
-      numero_finca: finca.numero_finca, cuenta_pruebas: dueno.cuenta_pruebas, ultimo_pago_en: null,
+      numero_finca: finca.numero_finca, cuenta_pruebas: dueno.cuenta_pruebas, ultimo_pago_en: null, tarifa,
     },
     nequi,
   );

@@ -1,7 +1,7 @@
 import { formatoFecha } from "@/lib/fechas";
 import type { DatosNequi } from "@/lib/pago-manual";
 import { nombrePlan, planPorId, precioMes, usd } from "@/lib/planes";
-import type { PlanId } from "@/lib/tipos";
+import type { PlanId, Tarifa } from "@/lib/tipos";
 import { DIAS_GRACIA, ultimoDiaDeGracia, type EstadoPlan } from "@/lib/vigencia";
 
 /** Una finca vista desde la cobranza del superadmin (`admin_cobranza`). */
@@ -18,6 +18,8 @@ export type FilaCobranza = {
   numero_finca: number;
   cuenta_pruebas: boolean;
   ultimo_pago_en: string | null;
+  /** Tarifa de la finca (la de afiliado a FEDEANCO paga US$ 20 por Hacienda). Si falta, la estándar. */
+  tarifa?: Tarifa;
 };
 
 export type FiltroCobranza = "por_cobrar" | "pendiente" | "por_vencer" | "gracia" | "bloqueada" | "todas";
@@ -46,8 +48,8 @@ const LARGA = { day: "numeric", month: "long", year: "numeric" } as const;
 export function mensajeCobranza(f: FilaCobranza, nequi: DatosNequi | null): string | null {
   if (f.estado === "vigente") return null;
   const plan = planPorId(f.plan);
-  const mes = precioMes(plan, false, f.numero_finca);
-  const anio = precioMes(plan, true, f.numero_finca) * 12;
+  const mes = precioMes(plan, false, f.numero_finca, f.tarifa);
+  const anio = precioMes(plan, true, f.numero_finca, f.tarifa) * 12;
   const saludo = `Hola${f.propietario_nombre ? ` ${f.propietario_nombre.split(/\s+/)[0]}` : ""}, te escribimos de Apriscol.`;
   const precio = `El plan ${nombrePlan(f.plan)} cuesta ${usd(mes)} al mes o ${usd(anio)} al año.`;
   const pago = nequi

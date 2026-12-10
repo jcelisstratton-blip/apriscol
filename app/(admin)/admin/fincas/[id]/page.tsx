@@ -19,6 +19,8 @@ export default async function PaginaFichaFinca({ params }: { params: Promise<{ i
   const supabase = await crearClienteServidor();
   const { data, error } = await supabase.rpc("admin_ficha_finca", { p_finca: id });
   if (!error && !data) notFound();
+  const { data: tarifas } = await supabase.rpc("admin_tarifas_fincas");
+  const afiliada = (tarifas ?? []).some((t) => t.finca_id === id && t.tarifa === "afiliado_fedeanco");
 
   return (
     <>
@@ -26,7 +28,7 @@ export default async function PaginaFichaFinca({ params }: { params: Promise<{ i
         <ChevronLeft className="size-5" strokeWidth={2} /> Fincas
       </Link>
       <Encabezado titulo={data?.finca.nombre ?? "Finca"} subtitulo="Ficha del superadmin" />
-      {error || !data ? <Aviso tipo="error">{error?.message ?? "No se pudo cargar la finca."}</Aviso> : <FichaFincaVista ficha={data} nequi={datosNequi()} />}
+      {error || !data ? <Aviso tipo="error">{error?.message ?? "No se pudo cargar la finca."}</Aviso> : <FichaFincaVista ficha={data} nequi={datosNequi()} tarifa={afiliada ? "afiliado_fedeanco" : "estandar"} />}
     </>
   );
 }

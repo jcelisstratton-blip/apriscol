@@ -41,7 +41,9 @@ export async function previsualizarActivacion(fincaId: string, plan: string, per
   const v = data?.[0];
   if (!v) return { ok: false, error: "No encontramos esa finca." };
   const anual = periodo === "anual";
-  const mes = precioMes(planPorId(plan as PlanId), anual, v.numero_finca);
+  const { data: tarifas } = await supabase.rpc("admin_tarifas_fincas");
+  const tarifa = tarifas?.find((t) => t.finca_id === fincaId)?.tarifa === "afiliado_fedeanco" ? "afiliado_fedeanco" : "estandar";
+  const mes = precioMes(planPorId(plan as PlanId), anual, v.numero_finca, tarifa);
   return {
     ok: true,
     vista: {
