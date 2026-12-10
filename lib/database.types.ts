@@ -8635,6 +8635,7 @@ export type Database = {
       confirmar_correo_afiliado: { Args: never; Returns: string }
       enviar_comprobante_afiliacion: { Args: { p_ruta: string }; Returns: undefined }
       datos_afiliado_federacion: { Args: never; Returns: Json }
+      vincular_datos_federacion: { Args: { p_chip: string; p_documento: string; p_finca: string }; Returns: Json }
       admin_listar_afiliaciones: {
         Args: never
         Returns: {

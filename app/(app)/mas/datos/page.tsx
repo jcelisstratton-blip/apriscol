@@ -5,6 +5,8 @@ import { AyudaModulo } from "@/components/AyudaModulo";
 import { DatosSoloLectura } from "@/components/DatosSoloLectura";
 import { Encabezado } from "@/components/Encabezado";
 import { FormMisDatos } from "@/components/FormMisDatos";
+import { FormVincularFederacion } from "@/components/FormVincularFederacion";
+import { puedeGestionar } from "@/lib/permisos";
 import { Tarjeta } from "@/components/Tarjeta";
 import { AYUDA_PANTALLA } from "@/lib/ayuda-pantallas";
 import { celularLegible } from "@/lib/asistente/crm";
@@ -18,7 +20,7 @@ const fechaLarga = (f: string | null | undefined) => (f ? new Date(`${f.slice(0,
 
 /** Los datos personales de la cuenta (no de la finca): nombre, celular, dirección, ubicación y profesión. */
 export default async function PaginaMisDatos() {
-  const { perfil, finca, user } = await obtenerContexto();
+  const { perfil, finca, user, rol } = await obtenerContexto();
   // Si FEDEANCO tiene datos de esta persona (tabla `terceros`) y aquí faltan, se traen y se guardan; después se pueden modificar.
   const supabase = await crearClienteServidor();
   const federacion = await aplicarDatosFederacion(supabase, user.id, finca, perfil);
@@ -43,6 +45,13 @@ export default async function PaginaMisDatos() {
               ]}
               nota="Estos datos los maneja la federación: aquí solo se muestran. Si alguno está mal, pídele a FEDEANCO que lo corrija."
             />
+          </div>
+        ) : puedeGestionar(rol) ? (
+          <div className="mb-4">
+            <Tarjeta>
+              <h2 className="mb-2 text-base font-semibold">¿Eres afiliado a FEDEANCO?</h2>
+              <FormVincularFederacion />
+            </Tarjeta>
           </div>
         ) : null}
         <Tarjeta>

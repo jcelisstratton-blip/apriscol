@@ -148,3 +148,18 @@ test("los prefijos del afiliado salen sin repetir: el asignado y los tres que pi
   assert.ok(leer("app/onboarding/actions.ts").includes('form.has("prefijo")'), "solo los afiliados (que ven el campo) lo cambian");
   assert.ok(leer("app/onboarding/actions.ts").includes('rpc("datos_afiliado_federacion")'), "el prefijo tiene que ser uno de los del propio afiliado");
 });
+
+test("cuentas anteriores: se vinculan con documento + microchip y la base lo exige", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261210042115_vinculo_federacion_cuentas_existentes.sql", import.meta.url), "utf8");
+  assert.match(sql, /vincular_datos_federacion/);
+  assert.match(sql, /intentos_reclamo/);
+  assert.match(sql, /enable row level security/);
+  assert.match(sql, /revoke execute on function public\.vincular_datos_federacion[^;]*from public, anon/);
+  const acciones = readFileSync(new URL("../app/(app)/libro/actions.ts", import.meta.url), "utf8");
+  assert.match(acciones, /vincularFederacion/);
+  assert.match(acciones, /alVincular: true/);
+  for (const pagina of ["datos", "finca"]) {
+    const t = readFileSync(new URL(`../app/(app)/mas/${pagina}/page.tsx`, import.meta.url), "utf8");
+    assert.match(t, /FormVincularFederacion/);
+  }
+});

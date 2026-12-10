@@ -53,3 +53,24 @@ export async function finalizarTraerAnimales() {
   const { data: afiliacion } = await supabase.from("afiliaciones_federacion").select("datos_verificados_en").eq("user_id", user.id).maybeSingle();
   redirect(afiliacion?.datos_verificados_en ? "/onboarding/datos" : "/");
 }
+
+export type EstadoVincular = { error?: string; ok?: boolean; fallo?: boolean } | undefined;
+
+/**
+ * Cuenta que ya existía antes del registro de afiliados: prueba su documento + microchip (mismas protecciones que al traer animales) para que
+ * «Mis datos» y «Datos de la finca» muestren lo que FEDEANCO tiene de ella. No importa animales.
+ */
+export async function vincularFederacion(_: EstadoVincular, form: FormData): Promise<EstadoVincular> {
+  const { finca, rol, perfil } = await obtenerContexto();
+  if (!puedeGestionar(rol)) return { error: "Solo el propietario o un administrador de la finca puede hacerlo." };
+  const datos = esquema.safeParse(Object.fromEntries(form));
+  if (!datos.success) return { error: datos.error.issues[0]?.message };
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase.rpc("vincular_datos_federacion", { p_finca: finca.id, p_documento: datos.data.documento, p_chip: datos.data.chip });
+  if (error) return { error: mensajeAmigable(error.message) };
+  if (!(data as { encontrado: boolean }).encontrado) return { fallo: true };
+  const user = await obtenerUsuario();
+  await aplicarDatosFederacion(supabase, user.id, finca, perfil, { alVincular: true });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
