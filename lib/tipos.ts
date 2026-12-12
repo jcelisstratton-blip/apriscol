@@ -373,7 +373,7 @@ export type FormularioConsecutivo = { codigo: string; descripcion: string; obser
 export type MisConsecutivos = {
   afiliado: boolean;
   formularios: FormularioConsecutivo[];
-  solicitudes: { id: string; formulario: string; cantidad: number; solicitada_en: string; aprobada_en: string | null; numeros: string[] | null; nota: string | null; con_soporte: boolean }[];
+  solicitudes: { id: string; formulario: string; cantidad: number; valor_unitario: number | null; solicitada_en: string; aprobada_en: string | null; numeros: string[] | null; nota: string | null; con_soporte: boolean }[];
 };
 
 /** Consecutivos de FEDEANCO que necesita registrar a una cría y cuántos tiene disponibles (estado 0) el afiliado (`consecutivos_para_crg`). */
