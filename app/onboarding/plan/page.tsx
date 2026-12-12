@@ -23,7 +23,7 @@ export default async function PaginaElegirPlan() {
   const esNuevo = esDelListado === false;
   return (
     <PantallaAuth ancho titulo="Elige tu plan" subtitulo="Se cobra por los servicios que usas, nunca por número de animales. Puedes cambiar de plan cuando quieras.">
-      <Planes hrefCrear="/onboarding" hrefPlan={(id) => `/onboarding?plan=${id}`} cambio={cambio} conPeriodo={false} />
+      <Planes hrefCrear="/onboarding" prefijoPlan="/onboarding?plan=" cambio={cambio} conPeriodo={false} />
       <div className="lg:max-w-md">
         <RecuadroTarjetas compacto>
           <TarjetaOpcion tamano="normal" escena={escena(Handshake, "arcilla")} titulo="Afiliarme a FEDEANCO" detalle="Si eres afiliado a la federación, paga tu afiliación y trae tus animales." href="/onboarding/afiliarme" />
