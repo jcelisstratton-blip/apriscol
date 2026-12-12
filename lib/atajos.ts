@@ -1,6 +1,6 @@
 import {
   Hash,
-  Activity, ArrowRightLeft, Baby, Banknote, BarChart3, Beef, CalendarClock, ClipboardCheck, Droplets, FileText, FlaskConical, GitFork, HeartPulse, Download, FileSpreadsheet, Home, KeyRound, Layers, MapPin,
+  Activity, ArrowRightLeft, CalendarDays, Baby, Banknote, BarChart3, Beef, CalendarClock, ClipboardCheck, Droplets, FileText, FlaskConical, GitFork, HeartPulse, Download, FileSpreadsheet, Home, KeyRound, Layers, MapPin,
   Microscope, Package, PawPrint, Plus, Rocket, Scale, Shuffle, SlidersHorizontal, Snowflake, Syringe, Trophy, Truck, UserPlus, Users, Wallet, Wrench, Fence, Sheet, type LucideIcon,
   HardHat, Gift, Inbox, Boxes, Utensils, Wheat, FileBarChart2, TrendingUp, Send, Plug, CirclePlay, Scissors, FileArchive, WifiOff, Smartphone, Share2, UserRound,
 } from "lucide-react";
@@ -141,6 +141,7 @@ export const ATAJOS: Atajo[] = [
 
   // Cuenta
   { grupo: "Cuenta", tipo: "ir", titulo: "Hoy", detalle: "Lo que toca hacer hoy", href: "/", Icono: Home },
+  { grupo: "Cuenta", tipo: "ir", titulo: "Eventos", detalle: "Lo que convoca FEDEANCO: míralos y di si te inscribes", href: "/eventos", Icono: CalendarDays, menu: "eventos", clave: "evento eventos fedeanco feria inscripcion inscribirme capacitacion" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Semáforos", detalle: "Qué pide atención, en rojo, ámbar y verde, y qué hacer", href: "/semaforos", Icono: Activity, menu: "semaforos", clave: "alertas pendientes urgente atender rojo verde" },
   { grupo: "Cuenta", tipo: "registrar", titulo: "Agregar a alguien al equipo", detalle: "Elige su perfil y su contrato: ordeñador, veterinario, jornalero…", href: "/mas/miembros", Icono: UserPlus, gestion: true, servicio: "equipo", clave: "equipo invitacion" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Exportar los datos de la finca", detalle: "Todo en un Excel: animales, leche, sanidad, compras, ventas…", href: "/mas/exportar", Icono: Download, propietario: true, clave: "descargar respaldo copia backup salir cancelar sacar informacion" },
@@ -162,11 +163,11 @@ export const ATAJOS: Atajo[] = [
 ];
 
 /** Lo que esta persona puede hacer en esta finca: según su rol y según lo que incluye el plan. */
-export function atajosPara(rol: RolFinca, plan: PlanId, especies: Especie[] = []): Atajo[] {
+export function atajosPara(rol: RolFinca, plan: PlanId, especies: Especie[] = [], afiliado = false): Atajo[] {
   return ATAJOS.filter((a) => {
     if (a.modulo && !(a.tipo === "registrar" ? puedeEscribir(rol, a.modulo, plan) : puedeVer(rol, a.modulo, plan))) return false;
     if (a.servicio && !servicioEnPlan(plan, a.servicio)) return false;
-    if (a.menu && !visibilidadMenu(rol, plan, especies)[a.menu]) return false;
+    if (a.menu && !visibilidadMenu(rol, plan, especies, undefined, { afiliado, nuevos: 0 })[a.menu]) return false;
     if (a.gestion && !puedeGestionar(rol)) return false;
     if (a.propietario && rol !== "propietario") return false;
     return true;

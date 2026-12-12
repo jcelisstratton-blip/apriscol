@@ -18,7 +18,7 @@ const TABS = [
  * Barra inferior de 4 pestañas con un botón central de acción rápida (patrón Mobbin: Attio, ClickUp, Jobber).
  * Respeta el área segura del teléfono. Desde pantallas anchas (lg) se oculta: ahí manda el menú lateral (`NavLateral`).
  */
-export function BottomNav({ rol, plan, especies = [] }: { rol: RolFinca; plan: PlanId; especies?: Especie[] }) {
+export function BottomNav({ rol, plan, especies = [], eventos = false }: { rol: RolFinca; plan: PlanId; especies?: Especie[]; eventos?: boolean }) {
   const ruta = usePathname();
   const { abierta, abrir, cerrar } = useHojaAlGrano(false);
 
@@ -67,7 +67,7 @@ export function BottomNav({ rol, plan, especies = [] }: { rol: RolFinca; plan: P
         </div>
       </nav>
 
-      <HojaAlGrano abierta={abierta} onCerrar={cerrar} rol={rol} plan={plan} especies={especies} />
+      <HojaAlGrano abierta={abierta} onCerrar={cerrar} rol={rol} plan={plan} especies={especies} eventos={eventos} />
     </>
   );
 }

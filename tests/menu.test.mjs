@@ -166,3 +166,13 @@ test("menú: «Registrar sin señal» lo ve quien anota algo sin señal, y no qu
   assert.equal(menuPrincipal(visibilidadMenu("propietario", "profesional"))[0].entradas.at(-1).etiqueta, "Registrar sin señal", "en el primer bloque, después de Hato");
 });
 
+
+test("eventos: solo el afiliado ve la entrada y su atajo, con «Nuevo» mientras tenga alguno sin responder", () => {
+  const entrada = (e) => menuPrincipal(visibilidadMenu("propietario", "hacienda", [], "estandar", e)).flatMap((g) => g.entradas).find((x) => x.href === "/eventos");
+  assert.equal(entrada(undefined), undefined);
+  assert.equal(entrada({ afiliado: false, nuevos: 3 }), undefined);
+  assert.equal(entrada({ afiliado: true, nuevos: 2 }).nuevo, true);
+  assert.equal(entrada({ afiliado: true, nuevos: 0 }).nuevo, false);
+  assert.ok(atajosPara("ordenador", "cria", [], true).some((a) => a.href === "/eventos"));
+  assert.ok(!atajosPara("ordenador", "cria").some((a) => a.href === "/eventos"));
+});

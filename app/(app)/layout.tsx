@@ -7,6 +7,7 @@ import { NavLateral } from "@/components/NavLateral";
 import { MotorCampo } from "@/components/MotorCampo";
 import { ProveedorMoneda } from "@/components/ProveedorMoneda";
 import { esAdminPlataforma, obtenerContexto } from "@/lib/contexto";
+import { resumenEventos } from "@/lib/eventos";
 import { visibilidadMenu } from "@/lib/menu";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
@@ -28,6 +29,8 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
     if (afiliacion) redirect("/onboarding/animales");
   }
 
+  const visibilidad = visibilidadMenu(rol, finca.plan, finca.especies, finca.tarifa, await resumenEventos());
+
   return (
     <ProveedorMoneda moneda={finca.moneda}>
       <NavLateral
@@ -38,7 +41,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
         rol={rol}
         plan={finca.plan}
         especies={finca.especies}
-        visibilidad={visibilidadMenu(rol, finca.plan, finca.especies, finca.tarifa)}
+        visibilidad={visibilidad}
         esSuperadmin={esSuperadmin}
       />
       <div className="lg:pl-64">
@@ -50,7 +53,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
           {children}
         </main>
       </div>
-      <BottomNav rol={rol} plan={finca.plan} especies={finca.especies} />
+      <BottomNav rol={rol} plan={finca.plan} especies={finca.especies} eventos={visibilidad.eventos} />
       <MotorCampo usuarioId={user.id} fincaId={finca.id} />
     </ProveedorMoneda>
   );
