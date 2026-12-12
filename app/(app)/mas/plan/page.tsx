@@ -6,10 +6,11 @@ import { Encabezado } from "@/components/Encabezado";
 import { EstadoVacio } from "@/components/EstadoVacio";
 import { Insignia } from "@/components/Insignia";
 import { MejorarPlan } from "@/components/MejorarPlan";
+import { PlanAfiliado } from "@/components/PlanAfiliado";
 import { PagoNequi } from "@/components/PagoNequi";
 import { Tarjeta } from "@/components/Tarjeta";
 import { obtenerContexto } from "@/lib/contexto";
-import { formatoFecha } from "@/lib/fechas";
+import { formatoFecha, hoyBogota } from "@/lib/fechas";
 import { datosNequi, pesosPorDolar } from "@/lib/pago-manual";
 import { nombrePlan, PLANES, pesos, planesSuperiores, planPorId, precioMes, usd } from "@/lib/planes";
 import { numeroDeFinca } from "@/lib/planes-servidor";
@@ -27,6 +28,7 @@ export default async function PaginaPlan({ searchParams }: { searchParams: Promi
   const { user, finca, fincas, rol, vigencia } = await obtenerContexto();
   const actual = planPorId(finca.plan);
   const superiores = planesSuperiores(finca.plan);
+  const afiliado = finca.tarifa === "afiliado_fedeanco";
 
   const supabase = await crearClienteServidor();
   // Cada finca tiene su plan. El lugar de esta finca entre las del propietario decide el descuento: la primera paga completo, desde la segunda 10 % menos.
@@ -54,7 +56,7 @@ export default async function PaginaPlan({ searchParams }: { searchParams: Promi
       <AyudaModulo ayuda={AYUDA_PANTALLA["/mas/plan"]} />
 
       <div className="space-y-3.5">
-        {planElegido && rol === "propietario" ? (
+        {planElegido && rol === "propietario" && !afiliado ? (
           <Aviso tipo="info">Elegiste el plan {planElegido.nombre}. Tu finca ya está creada en Cría: pídelo abajo y, cuando pagues por Nequi, el equipo lo activa.</Aviso>
         ) : null}
         <Tarjeta titulo="Tu plan">
@@ -83,6 +85,26 @@ export default async function PaginaPlan({ searchParams }: { searchParams: Promi
 
         {rol !== "propietario" ? (
           <Aviso tipo="info">Solo el propietario de la finca puede mejorar el plan. Pídele que lo haga desde «Más → Mejorar mi plan».</Aviso>
+        ) : afiliado ? (
+          <>
+            <PlanAfiliado
+              pagado={finca.plan === "hacienda"}
+              planActual={actual.nombre}
+              venceEn={finca.plan_vence_en}
+              hoy={hoyBogota()}
+              mensual={usd(precioMes(planPorId("hacienda"), false, numeroFinca, finca.tarifa))}
+              pendiente={Boolean(pendiente)}
+            />
+            {pendiente ? (
+              <PagoNequi
+                titulo={`Tu pago de afiliado · ${pendiente.periodo === "anual" ? "anual" : "mensual"}`}
+                monto={montoPendiente.texto}
+                pesos={montoPendiente.pesos}
+                nequi={datosNequi()}
+                referencia={`${finca.nombre} · ${user.email ?? ""}`.trim()}
+              />
+            ) : null}
+          </>
         ) : superiores.length === 0 ? (
           <Tarjeta>
             <EstadoVacio icono={<Rocket strokeWidth={1.5} />} titulo="Ya tienes el plan más completo" descripcion="Esta finca ya tiene todos los servicios de Apriscol. Si tienes otra finca, mejora su plan desde ella." />

@@ -2,7 +2,7 @@ import { CirclePlay, Inbox, Plug, Smartphone, WifiOff, Activity, Baby, Beef, Box
 import { puedeEscribir, puedeGestionar, puedeVer, revisaNovedades } from "@/lib/permisos";
 import { reportesVisibles } from "@/lib/reportes/catalogo";
 import { areasSemaforo } from "@/lib/semaforos";
-import type { Especie, PlanId, RolFinca } from "@/lib/tipos";
+import type { Especie, PlanId, RolFinca, Tarifa } from "@/lib/tipos";
 
 /**
  * El menú de la app, definido una sola vez: lo dibujan el menú lateral del computador (`NavLateral`) y la lista de «Más» del celular
@@ -46,7 +46,7 @@ export type VisibilidadMenu = {
   planMejorable: boolean;
 };
 
-export function visibilidadMenu(rol: RolFinca, plan: PlanId, especies: Especie[] = []): VisibilidadMenu {
+export function visibilidadMenu(rol: RolFinca, plan: PlanId, especies: Especie[] = [], tarifa: Tarifa = "estandar"): VisibilidadMenu {
   const ve = (m: Parameters<typeof puedeVer>[1]) => puedeVer(rol, m, plan);
   return {
     novedades: ve("novedades"),
@@ -68,7 +68,8 @@ export function visibilidadMenu(rol: RolFinca, plan: PlanId, especies: Especie[]
     datosFinca: puedeGestionar(rol),
     propietario: rol === "propietario",
     agregarFinca: puedeGestionar(rol),
-    planMejorable: plan !== "hacienda",
+    // El afiliado a FEDEANCO tiene su plan de afiliado: no se le ofrece cambiarlo.
+    planMejorable: plan !== "hacienda" && tarifa !== "afiliado_fedeanco",
   };
 }
 

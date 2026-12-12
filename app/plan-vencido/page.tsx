@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { PlanVencidoVista } from "@/components/PlanVencidoVista";
 import { obtenerContexto } from "@/lib/contexto";
 import { datosNequi, pesosPorDolar } from "@/lib/pago-manual";
-import { pesos, planPorId, precioMes, usd } from "@/lib/planes";
+import { pesos, planPorId, planQuePaga, precioMes, usd } from "@/lib/planes";
 import { numeroDeFinca } from "@/lib/planes-servidor";
 import { crearClienteServidor } from "@/lib/supabase/server";
 
@@ -17,7 +17,7 @@ export default async function PaginaPlanVencido() {
 
   const supabase = await crearClienteServidor();
   const numero = await numeroDeFinca(supabase, fincas, finca.id);
-  const plan = planPorId(finca.plan);
+  const plan = planPorId(planQuePaga(finca.plan, finca.tarifa));
   const mes = precioMes(plan, false, numero, finca.tarifa);
   const mesAnual = precioMes(plan, true, numero, finca.tarifa);
   const cambio = await pesosPorDolar();

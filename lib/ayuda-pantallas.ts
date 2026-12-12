@@ -274,7 +274,7 @@ export const AYUDA_PANTALLA: Record<string, Ayuda> = {
     puntos: [
       { titulo: "Un plan por finca", texto: "Cada finca tiene su propio plan y su propio pago. Pagas por los servicios que usas, no por cuántos animales tienes." },
       { titulo: "Precios", texto: `Los precios son en dólares por mes, con su equivalente en pesos a la TRM del día. Pagando por año hay ${Math.round(DESCUENTO_ANUAL * 100)} % de descuento, y desde la segunda finca, ${Math.round(DESCUENTO_FINCA_ADICIONAL * 100)} % menos.` },
-      { titulo: "Cambiar de plan", texto: "Elige el plan y el periodo, paga por Nequi y toca «Ya pagué». El equipo de Apriscol confirma el pago y activa el plan." },
+      { titulo: "Cambiar de plan", texto: "Elige el plan y el periodo, paga por Nequi y toca «Ya pagué». El equipo de Apriscol confirma el pago y activa el plan. El afiliado a FEDEANCO no cambia de plan: paga el de afiliado desde que se acaba lo que ya tenía pagado." },
       { titulo: "Vigencia", texto: "Te avisamos 7 días antes de que venza. Si vence, por unos días la finca queda en solo lectura. Tus datos se conservan y siempre puedes descargarlos en Excel." },
     ],
     enlace: { href: "/mas/exportar", texto: "Descargar mis datos en Excel" },

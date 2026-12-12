@@ -9,7 +9,7 @@ import { mensajeCobranza, telefonoWhatsApp } from "@/lib/cobranza";
 import { textoAuditoria } from "@/lib/auditoria-texto";
 import { diasHasta, fechaHoraBogota, formatoFecha, hoyBogota } from "@/lib/fechas";
 import type { DatosNequi } from "@/lib/pago-manual";
-import { nombrePlan } from "@/lib/planes";
+import { nombrePlan, planQuePaga } from "@/lib/planes";
 import type { FichaFinca, Tarifa } from "@/lib/tipos";
 
 const ETIQUETA = { vigente: "Al día", por_vencer: "Por vencer", gracia: "Solo lectura", bloqueada: "Bloqueada", pendiente: "Pendiente de pago" } as const;
@@ -69,7 +69,7 @@ export function FichaFincaVista({ ficha, nequi, tarifa = "estandar" }: { ficha: 
           <Fila etiqueta="Pagada hasta">{finca.plan_vence_en ? formatoFecha(finca.plan_vence_en, { day: "numeric", month: "long", year: "numeric" }) : finca.estado === "pendiente" ? "Esperando el primer pago" : "Sin vencimiento"}</Fila>
           <Fila etiqueta="Activada">{finca.activada_en ? formatoFecha(finca.activada_en.slice(0, 10)) : "Todavía no"}</Fila>
         </dl>
-        <AccionVigencia fincaId={finca.id} plan={finca.plan} venceEn={finca.plan_vence_en} correo={dueno.email} cuentaPruebas={dueno.cuenta_pruebas} />
+        <AccionVigencia fincaId={finca.id} plan={planQuePaga(finca.plan, tarifa)} venceEn={finca.plan_vence_en} correo={dueno.email} cuentaPruebas={dueno.cuenta_pruebas} />
       </Tarjeta>
 
       <Link href={`/admin/fincas/${finca.id}/avisos`} className="flex min-h-14 items-center gap-3 rounded-3xl bg-papel px-4 ring-1 ring-arena transition active:scale-[0.99]">
