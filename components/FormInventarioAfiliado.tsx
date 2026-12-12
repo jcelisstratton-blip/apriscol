@@ -25,7 +25,7 @@ export function FormInventarioAfiliado({ razas, inicial }: { razas: RazaOpcion[]
         setError(undefined);
         iniciar(async () => {
           const r = await guardarInventarioAfiliado(datos);
-          if (r.ok) router.push("/onboarding/plan");
+          if (r.ok) router.push("/");
           else setError(r.error);
         });
       }}

@@ -8665,6 +8665,10 @@ export type Database = {
         Args: { p_parto: string }
         Returns: Json
       }
+      crear_mi_finca_afiliado: {
+        Args: { p_departamento: string; p_municipio: string }
+        Returns: string
+      }
       mis_consecutivos: { Args: never; Returns: Json }
       solicitar_consecutivos: {
         Args: { p_cantidad: number; p_formulario: string }

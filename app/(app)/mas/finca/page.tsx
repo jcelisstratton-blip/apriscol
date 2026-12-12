@@ -29,6 +29,9 @@ export default async function PaginaEditarFinca() {
   // Los prefijos que FEDEANCO tiene del afiliado (el del libro genealógico primero) se eligen en el formulario; la fecha de asignación solo se muestra.
   const prefijos = opcionesPrefijo(federacion.datos);
   const asignado = federacion.datos?.prefijos.find((x) => x.asignado);
+  // El afiliado nuevo (entró pagando su afiliación) tiene el prefijo que se le asignó al enviar sus datos.
+  const { data: nuevo } = federacion.datos ? { data: null } : await supabase.rpc("mis_datos_afiliado_nuevo");
+  const prefijoNuevo = (nuevo as { criadero?: { prefijo?: string | null } | null } | null)?.criadero?.prefijo;
 
   // Las especies con animales registrados no se pueden quitar de la finca.
   const enUso: Especie[] = [];
@@ -55,7 +58,8 @@ export default async function PaginaEditarFinca() {
             nota="Estos datos los maneja la federación: aquí solo se muestran."
           />
         ) : null}
-        {!federacion.datos ? (
+        {prefijoNuevo ? <DatosSoloLectura titulo="Tu prefijo" filas={[{ etiqueta: "Prefijo asignado", valor: prefijoNuevo }]} nota="Se asignó al registrar tu criadero." /> : null}
+        {!federacion.datos && !nuevo ? (
           <Tarjeta>
             <h2 className="mb-2 text-base font-semibold">¿Eres afiliado a FEDEANCO?</h2>
             <FormVincularFederacion />

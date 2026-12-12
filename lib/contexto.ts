@@ -48,9 +48,9 @@ export const obtenerContexto = cache(async (): Promise<Contexto> => {
   const ids = (miembros ?? []).map((m) => m.finca_id);
   if (ids.length === 0) {
     if (await esAdminPlataforma()) redirect("/admin");
-    // Quien pagó «Afiliarme a FEDEANCO» sin estar en terceros y ya tiene el soporte aprobado: primero llena sus datos, su criadero y su inventario inicial.
+    // Quien pagó «Afiliarme a FEDEANCO» sin estar en terceros y ya tiene el soporte aprobado: primero llena sus datos, su criadero y su inventario inicial; con todo enviado, se le crea la finca y entra.
     const { data: nuevo } = await supabase.rpc("mis_datos_afiliado_nuevo");
-    if (nuevo && !(nuevo as { inventario?: unknown }).inventario) redirect("/onboarding/afiliarme/datos");
+    if (nuevo) redirect((nuevo as { inventario?: unknown }).inventario ? "/onboarding/afiliarme/entrar" : "/onboarding/afiliarme/datos");
     // Afiliado a FEDEANCO que aún no tiene finca (el pago va antes: al aprobarlo el equipo la crea): su pantalla es la de la afiliación, no la de crear finca.
     const { data: afiliacion } = await supabase.from("afiliaciones_federacion").select("estado").eq("user_id", user.id).maybeSingle();
     redirect(afiliacion ? "/onboarding/afiliacion" : "/onboarding");

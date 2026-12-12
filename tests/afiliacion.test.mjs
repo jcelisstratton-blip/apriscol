@@ -248,7 +248,6 @@ test("afiliado nuevo: el prefijo lo asigna la base (4 letras, sin repetir) y «V
   const datos = leer("app/onboarding/afiliarme/datos/page.tsx");
   assert.match(datos, /paso === "persona" \? \(\s*<BotonVolverLogin \/>/);
   assert.match(datos, /PASOS_AFILIADO_NUEVO\.indexOf\(paso\) - 1/);
-  assert.match(leer("app/onboarding/plan/page.tsx"), /\/onboarding\/afiliarme\/datos\?paso=inventario/);
 });
 
 test("consecutivos: se piden con la función de la base y el afiliado nuevo cuenta como afiliado", () => {
@@ -257,4 +256,12 @@ test("consecutivos: se piden con la función de la base y el afiliado nuevo cuen
   assert.match(sql, /revoke execute on function public\.mis_consecutivos\(\) from public, anon;/);
   assert.match(leer("app/(app)/mas/consecutivos/actions.ts"), /rpc\("solicitar_consecutivos"/);
   assert.match(leer("lib/menu.ts"), /href: "\/mas\/consecutivos"/);
+});
+
+test("afiliado nuevo con sus datos completos: no elige plan, se le crea la finca y entra a la app", () => {
+  for (const archivo of ["lib/contexto.ts", "app/onboarding/plan/page.tsx", "app/onboarding/afiliarme/datos/page.tsx"]) assert.ok(leer(archivo).includes("/onboarding/afiliarme/entrar"), archivo);
+  assert.match(leer("components/FormInventarioAfiliado.tsx"), /router\.push\("\/"\)/);
+  const sql = leer("supabase/migrations/20261212064459_afiliado_nuevo_crea_su_finca.sql");
+  assert.match(sql, /if v_finca is not null then return v_finca; end if;/);
+  assert.match(sql, /revoke execute on function public\.crear_mi_finca_afiliado\(text, text\) from public, anon;/);
 });
