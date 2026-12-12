@@ -349,6 +349,111 @@ export type Database = {
           },
         ]
       }
+      asociacion_socios: {
+        Row: {
+          asociacion_id: string
+          created_at: string
+          tercero_id: string
+          tipo_socio: string | null
+          tipo_tercero: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          asociacion_id: string
+          created_at?: string
+          tercero_id: string
+          tipo_socio?: string | null
+          tipo_tercero?: string | null
+        }
+        Update: {
+          asociacion_id?: string
+          created_at?: string
+          tercero_id?: string
+          tipo_socio?: string | null
+          tipo_tercero?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asociacion_socios_asociacion_id_fkey"
+            columns: ["asociacion_id"]
+            isOneToOne: false
+            referencedRelation: "asociaciones"
+            referencedColumns: ["nid"]
+          },
+          {
+            foreignKeyName: "asociacion_socios_tercero_id_fkey"
+            columns: ["tercero_id"]
+            isOneToOne: false
+            referencedRelation: "terceros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      asociaciones: {
+        Row: {
+          correo: string | null
+          created_at: string
+          departamento_dane: string | null
+          direccion: string | null
+          fecha_ingreso: string | null
+          municipio_dane: string | null
+          nid: string
+          nombre: string
+          telefonos: string | null
+          tercero_id: string | null
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          correo?: string | null
+          created_at?: string
+          departamento_dane?: string | null
+          direccion?: string | null
+          fecha_ingreso?: string | null
+          municipio_dane?: string | null
+          nid: string
+          nombre: string
+          telefonos?: string | null
+          tercero_id?: string | null
+          url?: string | null
+        }
+        Update: {
+          correo?: string | null
+          created_at?: string
+          departamento_dane?: string | null
+          direccion?: string | null
+          fecha_ingreso?: string | null
+          municipio_dane?: string | null
+          nid?: string
+          nombre?: string
+          telefonos?: string | null
+          tercero_id?: string | null
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "asociaciones_departamento_dane_fkey"
+            columns: ["departamento_dane"]
+            isOneToOne: false
+            referencedRelation: "divipola_departamentos"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "asociaciones_municipio_dane_fkey"
+            columns: ["municipio_dane"]
+            isOneToOne: false
+            referencedRelation: "divipola_municipios"
+            referencedColumns: ["codigo"]
+          },
+          {
+            foreignKeyName: "asociaciones_tercero_id_fkey"
+            columns: ["tercero_id"]
+            isOneToOne: true
+            referencedRelation: "terceros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auditoria_admin: {
         Row: {
           accion: string
@@ -5074,6 +5179,7 @@ export type Database = {
       }
       prefijos: {
         Row: {
+          asociacion_id: string | null
           created_at: string
           criadero: string | null
           datos_origen: NonNullable<Json>
@@ -5100,6 +5206,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          asociacion_id?: string | null
           created_at?: string
           criadero?: string | null
           datos_origen?: NonNullable<Json>
@@ -5125,6 +5232,7 @@ export type Database = {
           tid_socio?: string | null
         }
         Update: {
+          asociacion_id?: string | null
           created_at?: string
           criadero?: string | null
           datos_origen?: NonNullable<Json>
@@ -5150,6 +5258,13 @@ export type Database = {
           tid_socio?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "prefijos_asociacion_id_fkey"
+            columns: ["asociacion_id"]
+            isOneToOne: false
+            referencedRelation: "asociaciones"
+            referencedColumns: ["nid"]
+          },
           {
             foreignKeyName: "prefijos_departamento_dane_fkey"
             columns: ["departamento_dane"]
