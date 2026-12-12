@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, FileText, KeyRound, LogOut, MapPin, ShieldCheck, type LucideIcon } from "lucide-react";
 import { Encabezado } from "@/components/Encabezado";
+import { EtiquetaNuevo } from "@/components/EtiquetaNuevo";
 import { AvisoGuardado } from "@/components/AvisoGuardado";
 import { FincaSelector } from "@/components/FincaSelector";
 import { Insignia } from "@/components/Insignia";
 import { Tarjeta } from "@/components/Tarjeta";
 import { esAdminPlataforma, obtenerContexto } from "@/lib/contexto";
+import { resumenEventos } from "@/lib/eventos";
 import { nombrePlan } from "@/lib/planes";
 import { menuFinca, menuPrincipal, visibilidadMenu } from "@/lib/menu";
 import { ETIQUETA_ROL } from "@/lib/permisos";
@@ -17,11 +19,14 @@ export const metadata: Metadata = { title: "Más" };
 const FILA = "flex min-h-14 items-center gap-3.5 px-1 py-2";
 
 /** Una fila de la lista de «Más»: icono, nombre y flecha. */
-function Fila({ href, Icono, texto, ocre = false }: { href: string; Icono: LucideIcon; texto: string; ocre?: boolean }) {
+function Fila({ href, Icono, texto, ocre = false, nuevo = false }: { href: string; Icono: LucideIcon; texto: string; ocre?: boolean; nuevo?: boolean }) {
   return (
     <Link href={href} className={FILA}>
       <Icono className={`size-5 ${ocre ? "text-ocre" : "text-musgo"}`} strokeWidth={1.75} />
-      <span className="flex-1 font-semibold">{texto}</span>
+      <span className="flex-1 font-semibold">
+        {texto}
+        {nuevo ? <EtiquetaNuevo /> : null}
+      </span>
       <ChevronRight className="size-5 text-humo" strokeWidth={1.75} />
     </Link>
   );
@@ -33,7 +38,7 @@ export default async function PaginaMas({ searchParams }: { searchParams: Promis
   const nombre = perfil?.nombre || user.email;
   const ubicacion = [finca.municipio, finca.departamento].filter(Boolean).join(", ");
   const admin = await esAdminPlataforma();
-  const visibilidad = visibilidadMenu(rol, finca.plan, finca.especies, finca.tarifa);
+  const visibilidad = visibilidadMenu(rol, finca.plan, finca.especies, finca.tarifa, await resumenEventos());
   const afiliado = finca.tarifa === "afiliado_fedeanco";
   // Hoy y Hato son pestañas de la barra de abajo; lo demás del primer grupo (Novedades) sí va aquí.
   const grupos = menuPrincipal(visibilidad).map((g) => (g.id === "inicio" ? { ...g, entradas: g.entradas.filter((e) => e.href !== "/" && e.href !== "/hato") } : g)).filter((g) => g.entradas.length > 0);
@@ -89,7 +94,7 @@ export default async function PaginaMas({ searchParams }: { searchParams: Promis
           <Tarjeta key={g.id} titulo={g.titulo}>
             <div className="divide-y divide-arena">
               {g.entradas.map((e) => (
-                <Fila key={e.href} href={e.href} Icono={e.Icono} texto={e.etiqueta} ocre={e.acento} />
+                <Fila key={e.href} href={e.href} Icono={e.Icono} texto={e.etiqueta} ocre={e.acento} nuevo={e.nuevo} />
               ))}
             </div>
           </Tarjeta>
@@ -98,7 +103,7 @@ export default async function PaginaMas({ searchParams }: { searchParams: Promis
         <Tarjeta titulo="Mi finca">
           <div className="divide-y divide-arena">
             {entradasFinca.map((e) => (
-              <Fila key={e.href} href={e.href} Icono={e.Icono} texto={e.etiqueta} ocre={e.acento} />
+              <Fila key={e.href} href={e.href} Icono={e.Icono} texto={e.etiqueta} ocre={e.acento} nuevo={e.nuevo} />
             ))}
           </div>
         </Tarjeta>

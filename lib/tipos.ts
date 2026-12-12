@@ -379,6 +379,10 @@ export type MisConsecutivos = {
 /** Consecutivos de FEDEANCO que necesita registrar a una cría y cuántos tiene disponibles (estado 0) el afiliado (`consecutivos_para_crg`). */
 export type ConsecutivosCrg = { afiliado: boolean; requeridos: { codigo: string; disponibles: number; numeros: { id: number; numero: string }[] }[]; chips: { id: number; chip: string }[] };
 /** Lo que FEDEANCO tiene de la persona y de sus criaderos (`datos_afiliado_federacion`); el criadero del libro genealógico va primero. */
+export type ResumenEventos = { afiliado: boolean; nuevos: number };
+export type DecisionEvento = "inscrito" | "no_interesa";
+/** Un evento de FEDEANCO con la respuesta de la persona (`eventos_federacion`). */
+export type EventoFederacion = { id: string; nombre: string; fecha: string | null; descripcion: string; lugar: string; imagen_ruta: string | null; decision: DecisionEvento | null; pasado: boolean };
 export type DatosAfiliadoFederacion = {
   persona: {
     nombre?: string | null; telefonos?: string | null; direccion?: string | null; profesion?: string | null; departamento?: string | null; municipio?: string | null;
@@ -1925,6 +1929,9 @@ export type Database = {
       enviar_comprobante_afiliacion: { Args: { p_ruta: string }; Returns: undefined };
       enviar_soporte_afiliacion: { Args: { p_ruta: string }; Returns: undefined };
       datos_afiliado_federacion: { Args: Record<string, never>; Returns: DatosAfiliadoFederacion };
+      resumen_eventos: { Args: Record<string, never>; Returns: ResumenEventos };
+      eventos_federacion: { Args: Record<string, never>; Returns: { afiliado: boolean; eventos: EventoFederacion[] } };
+      responder_evento: { Args: { p_evento: string; p_inscribe: boolean }; Returns: undefined };
       consecutivos_para_crg: { Args: { p_parto: string }; Returns: ConsecutivosCrg };
       crear_mi_finca_afiliado: { Args: { p_departamento: string; p_municipio: string }; Returns: string };
       mis_consecutivos: { Args: Record<string, never>; Returns: MisConsecutivos };

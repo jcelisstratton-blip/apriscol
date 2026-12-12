@@ -5,7 +5,7 @@ import type { Database } from "@/lib/tipos";
 /** URLs firmadas (1 hora) para mostrar fotos privadas de un bucket. Devuelve ruta → URL. */
 export async function urlsFotos(
   supabase: SupabaseClient<Database>,
-  bucket: "premios" | "fotos-animales",
+  bucket: "premios" | "fotos-animales" | "eventos-imagenes",
   rutas: (string | null | undefined)[],
 ): Promise<Map<string, string>> {
   const unicas = [...new Set(rutas.filter((r): r is string => !!r))];

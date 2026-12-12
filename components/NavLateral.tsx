@@ -7,6 +7,7 @@ import { FincaSelector } from "@/components/FincaSelector";
 import { HojaAlGrano } from "@/components/HojaAlGrano";
 import { useHojaAlGrano } from "@/components/useHojaAlGrano";
 import { Marca } from "@/components/Marca";
+import { EtiquetaNuevo } from "@/components/EtiquetaNuevo";
 import { MenuUsuario } from "@/components/MenuUsuario";
 import { destinosMenu, menuFinca, menuPrincipal, type EntradaMenu, type VisibilidadMenu } from "@/lib/menu";
 import { entradaMarcada } from "@/lib/nav";
@@ -52,9 +53,10 @@ export function NavLateral({
       esActivo ? "bg-musgo/12 text-musgo" : "text-humo hover:bg-arena/60 hover:text-tinta"
     }`;
   const TITULO_GRUPO = "px-3 pb-1 text-[0.6875rem] font-bold uppercase tracking-[0.09em] text-humo/75";
-  const fila = ({ href, etiqueta, Icono }: EntradaMenu) => (
+  const fila = ({ href, etiqueta, Icono, nuevo }: EntradaMenu) => (
     <Link key={href} href={href} aria-current={activo(href) ? "page" : undefined} className={clase(activo(href))}>
       <Icono className="size-5 shrink-0" strokeWidth={activo(href) ? 2.1 : 1.7} /> {etiqueta}
+      {nuevo ? <EtiquetaNuevo /> : null}
     </Link>
   );
 
@@ -98,7 +100,7 @@ export function NavLateral({
         </div>
       </aside>
 
-      <HojaAlGrano abierta={abierta} onCerrar={cerrar} rol={rol} plan={plan} especies={especies} />
+      <HojaAlGrano abierta={abierta} onCerrar={cerrar} rol={rol} plan={plan} especies={especies} eventos={visibilidad.eventos} />
     </>
   );
 }

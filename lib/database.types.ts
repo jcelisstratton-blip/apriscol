@@ -2493,6 +2493,30 @@ export type Database = {
           },
         ]
       }
+      federacion_evento_respuestas: {
+        Row: {
+          decidido_en: string
+          decision: string
+          evento_id: string
+          tercero_id: string | null
+          user_id: string
+        }
+        Insert: {
+          decidido_en?: string
+          decision: string
+          evento_id: string
+          tercero_id?: string | null
+          user_id: string
+        }
+        Update: {
+          decidido_en?: string
+          decision?: string
+          evento_id?: string
+          tercero_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       ferias: {
         Row: {
           created_at: string
@@ -8715,6 +8739,18 @@ export type Database = {
       }
       anexar_soporte_consecutivos: {
         Args: { p_id: string; p_soporte: string }
+        Returns: undefined
+      }
+      resumen_eventos: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      eventos_federacion: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      responder_evento: {
+        Args: { p_evento: string; p_inscribe: boolean }
         Returns: undefined
       }
       solicitar_crg: {
