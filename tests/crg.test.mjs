@@ -77,5 +77,5 @@ test("los consecutivos del CRG igual que el chip: al pedirlo quedan reservados; 
   const sql = readFileSync(new URL("../supabase/migrations/20261212112708_consecutivos_se_marcan_al_aprobar.sql", import.meta.url), "utf8");
   assert.match(sql, /update public\.consecutivos set solicitud_registro_id = v_sol where id = any\(p_consecutivos\);/);
   assert.match(sql, /update public\.consecutivos set estado = 1, fecha_uso = [^;]* where solicitud_registro_id = new\.id;/);
-  assert.equal(sql.match(/set estado = 1/g).length, 2);
+  assert.equal(sql.match(/set estado = 1/g).length, 1); // nada de consecutivos usados al pedir
 });
