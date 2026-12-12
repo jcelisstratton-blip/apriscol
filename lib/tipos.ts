@@ -1636,6 +1636,9 @@ export type NotificacionEnvio = {
   created_at: string;
 };
 
+export type TarifaAfiliacion = { id: number; categoria: string; tipo: string | null; afiliacion: number; sostenimiento_trimestral: number | null; orden: number; created_at: string };
+export type CuentaPagoFedeanco = { id: number; concepto: "afiliacion"; banco: string; tipo_cuenta: "Ahorros" | "Corriente"; numero_cuenta: string; titular: string | null; activa: boolean; created_at: string };
+
 export type Database = {
   __InternalSupabase: { PostgrestVersion: "14.18" };
   public: {
@@ -1687,6 +1690,8 @@ export type Database = {
       inventario_alimento_movimientos: Tabla<InventarioAlimentoMovimiento, "finca_id" | "producto_id" | "tipo" | "fecha" | "cantidad">;
       inventario_movimientos: Tabla<InventarioMovimiento, "finca_id" | "producto_vet_id" | "tipo" | "fecha" | "cantidad">;
       telegram_vinculos: Tabla<TelegramVinculo, "finca_id" | "user_id">;
+      tarifas_afiliacion: Tabla<TarifaAfiliacion, "categoria" | "afiliacion" | "orden">;
+      cuentas_pago_fedeanco: Tabla<CuentaPagoFedeanco, "banco" | "tipo_cuenta" | "numero_cuenta">;
       tokens_ia: Tabla<TokenIa, "finca_id" | "user_id" | "nombre" | "prefijo" | "huella">;
       notificacion_preferencias: Tabla<NotificacionPreferencias, "finca_id" | "user_id">;
       notificacion_envios: Tabla<NotificacionEnvio, "finca_id" | "user_id" | "tipo" | "clave">;

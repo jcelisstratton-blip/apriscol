@@ -1466,6 +1466,40 @@ export type Database = {
           },
         ]
       }
+      cuentas_pago_fedeanco: {
+        Row: {
+          activa: boolean
+          banco: string
+          concepto: string
+          created_at: string
+          id: number
+          numero_cuenta: string
+          tipo_cuenta: string
+          titular: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activa?: boolean
+          banco: string
+          concepto?: string
+          created_at?: string
+          id?: never
+          numero_cuenta: string
+          tipo_cuenta: string
+          titular?: string | null
+        }
+        Update: {
+          activa?: boolean
+          banco?: string
+          concepto?: string
+          created_at?: string
+          id?: never
+          numero_cuenta?: string
+          tipo_cuenta?: string
+          titular?: string | null
+        }
+        Relationships: []
+      }
       despachos_leche: {
         Row: {
           client_request_id: string | null
@@ -6275,6 +6309,37 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      tarifas_afiliacion: {
+        Row: {
+          afiliacion: number
+          categoria: string
+          created_at: string
+          id: number
+          orden: number
+          sostenimiento_trimestral: number | null
+          tipo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          afiliacion: number
+          categoria: string
+          created_at?: string
+          id?: never
+          orden: number
+          sostenimiento_trimestral?: number | null
+          tipo?: string | null
+        }
+        Update: {
+          afiliacion?: number
+          categoria?: string
+          created_at?: string
+          id?: never
+          orden?: number
+          sostenimiento_trimestral?: number | null
+          tipo?: string | null
+        }
+        Relationships: []
       }
       telegram_vinculos: {
         Row: {
