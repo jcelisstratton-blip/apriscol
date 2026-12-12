@@ -64,7 +64,7 @@ export async function guardarDatosAfiliadoNuevo(form: FormData): Promise<Resulta
   return { ok: true };
 }
 
-/** Paso 2: el criadero y los prefijos que pide (hasta tres). */
+/** Paso 2: el criadero. El prefijo lo asigna la base al enviar el inventario (los parámetros p_prefijo* quedan vacíos). */
 export async function guardarCriaderoAfiliado(form: FormData): Promise<ResultadoPaso> {
   await obtenerUsuario();
   const supabase = await crearClienteServidor();
@@ -74,9 +74,9 @@ export async function guardarCriaderoAfiliado(form: FormData): Promise<Resultado
     p_departamento_dane: ubic.departamento_dane ?? "",
     p_municipio_dane: ubic.municipio_dane ?? "",
     p_direccion: texto(form, "direccion").slice(0, 200),
-    p_prefijo1: texto(form, "prefijo1"),
-    p_prefijo2: texto(form, "prefijo2"),
-    p_prefijo3: texto(form, "prefijo3"),
+    p_prefijo1: "",
+    p_prefijo2: "",
+    p_prefijo3: "",
   });
   if (error) return { ok: false, error: mensajeAmigable(error.message) };
   revalidatePath("/onboarding/afiliarme/datos");

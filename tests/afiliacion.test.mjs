@@ -239,3 +239,14 @@ test("afiliado nuevo: cada paso tiene «Volver» al login y el inventario ofrece
   const grupos = leer("lib/afiliado-nuevo.ts");
   assert.ok(grupos.includes('especie: "caprino"') && grupos.includes('especie: "ovino"'));
 });
+
+test("afiliado nuevo: el prefijo lo asigna la base (4 letras, sin repetir) y «Volver» va al paso anterior", () => {
+  const sql = leer("supabase/migrations/20261212061131_afiliado_prefijo_automatico.sql");
+  assert.match(sql, /generate_series\(1, 4\)/);
+  assert.match(sql, /where upper\(btrim\(p\.prefijo\)\) = v_prefijo/);
+  assert.ok(!leer("components/FormCriaderoAfiliado.tsx").includes('name="prefijo'), "ya no se piden prefijos");
+  const datos = leer("app/onboarding/afiliarme/datos/page.tsx");
+  assert.match(datos, /paso === "persona" \? \(\s*<BotonVolverLogin \/>/);
+  assert.match(datos, /PASOS_AFILIADO_NUEVO\.indexOf\(paso\) - 1/);
+  assert.match(leer("app/onboarding/plan/page.tsx"), /\/onboarding\/afiliarme\/datos\?paso=inventario/);
+});
