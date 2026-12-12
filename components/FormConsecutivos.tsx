@@ -7,15 +7,16 @@ import { Campo, CLASE_INPUT } from "@/components/Campo";
 import { Selector } from "@/components/Selector";
 import { useToast } from "@/components/Toast";
 import { ElegirSoporte } from "@/components/ElegirSoporte";
+import { PagoTransferencia } from "@/components/PagoTransferencia";
 import { pedirConsecutivos, prepararSoporteConsecutivos } from "@/app/(app)/mas/consecutivos/actions";
 import { BUCKET_SOPORTES_CONSECUTIVOS } from "@/lib/afiliacion";
 import { leerNumero } from "@/lib/numeros";
 import { nombreFormulario, parrafos } from "@/lib/formularios";
 import { dinero } from "@/lib/moneda";
-import type { FormularioConsecutivo } from "@/lib/tipos";
+import type { CuentaPagoFedeanco, FormularioConsecutivo } from "@/lib/tipos";
 
 /** Pedir consecutivos: el formulario (cualquiera de los de FEDEANCO) y cuántos. Se envía con `onSubmit` para no borrar lo escrito si hay un error. */
-export function FormConsecutivos({ formularios }: { formularios: FormularioConsecutivo[] }) {
+export function FormConsecutivos({ formularios, cuenta }: { formularios: FormularioConsecutivo[]; cuenta: Pick<CuentaPagoFedeanco, "banco" | "tipo_cuenta" | "numero_cuenta" | "titular"> | null }) {
   const [codigo, setCodigo] = useState("");
   const [cantidad, setCantidad] = useState("");
   const [soporte, setSoporte] = useState("");
@@ -78,12 +79,22 @@ export function FormConsecutivos({ formularios }: { formularios: FormularioConse
         </details>
       ) : null}
       {elegido?.pendiente ? <Aviso tipo="info">Ya pediste {elegido.pendiente} de este formulario; espera a que FEDEANCO los apruebe.</Aviso> : null}
-      <Campo etiqueta="Cantidad" ayuda={total ? `De 1 a 200. Valor total: ${dinero(total)}.` : "De 1 a 200."}>
+      <Campo etiqueta="Cantidad" ayuda="De 1 a 200.">
         {(id) => <input id={id} inputMode="numeric" value={cantidad} onChange={(e) => setCantidad(e.target.value)} className={CLASE_INPUT} />}
       </Campo>
+      {total ? (
+        <div role="status" className="rounded-2xl bg-musgo/10 px-4 py-3">
+          <p className="text-sm font-semibold text-musgo-osc">Valor a pagar</p>
+          <p className="font-display text-3xl font-semibold tracking-tight text-musgo-osc">{dinero(total)}</p>
+          <p className="text-sm text-humo">
+            {n} × {dinero(elegido!.valor)} del formulario {elegido!.codigo}
+          </p>
+        </div>
+      ) : null}
+      {total ? <PagoTransferencia titulo="Dónde pagar" monto={null} cuenta={cuenta} referencia={`Consecutivos ${elegido!.codigo}`} /> : null}
       <div className="space-y-2">
         <span className="block text-sm font-semibold">Documento soporte</span>
-        <p className="text-[0.9375rem] leading-relaxed text-humo">Debes adjuntar el documento soporte de tu solicitud (por ejemplo, el comprobante del pago). Sin él no se puede enviar.</p>
+        <p className="text-[0.9375rem] leading-relaxed text-humo">Debes adjuntar el documento soporte de tu solicitud (el comprobante del pago por este valor). Sin él no se puede enviar.</p>
         <ElegirSoporte bucket={BUCKET_SOPORTES_CONSECUTIVOS} preparar={prepararSoporteConsecutivos} ruta={soporte} onRuta={setSoporte} onSubiendo={setSubiendo} rotulo="Adjuntar documento soporte" deshabilitado={pendiente} />
       </div>
       {error ? <Aviso tipo="error">{error}</Aviso> : null}

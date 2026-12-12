@@ -6,12 +6,14 @@ import { AnexarSoporte } from "@/components/AnexarSoporte";
 import { EnlaceBoton } from "@/components/Boton";
 import { Encabezado } from "@/components/Encabezado";
 import { FormConsecutivos } from "@/components/FormConsecutivos";
+import { PagoTransferencia } from "@/components/PagoTransferencia";
 import { Insignia } from "@/components/Insignia";
 import { Tarjeta } from "@/components/Tarjeta";
 import { obtenerContexto } from "@/lib/contexto";
 import { RUTA_AFILIARME } from "@/lib/crg";
 import { FEDERACION } from "@/lib/federacion";
 import { formatoFecha } from "@/lib/fechas";
+import { dinero } from "@/lib/moneda";
 import { puedeGestionar } from "@/lib/permisos";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import type { MisConsecutivos } from "@/lib/tipos";
@@ -26,6 +28,11 @@ export default async function PaginaConsecutivos() {
   const { data, error } = await supabase.rpc("mis_consecutivos");
   if (error) throw new Error(error.message);
   const c = data as MisConsecutivos;
+  // La cuenta sale de la base (hoy FEDEANCO tiene una sola, la de sus pagos de afiliación).
+  const { data: cuenta } = await supabase.from("cuentas_pago_fedeanco").select("banco, tipo_cuenta, numero_cuenta, titular").eq("concepto", "afiliacion").eq("activa", true).maybeSingle();
+  const valorDe = (s: MisConsecutivos["solicitudes"][number]) => (s.valor_unitario ? s.valor_unitario * s.cantidad : null);
+  // Lo pedido que todavía no tiene soporte de pago.
+  const porPagar = c.solicitudes.filter((s) => !s.aprobada_en && !s.con_soporte).reduce((t, s) => t + (valorDe(s) ?? 0), 0);
 
   return (
     <>
@@ -45,8 +52,11 @@ export default async function PaginaConsecutivos() {
           <>
             <Tarjeta titulo="Pedir consecutivos">
               <p className="mb-4 text-[0.9375rem] leading-relaxed text-humo">Elige el formulario y cuántos necesitas. {FEDERACION} revisa la solicitud y, al aprobarla, te asigna los números.</p>
-              <FormConsecutivos formularios={c.formularios} />
+              <FormConsecutivos formularios={c.formularios} cuenta={cuenta} />
             </Tarjeta>
+            {porPagar > 0 ? (
+              <PagoTransferencia titulo="Pago de tus solicitudes pendientes" monto={dinero(porPagar)} cuenta={cuenta} referencia="Consecutivos FEDEANCO" />
+            ) : null}
             <Tarjeta titulo="Tus solicitudes">
               {c.solicitudes.length === 0 ? (
                 <p className="text-[0.9375rem] text-humo">Ninguna todavía.</p>
@@ -62,6 +72,7 @@ export default async function PaginaConsecutivos() {
                       </div>
                       <p className="text-sm text-humo [overflow-wrap:anywhere]">
                         Pedida el {formatoFecha(s.solicitada_en.slice(0, 10))}
+                        {valorDe(s) ? ` · Valor: ${dinero(valorDe(s))}` : ""}
                         {s.numeros?.length ? ` · Números: ${s.numeros.join(", ")}` : ""}
                         {s.nota ? ` · ${s.nota}` : ""}
                         {s.con_soporte ? " · Con soporte" : ""}
