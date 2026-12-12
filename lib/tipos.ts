@@ -1641,7 +1641,7 @@ export type NotificacionEnvio = {
 export type TarifaAfiliacion = { id: number; categoria: string; tipo: string | null; afiliacion: number; sostenimiento_trimestral: number | null; orden: number; created_at: string };
 export type CuentaPagoFedeanco = { id: number; concepto: "afiliacion"; banco: string; tipo_cuenta: "Ahorros" | "Corriente"; numero_cuenta: string; titular: string | null; activa: boolean; created_at: string };
 
-export type SolicitudAfiliacionSoporte = { id: string; user_id: string; ruta: string; estado: "enviado" | "aprobado" | "rechazado"; created_at: string };
+export type SolicitudAfiliacionSoporte = { id: string; user_id: string; ruta: string; estado: "enviado" | "aprobado" | "rechazado"; motivo_rechazo: string | null; revisado_en: string | null; revisado_por: string | null; created_at: string };
 
 export type Database = {
   __InternalSupabase: { PostgrestVersion: "14.18" };

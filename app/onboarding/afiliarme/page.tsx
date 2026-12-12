@@ -4,6 +4,10 @@ import { EnlaceBoton } from "@/components/Boton";
 import { FormComprobante } from "@/components/FormComprobante";
 import { PagoTransferencia } from "@/components/PagoTransferencia";
 import { PantallaAuth } from "@/components/PantallaAuth";
+import { RevisarAprobacion } from "@/components/RevisarAprobacion";
+import { TarjetaSalir } from "@/components/TarjetaSalir";
+import { RecuadroTarjetas } from "@/components/TarjetaOpcion";
+import { estadoSoporte } from "@/lib/afiliacion";
 import { obtenerUsuario } from "@/lib/contexto";
 import { pesos } from "@/lib/planes";
 import { crearClienteServidor } from "@/lib/supabase/server";
@@ -22,20 +26,46 @@ const CATEGORIA_FORMULARIO = "FORMULARIO DE AFILIACION";
 export default async function PaginaAfiliarme() {
   const user = await obtenerUsuario();
   const supabase = await crearClienteServidor();
-  const [{ data: tarifa }, { data: cuenta }, { count: enviados }] = await Promise.all([
+  const [{ data: tarifa }, { data: cuenta }, { data: soportes }] = await Promise.all([
     supabase.from("tarifas_afiliacion").select("afiliacion").eq("categoria", CATEGORIA_FORMULARIO).maybeSingle(),
     supabase.from("cuentas_pago_fedeanco").select("banco, tipo_cuenta, numero_cuenta, titular").eq("concepto", "afiliacion").eq("activa", true).maybeSingle(),
-    supabase.from("solicitudes_afiliacion_soporte").select("*", { count: "exact", head: true }).eq("user_id", user.id),
+    supabase.from("solicitudes_afiliacion_soporte").select("estado, motivo_rechazo").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
   ]);
+  const soporte = estadoSoporte(soportes);
+  // Con un pago enviado o aprobado no se vuelve a pedir: solo se cobra si no ha enviado nada o si el equipo lo rechazó.
+  const cobrar = !soporte || soporte.estado === "rechazado";
   return (
-    <PantallaAuth titulo="Afiliarme a FEDEANCO" subtitulo="Paga el formulario de afiliación por transferencia bancaria. Si prefieres, también puedes empezar con un plan y afiliarte después.">
-      <PagoTransferencia titulo="Formulario de afiliación a FEDEANCO" monto={tarifa ? pesos(tarifa.afiliacion) : null} cuenta={cuenta} referencia="Afiliación FEDEANCO" />
-      {(enviados ?? 0) > 0 ? (
-        <Aviso tipo="exito">Recibimos tu soporte de pago. El equipo lo revisa y te avisa; no tienes que hacer nada más por ahora.</Aviso>
+    <PantallaAuth
+      titulo="Afiliarme a FEDEANCO"
+      subtitulo={
+        cobrar
+          ? "Paga el formulario de afiliación por transferencia bancaria. Si prefieres, también puedes empezar con un plan y afiliarte después."
+          : soporte.estado === "aprobado"
+            ? "Tu pago ya fue aprobado. No tienes que pagar de nuevo."
+            : "Tu pago está en revisión. No tienes que pagar de nuevo."
+      }
+    >
+      {cobrar ? (
+        <>
+          {soporte ? <Aviso tipo="atencion">El equipo no pudo aprobar tu soporte{soporte.motivo ? `: ${soporte.motivo}` : ""}. Adjunta uno nuevo.</Aviso> : null}
+          <PagoTransferencia titulo="Formulario de afiliación a FEDEANCO" monto={tarifa ? pesos(tarifa.afiliacion) : null} cuenta={cuenta} referencia="Afiliación FEDEANCO" />
+          <FormComprobante reenvio={Boolean(soporte)} enviar={enviarSoporteAfiliacion} textos={{ adjuntar: "Adjuntar soporte de pago", enviar: "Enviar soporte" }} />
+        </>
+      ) : soporte.estado === "aprobado" ? (
+        <>
+          <Aviso tipo="exito">Tu pago de la afiliación fue aprobado. Sigue creando tu finca.</Aviso>
+          <EnlaceBoton href="/onboarding?plan=cria">Crear mi finca</EnlaceBoton>
+        </>
       ) : (
-        <FormComprobante enviar={enviarSoporteAfiliacion} textos={{ adjuntar: "Adjuntar soporte de pago", enviar: "Enviar soporte" }} />
+        <>
+          <Aviso tipo="exito">Recibimos tu soporte de pago. El equipo lo revisa y te avisa; no tienes que hacer nada más por ahora.</Aviso>
+          <RevisarAprobacion />
+        </>
       )}
       <EnlaceBoton href="/onboarding/plan" variante="secundario">Volver a los planes</EnlaceBoton>
+      <RecuadroTarjetas compacto>
+        <TarjetaSalir />
+      </RecuadroTarjetas>
     </PantallaAuth>
   );
 }
