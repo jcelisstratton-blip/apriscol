@@ -48,7 +48,7 @@ Debajo de los planes hay un botón «Afiliarme a FEDEANCO» que lleva a `/onboar
 
 ## Solicitar CRG desde un nacimiento
 
-El botón «Solicitar CRG» (o «Afiliarse a FEDEANCO» si la persona no es afiliada) está en el parto de cada cría y valida los consecutivos en estado 0 del servicio de la hembra (A01, A01a, A02 o A03) y A04, deja elegir uno de cada uno y los marca usados (estado 1) al crear la solicitud. Detalle en [`reproduccion.md`](reproduccion.md#solicitar-crg-en-un-nacimiento). Nota: «Solicitar registro con FEDEANCO» desde la ficha del animal sigue sin esa validación (la regla del dueño es solo para nacimientos).
+El botón «Solicitar CRG» (o «Afiliarse a FEDEANCO» si la persona no es afiliada) está en el parto de cada cría y valida los consecutivos en estado 0 del servicio de la hembra (A01, A01a, A02 o A03), A04 y A05 (CRG), deja elegir uno de cada uno y los marca usados (estado 1) al crear la solicitud. Detalle en [`reproduccion.md`](reproduccion.md#solicitar-crg-en-un-nacimiento). Nota: «Solicitar registro con FEDEANCO» desde la ficha del animal sigue sin esa validación (la regla del dueño es solo para nacimientos).
 
 ### En qué va el pago de quien no está en terceros
 

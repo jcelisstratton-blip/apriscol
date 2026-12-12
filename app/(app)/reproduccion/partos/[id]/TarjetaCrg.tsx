@@ -19,7 +19,7 @@ export async function TarjetaCrg({ supabase, fincaId, partoId, crias }: { supaba
   if (candidatas.length === 0) return null;
 
   const [{ data: solicitudes }, { data: consecutivos }] = await Promise.all([
-    supabase.from("solicitudes_registro_federacion").select("animal_id, estado").eq("finca_id", fincaId).eq("federacion", FEDERACION).in("animal_id", candidatas.map((x) => x.c.animal_id as string)),
+    supabase.from("solicitudes_registro_federacion").select("animal_id, estado, formulario_servicio, consecutivo_servicio_numero, consecutivo_nacimiento_numero, consecutivo_crg_numero").eq("finca_id", fincaId).eq("federacion", FEDERACION).in("animal_id", candidatas.map((x) => x.c.animal_id as string)),
     supabase.rpc("consecutivos_para_crg", { p_parto: partoId }),
   ]);
   const afiliado = Boolean(consecutivos?.afiliado);
@@ -34,13 +34,20 @@ export async function TarjetaCrg({ supabase, fincaId, partoId, crias }: { supaba
         {candidatas.map(({ c, a }) => {
           const s = solicitudes?.find((x) => x.animal_id === c.animal_id);
           const info = s ? infoEstado(s.estado as EstadoSolicitudFederacion) : null;
+          // Una solicitud pedida desde la ficha no trae consecutivos: aquí se completan.
+          const sinConsecutivos = !s || (!s.consecutivo_crg_numero && s.estado !== "aprobado");
           return (
             <li key={c.id} className="space-y-2 py-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{etiquetaAnimal(a!)}</span>
                 {info ? <Insignia tono={info.tono}>{info.etiqueta}</Insignia> : null}
               </div>
-              {!s ? <SolicitarCrg partoId={partoId} animalId={c.animal_id as string} consecutivos={datos} /> : null}
+              {s?.consecutivo_crg_numero ? (
+                <p className="text-sm text-humo [overflow-wrap:anywhere]">
+                  Consecutivos: {s.formulario_servicio} n.º {s.consecutivo_servicio_numero} · A04 n.º {s.consecutivo_nacimiento_numero} · A05 n.º {s.consecutivo_crg_numero}
+                </p>
+              ) : null}
+              {sinConsecutivos ? <SolicitarCrg partoId={partoId} animalId={c.animal_id as string} consecutivos={datos} /> : null}
             </li>
           );
         })}

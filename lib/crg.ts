@@ -3,7 +3,7 @@ import type { ConsecutivosCrg } from "@/lib/tipos";
 /**
  * «Solicitar CRG» (certificado de registro genealógico) en los nacimientos. Solo lo ve el afiliado a FEDEANCO; quien no lo es ve «Afiliarse a FEDEANCO».
  * Para registrar a la cría el afiliado debe tener consecutivos disponibles (`consecutivos.estado = 0`) del servicio con que quedó preñada la hembra
- * (monta directa A01, monta grupal o empadronamiento A01a, inseminación A02, transferencia de embriones A03) y A04, la denuncia de nacimiento.
+ * (monta directa A01, monta grupal o empadronamiento A01a, inseminación A02, transferencia de embriones A03), A04 (denuncia de nacimiento) y A05 (certificado de registro, CRG): los tres quedan guardados en la solicitud.
  * A08 (lavado de embriones) y A10 (colecta de semen) son de la donante y del macho: no se exigen. Esa regla vive en la base (`consecutivos_para_crg`);
  * aquí solo se lee su respuesta y se arma el aviso.
  */
@@ -18,6 +18,7 @@ export const NOMBRE_FORMULARIO: Record<string, string> = {
   A02: "denuncia de servicio por inseminación artificial",
   A03: "denuncia de servicio por transferencia de embriones",
   A04: "denuncia de nacimiento",
+  A05: "certificado de registro genealógico (CRG)",
 };
 
 /** Una opción por formulario: el consecutivo más bajo disponible, ya elegido de entrada (la persona puede cambiarlo). Devuelve `{ codigo: id }`. */

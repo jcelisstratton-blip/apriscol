@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { avisoFaltantes, consecutivosSugeridos, formulariosFaltantes, RUTA_AFILIARME } from "../lib/crg.ts";
 
 const nums = (n) => Array.from({ length: n }, (_, i) => ({ id: 100 + i, numero: String(2000 + i) }));
@@ -41,4 +42,12 @@ test("quien no es afiliado va a la pantalla de pago", () => {
 test("se sugiere el primer consecutivo disponible de cada formulario y se omite el que no tiene", () => {
   assert.deepEqual(consecutivosSugeridos(monta(3, 2)), { A01: 100, A04: 600 });
   assert.deepEqual(consecutivosSugeridos(monta(0, 2)), { A04: 600 });
+});
+
+test("el CRG pide también A05 y la solicitud guarda el parto y los tres consecutivos", () => {
+  const c = { afiliado: true, requeridos: [{ codigo: "A05", disponibles: 0, numeros: [] }] };
+  assert.match(avisoFaltantes(c), /certificado de registro/);
+  const sql = readFileSync(new URL("../supabase/migrations/20261212084707_crg_guarda_parto_y_consecutivos.sql", import.meta.url), "utf8");
+  for (const col of ["parto_id", "formulario_servicio", "consecutivo_servicio_numero", "consecutivo_nacimiento_numero", "consecutivo_crg_numero"]) assert.ok(sql.includes(`add column if not exists ${col}`), col);
+  assert.doesNotMatch(sql, /drop column/i);
 });
