@@ -33,3 +33,7 @@ documentos de personas); se cargaron una sola vez con SQL directo desde tablas d
 ## Tarifas de afiliación (`tarifas_afiliacion`)
 
 Catálogo global de solo lectura (regla 12) con las tarifas de FEDEANCO en **pesos colombianos**, por categoría: `afiliacion` (pago único) y `sostenimiento_trimestral` (null en el formulario). Filas: persona natural, persona jurídica sin y con ánimo de lucro, entidades estatales y universidades, y formulario de afiliación. Aún ninguna pantalla la lee; es distinta de `PRECIO_AFILIADO_FEDEANCO` (US$ 20, plan Hacienda).
+
+## Cuenta de pago (`cuentas_pago_fedeanco`) y pantalla «Afiliarme a FEDEANCO»
+
+Catálogo global de solo lectura: banco, tipo y número de cuenta (y titular, opcional) a la que se paga cada concepto (hoy solo `afiliacion`). Una sola fila `activa` por concepto (índice único parcial): para cambiar de cuenta se desactiva la anterior y se agrega otra, sin tocar el código. `/onboarding/afiliarme` muestra el valor de la fila «FORMULARIO DE AFILIACION» de `tarifas_afiliacion` y la cuenta activa (`PagoTransferencia`); todavía no recibe comprobante. Ya no existe `AFILIACION_MANUAL`.

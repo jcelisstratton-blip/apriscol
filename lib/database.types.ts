@@ -1466,6 +1466,40 @@ export type Database = {
           },
         ]
       }
+      cuentas_pago_fedeanco: {
+        Row: {
+          activa: boolean
+          banco: string
+          concepto: string
+          created_at: string
+          id: number
+          numero_cuenta: string
+          tipo_cuenta: string
+          titular: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activa?: boolean
+          banco: string
+          concepto?: string
+          created_at?: string
+          id?: never
+          numero_cuenta: string
+          tipo_cuenta: string
+          titular?: string | null
+        }
+        Update: {
+          activa?: boolean
+          banco?: string
+          concepto?: string
+          created_at?: string
+          id?: never
+          numero_cuenta?: string
+          tipo_cuenta?: string
+          titular?: string | null
+        }
+        Relationships: []
+      }
       despachos_leche: {
         Row: {
           client_request_id: string | null

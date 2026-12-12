@@ -191,3 +191,10 @@ test("quien no es afiliado elige su plan antes de crear la finca y, si pide uno 
   assert.ok(acciones.indexOf('redirect("/onboarding/afiliacion")') < acciones.indexOf("elegido.id"), "el afiliado va primero al pago");
   assert.match(leer("components/FormFinca.tsx"), /name="plan"/);
 });
+
+test("«Afiliarme a FEDEANCO» muestra el valor y la cuenta que salen de la base, sin nada quemado en el código", () => {
+  const pagina = leer("app/onboarding/afiliarme/page.tsx");
+  assert.ok(pagina.includes('from("tarifas_afiliacion")') && pagina.includes('from("cuentas_pago_fedeanco")'), "lee la tarifa y la cuenta de la base");
+  assert.match(pagina, /\.eq\("activa", true\)/, "solo la cuenta activa");
+  assert.ok(!/03386803411|127000/.test(pagina + leer("lib/afiliacion.ts")), "ni la cuenta ni el valor van escritos en el código");
+});
