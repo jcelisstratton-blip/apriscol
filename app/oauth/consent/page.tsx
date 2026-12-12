@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Check, ShieldCheck } from "lucide-react";
 import { Aviso } from "@/components/Aviso";
 import { Boton } from "@/components/Boton";
 import { Marca } from "@/components/Marca";
-import { obtenerContexto } from "@/lib/contexto";
+import { obtenerContexto, obtenerUsuario } from "@/lib/contexto";
 import { idAutorizacionValido, NUNCA_PODRA, PODRA_VER } from "@/lib/mcp/consentimiento";
 import { ETIQUETA_ROL } from "@/lib/permisos";
 import { crearClienteServidor } from "@/lib/supabase/server";
-import { negarAcceso, permitirAcceso } from "./actions";
+import { cambiarDeCuenta, negarAcceso, permitirAcceso } from "./actions";
 
 export const metadata: Metadata = { title: "Permitir acceso", robots: { index: false } };
 
@@ -32,8 +33,32 @@ export default async function PaginaPermiso({ searchParams }: { searchParams: Pr
       </Marco>
     );
   }
-  const { finca, rol } = await obtenerContexto();
+  const usuario = await obtenerUsuario();
   const supabase = await crearClienteServidor();
+  // Se mira antes de `obtenerContexto`: sin finca, este manda a /admin o a crear la finca y la solicitud de permiso se perdía sin explicación.
+  const { data: miembros } = await supabase.from("finca_miembros").select("finca_id").eq("user_id", usuario.id).limit(1);
+  if (miembros?.length === 0) {
+    return (
+      <Marco>
+        <div className="space-y-2 text-center">
+          <h1 className="font-display text-2xl font-semibold">Esta cuenta no tiene una finca</h1>
+          {usuario.email ? <p className="text-[0.9375rem] text-humo [overflow-wrap:anywhere]">Entraste como {usuario.email}</p> : null}
+        </div>
+        <Aviso tipo="atencion">Claude solo puede conectarse a una cuenta que tenga finca. Entra con la cuenta de tu finca.</Aviso>
+        <form action={cambiarDeCuenta}>
+          <input type="hidden" name="authorization_id" value={id} />
+          <Boton type="submit">Entrar con otra cuenta</Boton>
+        </form>
+        <p className="text-center text-sm text-humo">
+          Si todavía no has creado tu finca, hazlo en Apriscol y vuelve a tocar «Conectar» en Claude.
+        </p>
+        <Link href="/" className="inline-flex min-h-11 items-center self-center px-1 text-[0.9375rem] font-semibold text-musgo underline-offset-4 hover:underline">
+          Ir a Apriscol
+        </Link>
+      </Marco>
+    );
+  }
+  const { finca, rol } = await obtenerContexto();
   const { data, error: errorDetalle } = await supabase.auth.oauth.getAuthorizationDetails(id);
   if (data && "redirect_url" in data) redirect(data.redirect_url); // ya lo había permitido antes
   if (errorDetalle || !data || !("authorization_id" in data)) {
