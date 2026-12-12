@@ -53,3 +53,7 @@ El botón «Solicitar CRG» (o «Afiliarse a FEDEANCO» si la persona no es afil
 ### En qué va el pago de quien no está en terceros
 
 `/onboarding/afiliarme` lee `solicitudes_afiliacion_soporte` (`estadoSoporte` en `lib/afiliacion.ts`): sin envíos o `rechazado` muestra cuánto pagar y el adjunto (con el motivo); `enviado` muestra «en revisión» y «Revisar verificación de pago»; `aprobado` manda sobre cualquier otro y lleva a `/onboarding/afiliarme/datos`. Una cuenta sin fincas con algún soporte vuelve a esta pantalla y no a la elección de plan. La aprobación de FEDEANCO (`federacion_aprobaciones_afiliacion`) pasa sola la solicitud a `aprobado` (disparador `federacion_aprobacion_marca_soporte`); el superadmin también puede resolverla en la base con `admin_resolver_soporte_afiliacion`.
+
+## Consecutivos
+
+«Consecutivos» (Mi finca → `/mas/consecutivos`, quien gestiona): el afiliado pide consecutivos de cualquiera de los `formularios` (1 a 200; una solicitud pendiente por formulario) y ve sus solicitudes en `federacion_solicitudes_consecutivos`; FEDEANCO las aprueba en su app y genera los números en `consecutivos`. Todo pasa por `mis_consecutivos()` y `solicitar_consecutivos()`. «Afiliado» se define una sola vez (`private.tercero_afiliado_federacion`): solicitud aprobada, vínculo, o afiliado nuevo con soporte de pago aprobado; `crg_contexto` usa la misma.

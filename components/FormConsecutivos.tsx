@@ -1,0 +1,68 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { Aviso } from "@/components/Aviso";
+import { Boton } from "@/components/Boton";
+import { Campo, CLASE_INPUT } from "@/components/Campo";
+import { Selector } from "@/components/Selector";
+import { useToast } from "@/components/Toast";
+import { pedirConsecutivos } from "@/app/(app)/mas/consecutivos/actions";
+import { dinero } from "@/lib/moneda";
+import type { FormularioConsecutivo } from "@/lib/tipos";
+
+/** Pedir consecutivos: el formulario (cualquiera de los de FEDEANCO) y cuántos. Se envía con `onSubmit` para no borrar lo escrito si hay un error. */
+export function FormConsecutivos({ formularios }: { formularios: FormularioConsecutivo[] }) {
+  const [codigo, setCodigo] = useState("");
+  const [cantidad, setCantidad] = useState("");
+  const [error, setError] = useState<string>();
+  const [pendiente, iniciar] = useTransition();
+  const toast = useToast();
+  const elegido = formularios.find((f) => f.codigo === codigo);
+  const ayuda = elegido
+    ? [
+        elegido.descripcion,
+        elegido.valor ? `Valor unitario: ${dinero(elegido.valor)}.` : null,
+        `Tienes ${elegido.disponibles} disponible${elegido.disponibles === 1 ? "" : "s"}.`,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : undefined;
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setError(undefined);
+        iniciar(async () => {
+          const r = await pedirConsecutivos(codigo, cantidad);
+          if (!r.ok) return setError(r.error);
+          setCodigo("");
+          setCantidad("");
+          toast.exito("Pediste los consecutivos");
+        });
+      }}
+    >
+      <Campo etiqueta="Formulario" ayuda={ayuda}>
+        {(id) => (
+          <Selector
+            id={id}
+            valor={codigo}
+            onCambio={(v) => setCodigo(String(v))}
+            titulo="Formulario"
+            placeholder="Elige el formulario"
+            opciones={formularios.map((f) => ({ valor: f.codigo, etiqueta: `${f.codigo} · ${f.descripcion}` }))}
+          />
+        )}
+      </Campo>
+      {elegido?.pendiente ? <Aviso tipo="info">Ya pediste {elegido.pendiente} de este formulario; espera a que FEDEANCO los apruebe.</Aviso> : null}
+      <Campo etiqueta="Cantidad" ayuda="De 1 a 200.">
+        {(id) => <input id={id} inputMode="numeric" value={cantidad} onChange={(e) => setCantidad(e.target.value)} className={CLASE_INPUT} />}
+      </Campo>
+      {error ? <Aviso tipo="error">{error}</Aviso> : null}
+      <Boton type="submit" variante="primario" pendiente={pendiente} cargando="Enviando…" disabled={Boolean(elegido?.pendiente)}>
+        Solicitar consecutivos
+      </Boton>
+    </form>
+  );
+}

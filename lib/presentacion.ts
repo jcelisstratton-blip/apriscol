@@ -25,6 +25,7 @@ export type ContenidoOpcion = {
 
 /** Las opciones del menú que la presentación no describe aparte, y por qué: el plan tiene su propia sección y los datos básicos de la finca van dentro de «Ajustes». */
 export const OMITIDAS: Record<string, string> = {
+  "/mas/consecutivos": "Solo sirve a afiliados a FEDEANCO; no se presenta en la portada.",
   "/mas/finca": "Datos básicos de la finca: no convence a nadie de registrarse.",
   "/mas/datos": "Son los datos personales de quien ya tiene cuenta: no convence a nadie de registrarse.",
   "/mas/plan": "Los planes tienen su propia sección.",

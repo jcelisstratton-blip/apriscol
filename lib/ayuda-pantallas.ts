@@ -316,6 +316,7 @@ export function enlaceEquipo(rol: RolFinca): { href: string; texto: string } {
 export const SIN_AYUDA_PROPIA: Record<string, string> = {
   "/mas": "Es el menú «Más» del celular: la lista de las demás opciones, cada una con su propia ayuda.",
   "/mas/federacion": "Ya trae su propia tarjeta «Cómo funciona» visible en la pantalla, junto al texto que se acepta al solicitar.",
+  "/mas/consecutivos": "La pantalla dice en una frase cómo se piden y quién los aprueba; todavía no tiene video de tutorial.",
   "/mas/referidos": "Ya trae su propia tarjeta «Cómo funciona» visible en la pantalla (los términos del programa).",
   "/onboarding": "Es el asistente para crear otra finca, con sus propios pasos explicados.",
   "/campo": "Es «Registrar sin señal»: vive fuera del panel para abrir sin conexión y trae su propio «¿Cómo funciona?» en la pantalla.",

@@ -1,4 +1,5 @@
 import {
+  Hash,
   Activity, ArrowRightLeft, Baby, Banknote, BarChart3, Beef, CalendarClock, ClipboardCheck, Droplets, FileText, FlaskConical, GitFork, HeartPulse, Download, FileSpreadsheet, Home, KeyRound, Layers, MapPin,
   Microscope, Package, PawPrint, Plus, Rocket, Scale, Shuffle, SlidersHorizontal, Snowflake, Syringe, Trophy, Truck, UserPlus, Users, Wallet, Wrench, Fence, Sheet, type LucideIcon,
   HardHat, Gift, Inbox, Boxes, Utensils, Wheat, FileBarChart2, TrendingUp, Send, Plug, CirclePlay, Scissors, FileArchive, WifiOff, Smartphone, Share2, UserRound,
@@ -147,6 +148,7 @@ export const ATAJOS: Atajo[] = [
   { grupo: "Cuenta", tipo: "ir", titulo: "Referidos", detalle: "Tu enlace: 5 % del plan de quien refieras durante 6 meses", href: "/mas/referidos", Icono: Gift, clave: "referir invitar enlace comision ganar" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Equipo y pagos", detalle: "Quién tiene acceso, su contrato y lo que se les paga", href: "/mas/miembros", Icono: Users, menu: "equipo" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Datos de la finca", detalle: "Nombre, ubicación y umbral de endogamia", href: "/mas/finca", Icono: MapPin, gestion: true },
+  { grupo: "Cuenta", tipo: "registrar", titulo: "Pedir consecutivos", detalle: "Formularios de FEDEANCO: pide los que necesitas y mira en qué van", href: "/mas/consecutivos", Icono: Hash, gestion: true, clave: "consecutivos formularios fedeanco monta nacimiento A01 A04" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Mis datos", detalle: "Tu nombre, celular, dirección y profesión", href: "/mas/datos", Icono: UserRound, clave: "perfil cuenta personal celular telefono direccion profesion nombre datos personales" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Ajustes de la finca", detalle: "Tiempos, límites y criterios con los que avisa la finca", href: "/mas/ajustes", Icono: SlidersHorizontal, clave: "umbrales gestacion gdp celulas somaticas pediluvio nomina configuracion" },
   { grupo: "Cuenta", tipo: "ir", titulo: "Mi plan", detalle: "Tu plan y cómo mejorarlo", href: "/mas/plan", Icono: Rocket, propietario: true, clave: "mejorar plan precio" },

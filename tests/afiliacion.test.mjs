@@ -250,3 +250,11 @@ test("afiliado nuevo: el prefijo lo asigna la base (4 letras, sin repetir) y «V
   assert.match(datos, /PASOS_AFILIADO_NUEVO\.indexOf\(paso\) - 1/);
   assert.match(leer("app/onboarding/plan/page.tsx"), /\/onboarding\/afiliarme\/datos\?paso=inventario/);
 });
+
+test("consecutivos: se piden con la función de la base y el afiliado nuevo cuenta como afiliado", () => {
+  const sql = leer("supabase/migrations/20261212063437_consecutivos_del_afiliado.sql");
+  assert.match(sql, /private\.soporte_afiliacion_aprobado\(\)\)\)/);
+  assert.match(sql, /revoke execute on function public\.mis_consecutivos\(\) from public, anon;/);
+  assert.match(leer("app/(app)/mas/consecutivos/actions.ts"), /rpc\("solicitar_consecutivos"/);
+  assert.match(leer("lib/menu.ts"), /href: "\/mas\/consecutivos"/);
+});
