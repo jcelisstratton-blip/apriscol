@@ -29,3 +29,7 @@ documentos de personas); se cargaron una sola vez con SQL directo desde tablas d
 - `terceros.tipo_tercero`/`tipo_socio` tienen el mismo intercambio de valores del origen; no se corrigió aquí.
 - Las asociaciones `800099202` y `9012513260` no son terceros aún (`tercero_id` NULL).
 - Cuando una pantalla use estas tablas, leer con `leerTodo` (`prefijos` pasa de 1000 filas).
+
+## Tarifas de afiliación (`tarifas_afiliacion`)
+
+Catálogo global de solo lectura (regla 12) con las tarifas de FEDEANCO en **pesos colombianos**, por categoría: `afiliacion` (pago único) y `sostenimiento_trimestral` (null en el formulario). Filas: persona natural, persona jurídica sin y con ánimo de lucro, entidades estatales y universidades, y formulario de afiliación. Aún ninguna pantalla la lee; es distinta de `PRECIO_AFILIADO_FEDEANCO` (US$ 20, plan Hacienda).

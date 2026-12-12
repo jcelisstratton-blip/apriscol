@@ -6276,6 +6276,37 @@ export type Database = {
           },
         ]
       }
+      tarifas_afiliacion: {
+        Row: {
+          afiliacion: number
+          categoria: string
+          created_at: string
+          id: number
+          orden: number
+          sostenimiento_trimestral: number | null
+          tipo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          afiliacion: number
+          categoria: string
+          created_at?: string
+          id?: never
+          orden: number
+          sostenimiento_trimestral?: number | null
+          tipo?: string | null
+        }
+        Update: {
+          afiliacion?: number
+          categoria?: string
+          created_at?: string
+          id?: never
+          orden?: number
+          sostenimiento_trimestral?: number | null
+          tipo?: string | null
+        }
+        Relationships: []
+      }
       telegram_vinculos: {
         Row: {
           chat_id: number | null
