@@ -3870,6 +3870,7 @@ export type Database = {
           municipio_dane: string | null
           nombre: string
           notas_importacion: string[]
+          origen_registro: string
           numero_registro: string
           observaciones: string | null
           padre_chip_origen: string | null
@@ -3909,6 +3910,7 @@ export type Database = {
           municipio_dane?: string | null
           nombre: string
           notas_importacion?: string[]
+          origen_registro?: string
           numero_registro: string
           observaciones?: string | null
           padre_chip_origen?: string | null
@@ -3947,6 +3949,7 @@ export type Database = {
           municipio_dane?: string | null
           nombre?: string
           notas_importacion?: string[]
+          origen_registro?: string
           numero_registro?: string
           observaciones?: string | null
           padre_chip_origen?: string | null
@@ -8715,7 +8718,7 @@ export type Database = {
         Returns: undefined
       }
       solicitar_crg: {
-        Args: { p_animal: string; p_consecutivos: number[]; p_parto: string; p_version: string }
+        Args: { p_animal: string; p_chip: number; p_consecutivos: number[]; p_parto: string; p_version: string }
         Returns: Json
       }
       datos_afiliado_federacion: {
