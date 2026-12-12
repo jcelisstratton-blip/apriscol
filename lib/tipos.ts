@@ -1065,6 +1065,8 @@ export type LibroAnimal = {
   fecha_baja: string | null;
   observaciones: string | null;
   notas_importacion: string[];
+  /** Consecutivo del formulario de servicio (A01 u otro de monta). */
+  consecutivo_servicio: string | null;
 };
 
 export type EstadoReclamo = "pendiente" | "aprobada" | "rechazada" | "cancelada";
@@ -1477,6 +1479,10 @@ export type Cria = {
   notas: string | null;
   created_at: string;
   updated_at: string;
+  /** Consecutivo del servicio (A01, A01a, A02 o A03) y su formulario; los pone la solicitud del CRG. */
+  consecutivo_servicio_numero: string | null;
+  formulario_servicio: "A01" | "A01a" | "A02" | "A03" | null;
+  formulario_servicio_nombre: string | null;
 };
 
 /** Una fila de `v_repro_hembras`: el estado reproductivo de una hembra activa y sus partos (calculados por la base). */

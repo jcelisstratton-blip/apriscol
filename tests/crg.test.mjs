@@ -51,3 +51,9 @@ test("el CRG pide también A05 y la solicitud guarda el parto y los tres consecu
   for (const col of ["parto_id", "formulario_servicio", "consecutivo_servicio_numero", "consecutivo_nacimiento_numero", "consecutivo_crg_numero"]) assert.ok(sql.includes(`add column if not exists ${col}`), col);
   assert.doesNotMatch(sql, /drop column/i);
 });
+
+test("el consecutivo del servicio queda también en el libro genealógico y en el nacido, con el nombre de su formulario", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261212100704_consecutivo_servicio_en_libro_y_crias.sql", import.meta.url), "utf8");
+  assert.match(sql, /libro_genealogico add column if not exists consecutivo_servicio text/);
+  assert.match(sql, /update public\.crias set consecutivo_servicio_numero = v_serv\.numero, formulario_servicio = v_serv\.formulario_codigo, formulario_servicio_nombre = v_nombre/);
+});
