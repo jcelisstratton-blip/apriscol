@@ -19,12 +19,12 @@ export default async function PaginaElegirPlan() {
   return (
     <PantallaAuth ancho titulo="Elige tu plan" subtitulo="Se cobra por los servicios que usas, nunca por número de animales. Puedes cambiar de plan cuando quieras.">
       <Planes hrefCrear="/onboarding" prefijoPlan="/onboarding?plan=" cambio={cambio} conPeriodo={false} />
-      <div className="lg:max-w-md">
+      <div className="lg:max-w-2xl">
         <RecuadroTarjetas compacto>
-          <TarjetaOpcion tamano="normal" escena={escena(Handshake, "arcilla")} titulo="Afiliarme a FEDEANCO" detalle="Si eres afiliado a la federación, paga tu afiliación y trae tus animales." href="/onboarding/afiliarme" />
-        </RecuadroTarjetas>
-        <RecuadroTarjetas compacto className="mt-3">
-          <TarjetaSalir />
+          <div className="grid grid-cols-1 gap-2.5 min-[640px]:grid-cols-2">
+            <TarjetaOpcion tamano="normal" escena={escena(Handshake, "arcilla")} titulo="Afiliarme a FEDEANCO" detalle="Si eres afiliado a la federación, paga tu afiliación y trae tus animales." href="/onboarding/afiliarme" />
+            <TarjetaSalir />
+          </div>
         </RecuadroTarjetas>
       </div>
     </PantallaAuth>
