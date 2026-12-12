@@ -23,7 +23,7 @@ const pub = (db) => prop(db, "public");
 
 // Excepciones deliberadas: columnas que la app oculta o tipa distinto a propósito (Omit en tipos.ts).
 const IGNORAR = {
-  libro_genealogico: ["created_at", "criador_id", "datos_origen", "foto_origen", "titular_id", "updated_at"], // solo el superadmin vía funciones; la app no lo consulta
+  libro_genealogico: ["created_at", "criador_id", "datos_origen", "foto_origen", "origen_registro", "titular_id", "updated_at"], // solo el superadmin vía funciones; la app no lo consulta
   despachos_leche: ["valor_total"], // columna generada: no se escribe
   afiliaciones_federacion: ["tercero_id", "comprobante_path", "aprobada_por"], // la cuenta no los puede leer (permiso por columnas): solo el equipo, por funciones
   canales: ["tipo_baja"], // viene de la baja, no se escribe

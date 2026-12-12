@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { avisoFaltantes, consecutivosSugeridos, formulariosFaltantes, RUTA_AFILIARME } from "../lib/crg.ts";
+import { avisoFaltantes, avisoSinChips, consecutivosSugeridos, formulariosFaltantes, RUTA_AFILIARME } from "../lib/crg.ts";
 
 const nums = (n) => Array.from({ length: n }, (_, i) => ({ id: 100 + i, numero: String(2000 + i) }));
 const monta = (a01, a04) => ({ afiliado: true, requeridos: [{ codigo: "A01", disponibles: a01, numeros: nums(a01) }, { codigo: "A04", disponibles: a04, numeros: nums(a04).map((x) => ({ ...x, id: x.id + 500 })) }] });
@@ -56,4 +56,13 @@ test("el consecutivo del servicio queda también en el libro genealógico y en e
   const sql = readFileSync(new URL("../supabase/migrations/20261212100704_consecutivo_servicio_en_libro_y_crias.sql", import.meta.url), "utf8");
   assert.match(sql, /libro_genealogico add column if not exists consecutivo_servicio text/);
   assert.match(sql, /update public\.crias set consecutivo_servicio_numero = v_serv\.numero, formulario_servicio = v_serv\.formulario_codigo, formulario_servicio_nombre = v_nombre/);
+});
+
+test("ningún nacido va sin chip: sin chips libres se avisa; la base lo exige y el libro distingue lo migrado de lo nuevo", () => {
+  assert.match(avisoSinChips({ afiliado: true, requeridos: [], chips: [] }), /ningún nacido se registra sin chip/);
+  assert.equal(avisoSinChips({ afiliado: true, requeridos: [], chips: [{ id: 1, chip: "000*111" }] }), null);
+  const sql = readFileSync(new URL("../supabase/migrations/20261212110434_crg_chip_y_libro_de_nacidos.sql", import.meta.url), "utf8");
+  assert.match(sql, /if v_chip is null then raise exception 'Elige un chip disponible para el nacido\.'/);
+  assert.match(sql, /origen_registro text not null default 'migracion'/);
+  assert.match(sql, /v_padre, v_madre, v_padre_chip, v_madre_chip/);
 });

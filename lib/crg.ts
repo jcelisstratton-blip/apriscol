@@ -33,6 +33,11 @@ export function formulariosFaltantes(c: ConsecutivosCrg): string[] {
   return c.requeridos.filter((r) => !(r.disponibles > 0)).map((r) => r.codigo);
 }
 
+/** Ningún nacido va sin chip: aviso cuando el afiliado no tiene uno libre; `null` si hay de dónde elegir. */
+export function avisoSinChips(c: ConsecutivosCrg): string | null {
+  return c.chips.length > 0 ? null : `No tienes chips disponibles. Para solicitar el CRG debes adquirir un chip con ${FEDERACION}: ningún nacido se registra sin chip.`;
+}
+
 /** Aviso cuando faltan formularios; `null` si están todos y se puede solicitar. */
 export function avisoFaltantes(c: ConsecutivosCrg): string | null {
   const faltan = formulariosFaltantes(c);
