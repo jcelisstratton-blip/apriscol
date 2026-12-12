@@ -2045,6 +2045,7 @@ export type Database = {
       };
       traer_animales_libro: { Args: { p_finca: string; p_documento: string; p_chip: string }; Returns: RespuestaTraer };
       admin_revertir_importacion: { Args: { p_solicitud: string }; Returns: number };
+      mi_correo_esta_en_terceros: { Args: Record<string, never>; Returns: boolean };
       admin_listar_reclamos: { Args: { p_estado?: string | null }; Returns: ReclamoAdmin[] };
     };
     Enums: Record<string, never>;
