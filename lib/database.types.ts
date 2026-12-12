@@ -8831,6 +8831,7 @@ export type Database = {
           registrado_en: string
         }[]
       }
+      mi_correo_esta_en_terceros: { Args: never; Returns: boolean }
       mover_animales: {
         Args: {
           p_animales: string[]
