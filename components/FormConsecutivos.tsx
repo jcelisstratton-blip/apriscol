@@ -7,6 +7,7 @@ import { Campo, CLASE_INPUT } from "@/components/Campo";
 import { Selector } from "@/components/Selector";
 import { useToast } from "@/components/Toast";
 import { pedirConsecutivos } from "@/app/(app)/mas/consecutivos/actions";
+import { nombreFormulario, parrafos } from "@/lib/formularios";
 import { dinero } from "@/lib/moneda";
 import type { FormularioConsecutivo } from "@/lib/tipos";
 
@@ -18,9 +19,9 @@ export function FormConsecutivos({ formularios }: { formularios: FormularioConse
   const [pendiente, iniciar] = useTransition();
   const toast = useToast();
   const elegido = formularios.find((f) => f.codigo === codigo);
+  const condiciones = parrafos(elegido?.observaciones);
   const ayuda = elegido
     ? [
-        elegido.descripcion,
         elegido.valor ? `Valor unitario: ${dinero(elegido.valor)}.` : null,
         `Tienes ${elegido.disponibles} disponible${elegido.disponibles === 1 ? "" : "s"}.`,
       ]
@@ -51,10 +52,23 @@ export function FormConsecutivos({ formularios }: { formularios: FormularioConse
             onCambio={(v) => setCodigo(String(v))}
             titulo="Formulario"
             placeholder="Elige el formulario"
-            opciones={formularios.map((f) => ({ valor: f.codigo, etiqueta: `${f.codigo} · ${f.descripcion}` }))}
+            opciones={formularios.map((f) => ({ valor: f.codigo, codigo: f.codigo, etiqueta: nombreFormulario(f.descripcion) }))}
           />
         )}
       </Campo>
+      {condiciones.length > 0 ? (
+        // La `key` cierra el texto y lo vuelve al principio al cambiar de formulario.
+        <details key={elegido!.codigo} className="rounded-2xl bg-papel ring-1 ring-arena">
+          <summary className="flex min-h-12 cursor-pointer items-center px-4 text-[0.9375rem] font-semibold text-musgo">Condiciones del formulario</summary>
+          <div tabIndex={0} className="max-h-72 space-y-2.5 overflow-y-auto border-t border-arena px-4 py-3 text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere]">
+            {condiciones.map((p, i) => (
+              <p key={i} className={p === p.toUpperCase() ? "font-semibold" : undefined}>
+                {p}
+              </p>
+            ))}
+          </div>
+        </details>
+      ) : null}
       {elegido?.pendiente ? <Aviso tipo="info">Ya pediste {elegido.pendiente} de este formulario; espera a que FEDEANCO los apruebe.</Aviso> : null}
       <Campo etiqueta="Cantidad" ayuda="De 1 a 200.">
         {(id) => <input id={id} inputMode="numeric" value={cantidad} onChange={(e) => setCantidad(e.target.value)} className={CLASE_INPUT} />}
