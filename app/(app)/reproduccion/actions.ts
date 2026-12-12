@@ -186,7 +186,7 @@ export async function crearParto(_: EstadoForm, form: FormData): Promise<EstadoF
   // Un solo paso en la base: el parto, sus crías y los animales de las crías con arete (todo o nada; la lactancia la abre un disparador).
   const { data: r, error } = await supabase.rpc("registrar_parto", listo.args as never);
   if (error || !r) return { error: mensajeAmigable(error?.message ?? "No se pudo guardar el parto.") };
-  const { repetido, sin_crear: fallos } = r as { repetido: boolean; sin_crear: string[] };
+  const { repetido, sin_crear: fallos, parto_id: partoId } = r as { repetido: boolean; sin_crear: string[]; parto_id: string };
   // Doble toque: este parto ya se guardó con sus crías; no se repite.
   if (repetido) redirect(destinoFicha(listo.madreId));
 
@@ -194,6 +194,8 @@ export async function crearParto(_: EstadoForm, form: FormData): Promise<EstadoF
   revalidatePath("/hato");
   revalidatePath("/leche");
   revalidatePath(`/hato/${listo.madreId}`);
+  // Nació al menos un animal (cría viva con arete): quien gestiona pasa a la pantalla del nacimiento, donde pide su CRG o se afilia a FEDEANCO.
+  if (!fallos.length && puedeGestionar(p.rol) && listo.args.p_crias.some((c) => c.vivo && c.arete)) redirect(`/reproduccion/partos/${partoId}?guardado=1&nuevo=1`);
   // Si alguna cría no se pudo crear como animal, se dice en la ficha (el parto y las demás ya quedaron).
   redirect(fallos.length ? `/hato/${listo.madreId}?guardado=1&sin_crear=${encodeURIComponent(fallos.join(","))}#reproduccion` : destinoFicha(listo.madreId));
 }

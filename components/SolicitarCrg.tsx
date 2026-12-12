@@ -41,7 +41,14 @@ export function SolicitarCrg({ partoId, animalId, consecutivos }: { partoId: str
   if (!abierto) {
     return (
       <div className="space-y-2">
-        {faltan && intentado ? <Aviso tipo="atencion">{faltan}</Aviso> : null}
+        {faltan && intentado ? (
+          <>
+            <Aviso tipo="atencion">{faltan}</Aviso>
+            <EnlaceBoton href="/mas/consecutivos" variante="secundario">
+              Pedir consecutivos
+            </EnlaceBoton>
+          </>
+        ) : null}
         <Boton type="button" variante="secundario" onClick={() => (faltan ? setIntentado(true) : setAbierto(true))}>Solicitar CRG</Boton>
       </div>
     );

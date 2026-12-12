@@ -247,6 +247,7 @@ test("afiliado nuevo: el prefijo lo asigna la base (4 letras, sin repetir) y «V
   assert.ok(!leer("components/FormCriaderoAfiliado.tsx").includes('name="prefijo'), "ya no se piden prefijos");
   const datos = leer("app/onboarding/afiliarme/datos/page.tsx");
   assert.match(datos, /paso === "persona" \? \(\s*<BotonVolverLogin \/>/);
+  assert.match(datos, /paso === "persona" && tieneFinca/);
   assert.match(datos, /PASOS_AFILIADO_NUEVO\.indexOf\(paso\) - 1/);
 });
 
@@ -265,4 +266,11 @@ test("afiliado nuevo con sus datos completos: no elige plan, se le crea la finca
   const sql = leer("supabase/migrations/20261212064459_afiliado_nuevo_crea_su_finca.sql");
   assert.match(sql, /if v_finca is not null then return v_finca; end if;/);
   assert.match(sql, /revoke execute on function public\.crear_mi_finca_afiliado\(text, text\) from public, anon;/);
+});
+
+test("nacimiento: al guardar se muestra «Solicitar CRG» o «Afiliarse a FEDEANCO», con el mismo recorrido de los planes", () => {
+  assert.match(leer("app/(app)/reproduccion/actions.ts"), /reproduccion\/partos\/\$\{partoId\}\?guardado=1&nuevo=1/);
+  assert.match(leer("app/(app)/reproduccion/partos/[id]/page.tsx"), /nuevo === "1"/);
+  assert.match(leer("components/SolicitarCrg.tsx"), /\$\{RUTA_AFILIARME\}\?volver=/);
+  assert.match(leer("app/onboarding/afiliarme/page.tsx"), /destinoSeguro\(volver, "\/"\)/);
 });
