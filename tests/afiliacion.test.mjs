@@ -230,3 +230,12 @@ test("afiliado nuevo: los pasos van en orden", async () => {
   assert.equal(pasoSiguiente({ tercero: {}, criadero: {}, inventario: null }), "inventario");
   assert.equal(pasoSiguiente({ tercero: {}, criadero: {}, inventario: {} }), null);
 });
+
+test("afiliado nuevo: cada paso tiene «Volver» al login y el inventario ofrece cabras y ovejas con selección múltiple", () => {
+  assert.match(leer("app/onboarding/afiliarme/datos/page.tsx"), /<BotonVolverLogin \/>/);
+  assert.match(leer("components/BotonVolverLogin.tsx"), /action=\{cerrarSesion\}/);
+  const form = leer("components/FormInventarioAfiliado.tsx");
+  assert.match(form, /aria-pressed=\{elegidas\.includes\(r\.id\)\}/);
+  const grupos = leer("lib/afiliado-nuevo.ts");
+  assert.ok(grupos.includes('especie: "caprino"') && grupos.includes('especie: "ovino"'));
+});

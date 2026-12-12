@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Aviso } from "@/components/Aviso";
+import { BotonVolverLogin } from "@/components/BotonVolverLogin";
 import { FormCriaderoAfiliado } from "@/components/FormCriaderoAfiliado";
 import { FormDatosAfiliadoNuevo } from "@/components/FormDatosAfiliadoNuevo";
 import { FormInventarioAfiliado } from "@/components/FormInventarioAfiliado";
@@ -80,6 +81,7 @@ export default async function PaginaDatosAfiliadoNuevo({ searchParams }: { searc
         />
       ) : null}
       {paso === "inventario" ? await inventario(supabase, guardado) : null}
+      <BotonVolverLogin />
     </PantallaAuth>
   );
 }

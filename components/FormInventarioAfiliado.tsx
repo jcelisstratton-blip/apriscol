@@ -32,9 +32,11 @@ export function FormInventarioAfiliado({ razas, inicial }: { razas: RazaOpcion[]
       className="space-y-6"
     >
       <input type="hidden" name="razas" value={elegidas.join(",")} />
+      <p className="text-[0.9375rem] text-humo">Marca todas las razas que tengas, de cabras y de ovejas: puedes elegir varias.</p>
       {GRUPOS_INVENTARIO.map((g) => (
         <fieldset key={g.especie} className="min-w-0 space-y-3">
           <legend className="font-display text-lg font-semibold">{g.titulo}</legend>
+          <p className="text-sm font-semibold">Razas de {g.titulo.toLowerCase()}</p>
           <div role="group" aria-label={`Razas de ${g.titulo.toLowerCase()}`} className="flex flex-wrap gap-2">
             {razas.filter((r) => r.especie === g.especie).map((r) => (
               <button
