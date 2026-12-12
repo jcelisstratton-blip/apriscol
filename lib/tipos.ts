@@ -369,7 +369,7 @@ export type AfiliacionFederacion = {
   created_at: string;
 };
 /** Un formulario de FEDEANCO del que se pueden pedir consecutivos (`mis_consecutivos`). `pendiente` = cantidad ya pedida sin aprobar. */
-export type FormularioConsecutivo = { codigo: string; descripcion: string; valor: number | null; disponibles: number; pendiente: number | null };
+export type FormularioConsecutivo = { codigo: string; descripcion: string; observaciones: string | null; valor: number | null; disponibles: number; pendiente: number | null };
 export type MisConsecutivos = {
   afiliado: boolean;
   formularios: FormularioConsecutivo[];

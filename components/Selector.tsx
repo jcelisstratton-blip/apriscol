@@ -7,7 +7,8 @@ import { CLASE_INPUT } from "@/components/Campo";
 import { CampoBusqueda } from "@/components/CampoBusqueda";
 import { sinTildes } from "@/lib/texto";
 
-export type Opcion<T extends string | number> = { valor: T; etiqueta: string; detalle?: string };
+/** Con `codigo` la lista se ve en dos columnas: el código a la izquierda y el nombre a la derecha. */
+export type Opcion<T extends string | number> = { valor: T; etiqueta: string; detalle?: string; codigo?: string };
 
 /** Desde cuántas opciones la lista trae un buscador (departamentos, municipios, razas…). */
 const MIN_PARA_BUSCAR = 12;
@@ -51,7 +52,7 @@ export function Selector<T extends string | number>({
         aria-haspopup="dialog"
         className={`${CLASE_INPUT} flex items-center justify-between gap-3 text-left`}
       >
-        <span className={`min-w-0 flex-1 ${actual ? "" : "text-humo/70"}`}>{actual ? actual.etiqueta : placeholder}</span>
+        <span className={`min-w-0 flex-1 ${actual ? "" : "text-humo/70"}`}>{actual ? (actual.codigo ? `${actual.codigo} · ${actual.etiqueta}` : actual.etiqueta) : placeholder}</span>
         <ChevronDown className="size-5 shrink-0 text-humo" strokeWidth={1.75} />
       </button>
       <Sheet
@@ -68,7 +69,7 @@ export function Selector<T extends string | number>({
           </div>
         ) : null}
         {conBusqueda && visibles.length === 0 ? <p className="py-6 text-center text-sm text-humo">Nada coincide con tu búsqueda.</p> : null}
-        <ul className="-mx-2 space-y-0.5">
+        <ul className={`-mx-2 ${opciones.some((o) => o.codigo) ? "divide-y divide-arena" : "space-y-0.5"}`}>
           {permitirVacio ? (
             <li>
               <button
@@ -93,9 +94,10 @@ export function Selector<T extends string | number>({
                   setAbierta(false);
                   setBusqueda("");
                 }}
-                className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-left hover:bg-arena/60"
+                className={`flex min-h-12 w-full items-center justify-between gap-3 px-3 text-left hover:bg-arena/60 ${o.codigo ? "py-3" : "rounded-xl"}`}
               >
-                <span className="min-w-0">
+                {o.codigo ? <span className="w-12 shrink-0 self-start font-semibold text-musgo">{o.codigo}</span> : null}
+                <span className="min-w-0 flex-1">
                   <span className="block font-medium">{o.etiqueta}</span>
                   {o.detalle ? <span className="block text-sm text-humo">{o.detalle}</span> : null}
                 </span>
