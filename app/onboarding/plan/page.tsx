@@ -1,46 +1,28 @@
 import type { Metadata } from "next";
-import { Sprout, Wheat, Crown, Landmark, Handshake } from "lucide-react";
+import { Handshake } from "lucide-react";
 import { PantallaAuth } from "@/components/PantallaAuth";
+import { Planes } from "@/components/presentacion/Planes";
 import { RecuadroTarjetas, TarjetaOpcion } from "@/components/TarjetaOpcion";
 import { escena } from "@/lib/escenas";
-import { PLANES, usd } from "@/lib/planes";
-import type { PlanId } from "@/lib/tipos";
+import { pesosPorDolar } from "@/lib/pago-manual";
 
 export const metadata: Metadata = { title: "Elige tu plan" };
-
-const ESCENA_PLAN: Record<PlanId, ReturnType<typeof escena>> = {
-  cria: escena(Sprout, "oliva"),
-  hato: escena(Wheat, "ambar"),
-  profesional: escena(Crown, "ocre"),
-  hacienda: escena(Landmark, "musgo"),
-};
 
 /**
  * Quien se registró con un correo que no es de un afiliado a FEDEANCO elige aquí el plan que quiere usar, antes de crear su finca. La finca siempre arranca en el
  * plan Cría; si elige uno superior, al crearla la app lo lleva a pedirlo (solo hacia adelante, con el pago por Nequi). Cualquier plan se puede cambiar después.
+ * Los planes se ven igual que en la pantalla de entrada (mismo componente `Planes`): precio en dólares y pesos, funciones y botón «Elegir».
  */
-export default function PaginaElegirPlan() {
+export default async function PaginaElegirPlan() {
+  const cambio = await pesosPorDolar();
   return (
-    <PantallaAuth titulo="Elige tu plan" subtitulo="Se cobra por los servicios que usas, nunca por número de animales. Puedes cambiar de plan cuando quieras.">
-      <RecuadroTarjetas compacto>
-        <div className="grid grid-cols-1 gap-2.5">
-          {PLANES.map((p) => (
-            <TarjetaOpcion
-              key={p.id}
-              tamano="normal"
-              destacada={Boolean(p.recomendado)}
-              escena={ESCENA_PLAN[p.id]}
-              titulo={p.nombre}
-              detalle={p.para}
-              dato={`${usd(p.mensual)} al mes`}
-              href={`/onboarding?plan=${p.id}`}
-            />
-          ))}
-        </div>
-      </RecuadroTarjetas>
-      <RecuadroTarjetas compacto>
-        <TarjetaOpcion tamano="normal" escena={escena(Handshake, "arcilla")} titulo="Afiliarme a FEDEANCO" detalle="Si eres afiliado a la federación, paga tu afiliación y trae tus animales." href="/onboarding/afiliarme" />
-      </RecuadroTarjetas>
+    <PantallaAuth ancho titulo="Elige tu plan" subtitulo="Se cobra por los servicios que usas, nunca por número de animales. Puedes cambiar de plan cuando quieras.">
+      <Planes hrefCrear="/onboarding" hrefPlan={(id) => `/onboarding?plan=${id}`} cambio={cambio} conPeriodo={false} />
+      <div className="lg:max-w-md">
+        <RecuadroTarjetas compacto>
+          <TarjetaOpcion tamano="normal" escena={escena(Handshake, "arcilla")} titulo="Afiliarme a FEDEANCO" detalle="Si eres afiliado a la federación, paga tu afiliación y trae tus animales." href="/onboarding/afiliarme" />
+        </RecuadroTarjetas>
+      </div>
     </PantallaAuth>
   );
 }
