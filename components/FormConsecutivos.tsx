@@ -6,7 +6,10 @@ import { Boton } from "@/components/Boton";
 import { Campo, CLASE_INPUT } from "@/components/Campo";
 import { Selector } from "@/components/Selector";
 import { useToast } from "@/components/Toast";
-import { pedirConsecutivos } from "@/app/(app)/mas/consecutivos/actions";
+import { ElegirSoporte } from "@/components/ElegirSoporte";
+import { pedirConsecutivos, prepararSoporteConsecutivos } from "@/app/(app)/mas/consecutivos/actions";
+import { BUCKET_SOPORTES_CONSECUTIVOS } from "@/lib/afiliacion";
+import { leerNumero } from "@/lib/numeros";
 import { nombreFormulario, parrafos } from "@/lib/formularios";
 import { dinero } from "@/lib/moneda";
 import type { FormularioConsecutivo } from "@/lib/tipos";
@@ -15,10 +18,14 @@ import type { FormularioConsecutivo } from "@/lib/tipos";
 export function FormConsecutivos({ formularios }: { formularios: FormularioConsecutivo[] }) {
   const [codigo, setCodigo] = useState("");
   const [cantidad, setCantidad] = useState("");
+  const [soporte, setSoporte] = useState("");
+  const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState<string>();
   const [pendiente, iniciar] = useTransition();
   const toast = useToast();
   const elegido = formularios.find((f) => f.codigo === codigo);
+  const n = leerNumero(cantidad);
+  const total = elegido?.valor && n !== null && Number.isInteger(n) && n > 0 && n <= 200 ? elegido.valor * n : null;
   const condiciones = parrafos(elegido?.observaciones);
   const ayuda = elegido
     ? [
@@ -36,10 +43,11 @@ export function FormConsecutivos({ formularios }: { formularios: FormularioConse
         e.preventDefault();
         setError(undefined);
         iniciar(async () => {
-          const r = await pedirConsecutivos(codigo, cantidad);
+          const r = await pedirConsecutivos(codigo, cantidad, soporte);
           if (!r.ok) return setError(r.error);
           setCodigo("");
           setCantidad("");
+          setSoporte("");
           toast.exito("Pediste los consecutivos");
         });
       }}
@@ -70,11 +78,16 @@ export function FormConsecutivos({ formularios }: { formularios: FormularioConse
         </details>
       ) : null}
       {elegido?.pendiente ? <Aviso tipo="info">Ya pediste {elegido.pendiente} de este formulario; espera a que FEDEANCO los apruebe.</Aviso> : null}
-      <Campo etiqueta="Cantidad" ayuda="De 1 a 200.">
+      <Campo etiqueta="Cantidad" ayuda={total ? `De 1 a 200. Valor total: ${dinero(total)}.` : "De 1 a 200."}>
         {(id) => <input id={id} inputMode="numeric" value={cantidad} onChange={(e) => setCantidad(e.target.value)} className={CLASE_INPUT} />}
       </Campo>
+      <div className="space-y-2">
+        <span className="block text-sm font-semibold">Documento soporte</span>
+        <p className="text-[0.9375rem] leading-relaxed text-humo">Debes adjuntar el documento soporte de tu solicitud (por ejemplo, el comprobante del pago). Sin él no se puede enviar.</p>
+        <ElegirSoporte bucket={BUCKET_SOPORTES_CONSECUTIVOS} preparar={prepararSoporteConsecutivos} ruta={soporte} onRuta={setSoporte} onSubiendo={setSubiendo} rotulo="Adjuntar documento soporte" deshabilitado={pendiente} />
+      </div>
       {error ? <Aviso tipo="error">{error}</Aviso> : null}
-      <Boton type="submit" variante="primario" pendiente={pendiente} cargando="Enviando…" disabled={Boolean(elegido?.pendiente)}>
+      <Boton type="submit" variante="primario" pendiente={pendiente} cargando="Enviando…" disabled={Boolean(elegido?.pendiente) || !soporte || subiendo}>
         Solicitar consecutivos
       </Boton>
     </form>

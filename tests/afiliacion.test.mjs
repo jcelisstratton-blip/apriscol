@@ -255,6 +255,7 @@ test("consecutivos: se piden con la función de la base y el afiliado nuevo cuen
   assert.match(sql, /private\.soporte_afiliacion_aprobado\(\)\)\)/);
   assert.match(sql, /revoke execute on function public\.mis_consecutivos\(\) from public, anon;/);
   assert.match(leer("app/(app)/mas/consecutivos/actions.ts"), /rpc\("solicitar_consecutivos"/);
+  assert.match(leer("supabase/migrations/20261212070231_consecutivos_con_soporte_y_tarifa_afiliado.sql"), /Adjunta el documento soporte\./);
   assert.match(leer("lib/menu.ts"), /href: "\/mas\/consecutivos"/);
 });
 

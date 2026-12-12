@@ -373,7 +373,7 @@ export type FormularioConsecutivo = { codigo: string; descripcion: string; obser
 export type MisConsecutivos = {
   afiliado: boolean;
   formularios: FormularioConsecutivo[];
-  solicitudes: { id: string; formulario: string; cantidad: number; solicitada_en: string; aprobada_en: string | null; numeros: string[] | null; nota: string | null }[];
+  solicitudes: { id: string; formulario: string; cantidad: number; solicitada_en: string; aprobada_en: string | null; numeros: string[] | null; nota: string | null; con_soporte: boolean }[];
 };
 
 /** Consecutivos de FEDEANCO que necesita registrar a una cría y cuántos tiene disponibles (estado 0) el afiliado (`consecutivos_para_crg`). */
@@ -1913,7 +1913,8 @@ export type Database = {
       consecutivos_para_crg: { Args: { p_parto: string }; Returns: ConsecutivosCrg };
       crear_mi_finca_afiliado: { Args: { p_departamento: string; p_municipio: string }; Returns: string };
       mis_consecutivos: { Args: Record<string, never>; Returns: MisConsecutivos };
-      solicitar_consecutivos: { Args: { p_formulario: string; p_cantidad: number }; Returns: string };
+      solicitar_consecutivos: { Args: { p_formulario: string; p_cantidad: number; p_soporte: string }; Returns: string };
+      anexar_soporte_consecutivos: { Args: { p_id: string; p_soporte: string }; Returns: undefined };
       solicitar_crg: { Args: { p_parto: string; p_animal: string; p_consecutivos: number[]; p_version: string }; Returns: { solicitud_id: string; ya_existia: boolean } };
       vincular_datos_federacion: { Args: { p_finca: string; p_documento: string; p_chip: string }; Returns: { encontrado: boolean } };
       admin_listar_afiliaciones: { Args: Record<string, never>; Returns: FilaAfiliacionAdmin[] };

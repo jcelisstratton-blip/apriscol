@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { AnexarSoporte } from "@/components/AnexarSoporte";
 import { EnlaceBoton } from "@/components/Boton";
 import { Encabezado } from "@/components/Encabezado";
 import { FormConsecutivos } from "@/components/FormConsecutivos";
@@ -63,7 +64,9 @@ export default async function PaginaConsecutivos() {
                         Pedida el {formatoFecha(s.solicitada_en.slice(0, 10))}
                         {s.numeros?.length ? ` · Números: ${s.numeros.join(", ")}` : ""}
                         {s.nota ? ` · ${s.nota}` : ""}
+                        {s.con_soporte ? " · Con soporte" : ""}
                       </p>
+                      {!s.con_soporte && !s.aprobada_en ? <AnexarSoporte solicitudId={s.id} /> : null}
                     </li>
                   ))}
                 </ul>

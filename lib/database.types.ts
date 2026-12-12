@@ -8671,8 +8671,12 @@ export type Database = {
       }
       mis_consecutivos: { Args: never; Returns: Json }
       solicitar_consecutivos: {
-        Args: { p_cantidad: number; p_formulario: string }
+        Args: { p_cantidad: number; p_formulario: string; p_soporte: string }
         Returns: string
+      }
+      anexar_soporte_consecutivos: {
+        Args: { p_id: string; p_soporte: string }
+        Returns: undefined
       }
       solicitar_crg: {
         Args: { p_animal: string; p_consecutivos: number[]; p_parto: string; p_version: string }
