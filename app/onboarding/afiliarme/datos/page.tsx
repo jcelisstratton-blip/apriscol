@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Aviso } from "@/components/Aviso";
 import { BotonVolverLogin } from "@/components/BotonVolverLogin";
+import { EnlaceBoton } from "@/components/Boton";
 import { FormCriaderoAfiliado } from "@/components/FormCriaderoAfiliado";
 import { FormDatosAfiliadoNuevo } from "@/components/FormDatosAfiliadoNuevo";
 import { FormInventarioAfiliado } from "@/components/FormInventarioAfiliado";
 import { PantallaAuth } from "@/components/PantallaAuth";
 import { celularLegible } from "@/lib/asistente/crm";
+import { DEPARTAMENTOS } from "@/lib/colombia";
+import { municipiosDe } from "@/lib/municipios";
+import { sinTildes } from "@/lib/texto";
 import { PASOS_AFILIADO_NUEVO, pasoSiguiente, type PasoAfiliadoNuevo } from "@/lib/afiliado-nuevo";
 import { obtenerUsuario } from "@/lib/contexto";
 import { hoyBogota } from "@/lib/fechas";
@@ -16,13 +20,22 @@ export const metadata: Metadata = { title: "Tus datos de afiliación" };
 
 type Guardado = {
   tercero: { documento_tipo: string; documento: string; nombre: string | null; telefonos: string | null; direccion: string | null; departamento: string | null; municipio: string | null; profesion: string | null; url: string | null; fecha_nacimiento: string | null; lugar_nacimiento: string | null } | null;
-  criadero: { criadero: string | null; departamento: string | null; municipio: string | null; direccion: string | null; prefijo_solicitado1: string | null; prefijo_solicitado2: string | null; prefijo_solicitado3: string | null } | null;
+  criadero: { criadero: string | null; departamento: string | null; municipio: string | null; direccion: string | null; prefijo: string | null } | null;
   inventario: (Record<string, number | string | number[]> & { razas: number[] }) | null;
 };
 
+/** La base devuelve los nombres en mayúsculas («BOGOTÁ, D.C.»); los selectores usan los de `lib/colombia` («Bogotá D.C.»). Sin esto se verían vacíos al volver. */
+function deLaLista(nombre: string | null | undefined, lista: readonly string[]): string {
+  const clave = (t: string) => sinTildes(t).toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!nombre) return "";
+  // San Andrés se llama distinto en el DIVIPOLA («ARCHIPIÉLAGO DE SAN ANDRÉS, …»).
+  const buscado = clave(nombre).includes("sanandres") ? "sanandresyprovidencia" : clave(nombre);
+  return lista.find((x) => clave(x) === buscado) ?? nombre;
+}
+
 const TITULOS: Record<PasoAfiliadoNuevo, { titulo: string; detalle: string }> = {
   persona: { titulo: "Tus datos", detalle: "El equipo aprobó tu pago. Cuéntanos quién eres para tu registro en la federación; después lo puedes corregir." },
-  criadero: { titulo: "Tu criadero", detalle: "El nombre de tu criadero y el prefijo que quieres para tus animales." },
+  criadero: { titulo: "Tu criadero", detalle: "El nombre y la ubicación de tu criadero. El prefijo de tus animales te lo asignamos al terminar." },
   inventario: { titulo: "Tu inventario inicial", detalle: "Las razas que tienes y cuántos animales hay de cada categoría. Es una cuenta aproximada: después registras cada animal." },
 };
 
@@ -46,6 +59,8 @@ export default async function PaginaDatosAfiliadoNuevo({ searchParams }: { searc
   // Se puede volver a un paso ya hecho, pero no saltar a uno que aún no toca.
   const paso: PasoAfiliadoNuevo = pedidoValido && PASOS_AFILIADO_NUEVO.indexOf(pedidoValido) <= indiceMax ? pedidoValido : (siguiente ?? "persona");
 
+  const departamentoPersona = deLaLista(guardado.tercero?.departamento, DEPARTAMENTOS);
+  const departamentoCriadero = deLaLista(guardado.criadero?.departamento, DEPARTAMENTOS);
   const { titulo, detalle } = TITULOS[paso];
   return (
     <PantallaAuth titulo={titulo} subtitulo={detalle}>
@@ -58,8 +73,8 @@ export default async function PaginaDatosAfiliadoNuevo({ searchParams }: { searc
             nombre: guardado.tercero?.nombre ?? "",
             telefono: guardado.tercero?.telefonos ? celularLegible(guardado.tercero.telefonos) : "",
             direccion: guardado.tercero?.direccion ?? "",
-            departamento: guardado.tercero?.departamento ?? "",
-            municipio: guardado.tercero?.municipio ?? "",
+            departamento: departamentoPersona,
+            municipio: deLaLista(guardado.tercero?.municipio, municipiosDe(departamentoPersona)),
             profesion: guardado.tercero?.profesion ?? "",
             url: guardado.tercero?.url ?? "",
             fecha_nacimiento: guardado.tercero?.fecha_nacimiento ?? "",
@@ -72,16 +87,20 @@ export default async function PaginaDatosAfiliadoNuevo({ searchParams }: { searc
           inicial={{
             criadero: guardado.criadero?.criadero ?? "",
             direccion: guardado.criadero?.direccion ?? "",
-            departamento: guardado.criadero?.departamento ?? "",
-            municipio: guardado.criadero?.municipio ?? "",
-            prefijo1: guardado.criadero?.prefijo_solicitado1 ?? "",
-            prefijo2: guardado.criadero?.prefijo_solicitado2 ?? "",
-            prefijo3: guardado.criadero?.prefijo_solicitado3 ?? "",
+            departamento: departamentoCriadero,
+            municipio: deLaLista(guardado.criadero?.municipio, municipiosDe(departamentoCriadero)),
           }}
         />
       ) : null}
       {paso === "inventario" ? await inventario(supabase, guardado) : null}
-      <BotonVolverLogin />
+      {/* «Volver»: al paso inmediatamente anterior; desde el primero, a la entrada. */}
+      {paso === "persona" ? (
+        <BotonVolverLogin />
+      ) : (
+        <EnlaceBoton href={`/onboarding/afiliarme/datos?paso=${PASOS_AFILIADO_NUEVO[PASOS_AFILIADO_NUEVO.indexOf(paso) - 1]}`} variante="secundario">
+          Volver
+        </EnlaceBoton>
+      )}
     </PantallaAuth>
   );
 }
