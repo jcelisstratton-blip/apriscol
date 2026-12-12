@@ -61,3 +61,5 @@ El botón «Solicitar CRG» (o «Afiliarse a FEDEANCO» si la persona no es afil
 Cada solicitud exige un **documento soporte** (bucket privado `soportes-consecutivos`, carpeta de la persona; columna `soporte_ruta`; `anexar_soporte_consecutivos` para las pendientes anteriores). El afiliado nuevo queda con la tarifa de afiliado, y «Afiliarme a FEDEANCO» compara Hacienda con y sin afiliación (`BeneficioAfiliado`).
 
 La pantalla calcula el **valor a pagar** (cantidad × valor del formulario) y muestra la cuenta de `cuentas_pago_fedeanco` (la de concepto `afiliacion`). Cada solicitud guarda el `valor_unitario` con que se pidió.
+
+Cada solicitud tiene además `valor_total` (columna generada: cantidad × `valor_unitario`), para que FEDEANCO lo lea por código de formulario.
