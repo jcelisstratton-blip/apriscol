@@ -12,6 +12,7 @@ import { RecuadroTarjetas } from "@/components/TarjetaOpcion";
 import { estadoSoporte } from "@/lib/afiliacion";
 import { obtenerUsuario } from "@/lib/contexto";
 import { pesosPorDolar } from "@/lib/pago-manual";
+import { destinoSeguro } from "@/lib/redireccion";
 import { PRECIO_AFILIADO_FEDEANCO, pesos, planPorId } from "@/lib/planes";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { enviarSoporteAfiliacion } from "./actions";
@@ -26,9 +27,13 @@ const CATEGORIA_FORMULARIO = "FORMULARIO DE AFILIACION";
  * cuenta de `cuentas_pago_fedeanco` (la activa): nada va quemado, así FEDEANCO puede cambiarlos sin tocar el código. Después de pagar adjunta el soporte (va a
  * `solicitudes_afiliacion_soporte`); el equipo lo aprueba o lo rechaza (con un motivo) en `/admin/afiliaciones`. Con el soporte enviado ya no se vuelve a los planes: se revisa la verificación y, aprobado, sigue a llenar sus datos.
  */
-export default async function PaginaAfiliarme() {
+export default async function PaginaAfiliarme({ searchParams }: { searchParams: Promise<{ volver?: string }> }) {
+  const { volver } = await searchParams;
   const user = await obtenerUsuario();
   const supabase = await crearClienteServidor();
+  // Quien ya tiene finca llega desde la app (por ejemplo, al registrar un nacimiento): vuelve allí, no a los planes.
+  const { count: fincas } = await supabase.from("finca_miembros").select("finca_id", { count: "exact", head: true }).eq("user_id", user.id);
+  const tieneFinca = (fincas ?? 0) > 0;
   const [{ data: tarifa }, { data: cuenta }, { data: soportes }] = await Promise.all([
     supabase.from("tarifas_afiliacion").select("afiliacion").eq("categoria", CATEGORIA_FORMULARIO).maybeSingle(),
     supabase.from("cuentas_pago_fedeanco").select("banco, tipo_cuenta, numero_cuenta, titular").eq("concepto", "afiliacion").eq("activa", true).maybeSingle(),
@@ -59,12 +64,18 @@ export default async function PaginaAfiliarme() {
           {soporte ? <Aviso tipo="atencion">El equipo no pudo verificar tu soporte{soporte.motivo ? `: ${soporte.motivo}` : ""}. Adjunta uno nuevo.</Aviso> : null}
           <PagoTransferencia titulo="Formulario de afiliación a FEDEANCO" monto={tarifa ? pesos(tarifa.afiliacion) : null} cuenta={cuenta} referencia="Afiliación FEDEANCO" />
           <FormComprobante reenvio={Boolean(soporte)} enviar={enviarSoporteAfiliacion} textos={{ adjuntar: "Adjuntar soporte de pago", enviar: "Enviar soporte" }} />
-          <EnlaceBoton href="/onboarding/plan" variante="secundario">Volver a los planes</EnlaceBoton>
+          {tieneFinca ? null : <EnlaceBoton href="/onboarding/plan" variante="secundario">Volver a los planes</EnlaceBoton>}
         </>
       )}
-      <RecuadroTarjetas compacto>
-        <TarjetaSalir />
-      </RecuadroTarjetas>
+      {tieneFinca ? (
+        <EnlaceBoton href={destinoSeguro(volver, "/")} variante="secundario">
+          Volver
+        </EnlaceBoton>
+      ) : (
+        <RecuadroTarjetas compacto>
+          <TarjetaSalir />
+        </RecuadroTarjetas>
+      )}
     </PantallaAuth>
   );
 }

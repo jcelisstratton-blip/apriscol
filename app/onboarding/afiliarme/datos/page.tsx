@@ -45,11 +45,14 @@ const TITULOS: Record<PasoAfiliadoNuevo, { titulo: string; detalle: string }> = 
  */
 export default async function PaginaDatosAfiliadoNuevo({ searchParams }: { searchParams: Promise<{ paso?: string }> }) {
   const { paso: pedido } = await searchParams;
-  await obtenerUsuario();
+  const user = await obtenerUsuario();
   const supabase = await crearClienteServidor();
   const { data } = await supabase.rpc("mis_datos_afiliado_nuevo");
   // Sin soporte aprobado la base devuelve null: se vuelve a la pantalla de pago.
   if (!data) redirect("/onboarding/afiliarme");
+  // Quien ya tiene finca (se afilia desde la app) no cierra sesión con «Volver»: regresa a la app.
+  const { count: fincas } = await supabase.from("finca_miembros").select("finca_id", { count: "exact", head: true }).eq("user_id", user.id);
+  const tieneFinca = (fincas ?? 0) > 0;
   const guardado = data as unknown as Guardado;
   const siguiente = pasoSiguiente(guardado);
   if (!siguiente && !pedido) redirect("/onboarding/afiliarme/entrar");
@@ -94,7 +97,11 @@ export default async function PaginaDatosAfiliadoNuevo({ searchParams }: { searc
       ) : null}
       {paso === "inventario" ? await inventario(supabase, guardado) : null}
       {/* «Volver»: al paso inmediatamente anterior; desde el primero, a la entrada. */}
-      {paso === "persona" ? (
+      {paso === "persona" && tieneFinca ? (
+        <EnlaceBoton href="/" variante="secundario">
+          Volver
+        </EnlaceBoton>
+      ) : paso === "persona" ? (
         <BotonVolverLogin />
       ) : (
         <EnlaceBoton href={`/onboarding/afiliarme/datos?paso=${PASOS_AFILIADO_NUEVO[PASOS_AFILIADO_NUEVO.indexOf(paso) - 1]}`} variante="secundario">

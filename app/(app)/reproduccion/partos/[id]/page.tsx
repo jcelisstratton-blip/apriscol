@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
+import { AvisoGuardado } from "@/components/AvisoGuardado";
+import { EnlaceBoton } from "@/components/Boton";
 import { EliminarRegistro } from "@/components/EliminarRegistro";
 import { Encabezado } from "@/components/Encabezado";
 import { FormParto } from "@/components/FormParto";
@@ -19,8 +21,10 @@ import { TarjetaCrg } from "./TarjetaCrg";
 export const metadata: Metadata = { title: "Editar parto" };
 const ID_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export default async function PaginaEditarParto({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaEditarParto({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ nuevo?: string; guardado?: string }> }) {
   const { id } = await params;
+  // Recién registrado: primero lo que sigue (el CRG de las crías); el formulario de edición no hace falta.
+  const { nuevo, guardado } = await searchParams;
   if (!ID_UUID.test(id)) notFound();
   const { finca, rol } = await obtenerContexto();
   const supabase = await crearClienteServidor();
@@ -32,6 +36,21 @@ export default async function PaginaEditarParto({ params }: { params: Promise<{ 
     supabase.from("crias").select("*").eq("parto_id", id).eq("finca_id", finca.id).order("created_at"),
   ]);
   if (!animal) notFound();
+
+  if (nuevo === "1" && puedeGestionar(rol)) {
+    return (
+      <>
+        <AvisoGuardado activo={guardado === "1"} texto="Nacimiento guardado" />
+        <Encabezado titulo="Nacimiento guardado" subtitulo={etiquetaAnimal(animal)} />
+        <div className="space-y-4 lg:max-w-xl">
+          <TarjetaCrg supabase={supabase} fincaId={finca.id} partoId={id} crias={crias ?? []} />
+          <EnlaceBoton href={`/hato/${animal.id}#reproduccion`} variante="secundario">
+            Terminar y ver la ficha
+          </EnlaceBoton>
+        </div>
+      </>
+    );
+  }
 
   const hijas = await animalesPorIds(supabase, finca.id, (crias ?? []).map((c) => c.animal_id).filter((x): x is string => !!x));
   const { veterinarios, puedeAgregar: puedeAgregarVeterinario } = await cargarVeterinarios(supabase, finca, rol);
