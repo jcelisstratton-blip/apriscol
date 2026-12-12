@@ -8665,6 +8665,11 @@ export type Database = {
         Args: { p_parto: string }
         Returns: Json
       }
+      mis_consecutivos: { Args: never; Returns: Json }
+      solicitar_consecutivos: {
+        Args: { p_cantidad: number; p_formulario: string }
+        Returns: string
+      }
       solicitar_crg: {
         Args: { p_animal: string; p_consecutivos: number[]; p_parto: string; p_version: string }
         Returns: Json
