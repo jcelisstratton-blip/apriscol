@@ -33,7 +33,8 @@ export default async function PaginaMas({ searchParams }: { searchParams: Promis
   const nombre = perfil?.nombre || user.email;
   const ubicacion = [finca.municipio, finca.departamento].filter(Boolean).join(", ");
   const admin = await esAdminPlataforma();
-  const visibilidad = visibilidadMenu(rol, finca.plan, finca.especies);
+  const visibilidad = visibilidadMenu(rol, finca.plan, finca.especies, finca.tarifa);
+  const afiliado = finca.tarifa === "afiliado_fedeanco";
   // Hoy y Hato son pestañas de la barra de abajo; lo demás del primer grupo (Novedades) sí va aquí.
   const grupos = menuPrincipal(visibilidad).map((g) => (g.id === "inicio" ? { ...g, entradas: g.entradas.filter((e) => e.href !== "/" && e.href !== "/hato") } : g)).filter((g) => g.entradas.length > 0);
   const entradasFinca = menuFinca(visibilidad);
@@ -70,9 +71,9 @@ export default async function PaginaMas({ searchParams }: { searchParams: Promis
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <Insignia tono="musgo">{ETIQUETA_ROL[rol]}</Insignia>
                 {rol === "propietario" ? (
-                  <Link href="/mas/plan" aria-label={`Plan ${nombrePlan(finca.plan)}: ver y cambiar el plan de esta finca`} className="-m-2 inline-flex min-h-11 items-center p-2">
+                  <Link href="/mas/plan" aria-label={`Plan ${nombrePlan(finca.plan)}: ${afiliado ? "ver el plan de esta finca" : "ver y cambiar el plan de esta finca"}`} className="-m-2 inline-flex min-h-11 items-center p-2">
                     <span className="inline-flex items-center gap-1 rounded-full bg-ocre/15 px-2.5 py-0.5 text-xs font-semibold text-ocre">
-                      Plan {nombrePlan(finca.plan)} · Cambiar <ChevronRight className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
+                      Plan {nombrePlan(finca.plan)} · {afiliado ? "Ver" : "Cambiar"} <ChevronRight className="size-3.5" strokeWidth={2.2} aria-hidden="true" />
                     </span>
                   </Link>
                 ) : (

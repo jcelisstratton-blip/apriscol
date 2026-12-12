@@ -18,6 +18,9 @@ export type Plan = {
 /** Tarifa de afiliado a FEDEANCO: el plan Hacienda completo (con todo lo suyo, salvo el soporte prioritario) por este valor al mes. */
 export const PRECIO_AFILIADO_FEDEANCO = 20;
 
+/** El plan que se le cobra a una finca: el afiliado a FEDEANCO paga el de afiliado (Hacienda), tenga hoy el que tenga. */
+export const planQuePaga = (plan: PlanId, tarifa: Tarifa = "estandar"): PlanId => (tarifa === "afiliado_fedeanco" ? "hacienda" : plan);
+
 export const DESCUENTO_ANUAL = 0.2;
 /** Cada finca adicional (desde la segunda) paga su plan con este descuento. */
 export const DESCUENTO_FINCA_ADICIONAL = 0.1;

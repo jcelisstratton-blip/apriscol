@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { planQuePaga } from "../lib/planes.ts";
+import { visibilidadMenu } from "../lib/menu.ts";
 import { comprobanteValido, MONTO_AFILIACION, TIPOS_COMPROBANTE } from "../lib/afiliacion.ts";
 
 const leer = (ruta) => readFileSync(new URL(`../${ruta}`, import.meta.url), "utf8");
@@ -262,7 +264,7 @@ test("consecutivos: se piden con la función de la base y el afiliado nuevo cuen
 
 test("afiliado nuevo con sus datos completos: no elige plan, se le crea la finca y entra a la app", () => {
   for (const archivo of ["lib/contexto.ts", "app/onboarding/plan/page.tsx", "app/onboarding/afiliarme/datos/page.tsx"]) assert.ok(leer(archivo).includes("/onboarding/afiliarme/entrar"), archivo);
-  assert.match(leer("components/FormInventarioAfiliado.tsx"), /router\.push\("\/"\)/);
+  assert.match(leer("components/FormInventarioAfiliado.tsx"), /router\.push\(r\.destino \?\? "\/"\)/);
   const sql = leer("supabase/migrations/20261212064459_afiliado_nuevo_crea_su_finca.sql");
   assert.match(sql, /if v_finca is not null then return v_finca; end if;/);
   assert.match(sql, /revoke execute on function public\.crear_mi_finca_afiliado\(text, text\) from public, anon;/);
@@ -273,4 +275,13 @@ test("nacimiento: al guardar se muestra «Solicitar CRG» o «Afiliarse a FEDEAN
   assert.match(leer("app/(app)/reproduccion/partos/[id]/page.tsx"), /nuevo === "1"/);
   assert.match(leer("components/SolicitarCrg.tsx"), /\$\{RUTA_AFILIARME\}\?volver=/);
   assert.match(leer("app/onboarding/afiliarme/page.tsx"), /destinoSeguro\(volver, "\/"\)/);
+});
+
+test("plan del afiliado: es el de afiliado, no se cambia, y al terminar sus datos se le lleva a pagarlo", () => {
+  assert.equal(planQuePaga("cria", "afiliado_fedeanco"), "hacienda");
+  assert.equal(planQuePaga("cria", "estandar"), "cria");
+  assert.equal(visibilidadMenu("propietario", "cria", [], "afiliado_fedeanco").planMejorable, false);
+  assert.equal(visibilidadMenu("propietario", "cria").planMejorable, true);
+  assert.match(leer("lib/finca-afiliado.ts"), /solicitar_renovacion_plan/);
+  assert.match(leer("app/(app)/mas/plan/page.tsx"), /afiliado \? \(\s*<>\s*<PlanAfiliado/);
 });

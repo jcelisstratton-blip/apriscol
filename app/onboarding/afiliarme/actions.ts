@@ -31,7 +31,7 @@ export async function consultarSoporte(): Promise<{ aprobado: boolean }> {
   return { aprobado: (data ?? []).length > 0 };
 }
 
-export type ResultadoPaso = { ok: true } | { ok: false; error: string };
+export type ResultadoPaso = { ok: true; destino?: string } | { ok: false; error: string };
 const texto = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 /** Paso 1: la persona como tercero de la federación (con fecha y lugar de nacimiento). El documento queda fijo después de crearlo. */
@@ -99,8 +99,8 @@ export async function guardarInventarioAfiliado(form: FormData): Promise<Resulta
   const { error } = await supabase.rpc("guardar_inventario_inicial_afiliado", { p_razas: razas, p_cantidades: cantidades });
   if (error) return { ok: false, error: mensajeAmigable(error.message) };
   // Con toda la información guardada, su finca queda lista y entra a la app.
-  const sinFinca = await crearFincaDelAfiliado(supabase);
+  const { error: sinFinca, destino } = await crearFincaDelAfiliado(supabase);
   if (sinFinca) return { ok: false, error: sinFinca };
   revalidatePath("/", "layout");
-  return { ok: true };
+  return { ok: true, destino };
 }

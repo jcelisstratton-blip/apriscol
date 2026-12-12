@@ -1,6 +1,6 @@
 import { formatoFecha } from "@/lib/fechas";
 import type { DatosNequi } from "@/lib/pago-manual";
-import { nombrePlan, planPorId, precioMes, usd } from "@/lib/planes";
+import { nombrePlan, planPorId, planQuePaga, precioMes, usd } from "@/lib/planes";
 import type { PlanId, Tarifa } from "@/lib/tipos";
 import { DIAS_GRACIA, ultimoDiaDeGracia, type EstadoPlan } from "@/lib/vigencia";
 
@@ -47,11 +47,11 @@ const LARGA = { day: "numeric", month: "long", year: "numeric" } as const;
  */
 export function mensajeCobranza(f: FilaCobranza, nequi: DatosNequi | null): string | null {
   if (f.estado === "vigente") return null;
-  const plan = planPorId(f.plan);
+  const plan = planPorId(planQuePaga(f.plan, f.tarifa));
   const mes = precioMes(plan, false, f.numero_finca, f.tarifa);
   const anio = precioMes(plan, true, f.numero_finca, f.tarifa) * 12;
   const saludo = `Hola${f.propietario_nombre ? ` ${f.propietario_nombre.split(/\s+/)[0]}` : ""}, te escribimos de Apriscol.`;
-  const precio = `El plan ${nombrePlan(f.plan)} cuesta ${usd(mes)} al mes o ${usd(anio)} al año.`;
+  const precio = `El plan ${plan.nombre} cuesta ${usd(mes)} al mes o ${usd(anio)} al año.`;
   const pago = nequi
     ? `Puedes pagar por Nequi al ${nequi.numero} (a nombre de ${nequi.titular}); en el mensaje escribe «${f.nombre}». Cuando pagues, avísanos por aquí o pulsa «Ya pagué» en la app y activamos tu finca.`
     : "Respóndenos y te compartimos los datos de pago por Nequi. Cuando pagues, avísanos y activamos tu finca.";

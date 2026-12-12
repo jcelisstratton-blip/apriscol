@@ -11,7 +11,7 @@ import { ListaEscalable } from "@/components/ListaEscalable";
 import { coincideFiltro, mensajeCobranza, type FilaCobranza, type FiltroCobranza } from "@/lib/cobranza";
 import { formatoFecha } from "@/lib/fechas";
 import type { DatosNequi } from "@/lib/pago-manual";
-import { nombrePlan } from "@/lib/planes";
+import { nombrePlan, planQuePaga } from "@/lib/planes";
 
 export type FilaVigencia = FilaCobranza;
 
@@ -88,10 +88,10 @@ export function ListaVigencias({ filas, nequi }: { filas: FilaCobranza[]; nequi:
                 <>
                   <BotonesRecordatorio mensaje={mensaje} telefono={f.telefono} />
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <ConfirmarPago fincaId={f.finca_id} plan={f.plan} periodo="mensual" variante="secundario">
+                    <ConfirmarPago fincaId={f.finca_id} plan={planQuePaga(f.plan, f.tarifa)} periodo="mensual" variante="secundario">
                       Pago recibido · 1 mes
                     </ConfirmarPago>
-                    <ConfirmarPago fincaId={f.finca_id} plan={f.plan} periodo="anual" variante="secundario">
+                    <ConfirmarPago fincaId={f.finca_id} plan={planQuePaga(f.plan, f.tarifa)} periodo="anual" variante="secundario">
                       Pago recibido · 1 año
                     </ConfirmarPago>
                   </div>

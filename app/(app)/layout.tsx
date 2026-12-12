@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AvisoAfiliacionAprobada } from "@/components/AvisoAfiliacionAprobada";
 import { AvisoVigencia } from "@/components/AvisoVigencia";
 import { ColaSemaforo } from "@/components/ColaSemaforo";
 import { BottomNav } from "@/components/BottomNav";
@@ -37,12 +38,14 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
         rol={rol}
         plan={finca.plan}
         especies={finca.especies}
-        visibilidad={visibilidadMenu(rol, finca.plan, finca.especies)}
+        visibilidad={visibilidadMenu(rol, finca.plan, finca.especies, finca.tarifa)}
         esSuperadmin={esSuperadmin}
       />
       <div className="lg:pl-64">
         <main className="mx-auto w-full max-w-md px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)] lg:max-w-5xl lg:px-10 lg:pb-12 lg:pt-4 2xl:max-w-6xl">
-          <AvisoVigencia estado={estado} venceEn={finca.plan_vence_en} />
+          <AvisoVigencia estado={estado} venceEn={finca.plan_vence_en} afiliado={finca.tarifa === "afiliado_fedeanco"} />
+          {/* Con la afiliación aprobada y sin terminar sus datos: se le lleva a completarlos (y luego a pagar). */}
+          {rol === "propietario" && fincas.every((f) => f.tarifa !== "afiliado_fedeanco") ? <AvisoAfiliacionAprobada /> : null}
           <ColaSemaforo />
           {children}
         </main>
