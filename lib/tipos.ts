@@ -423,6 +423,15 @@ export type SolicitudRegistroFederacion = {
   aprobado_en: string | null;
   created_at: string;
   updated_at: string;
+  /** El nacimiento del que sale y los consecutivos usados (servicio, nacimiento A04 y CRG A05); solo los escribe `solicitar_crg`. */
+  parto_id: string | null;
+  formulario_servicio: "A01" | "A01a" | "A02" | "A03" | null;
+  consecutivo_servicio_id: number | null;
+  consecutivo_servicio_numero: string | null;
+  consecutivo_nacimiento_id: number | null;
+  consecutivo_nacimiento_numero: string | null;
+  consecutivo_crg_id: number | null;
+  consecutivo_crg_numero: string | null;
 };
 
 /** Una visita de verificación de la federación a un animal solicitado: qué observó y cuándo. Solo se agrega. */

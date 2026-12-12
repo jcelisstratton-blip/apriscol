@@ -6309,6 +6309,14 @@ export type Database = {
       }
       solicitudes_registro_federacion: {
         Row: {
+          consecutivo_crg_id: number | null
+          consecutivo_crg_numero: string | null
+          consecutivo_nacimiento_id: number | null
+          consecutivo_nacimiento_numero: string | null
+          consecutivo_servicio_id: number | null
+          consecutivo_servicio_numero: string | null
+          formulario_servicio: string | null
+          parto_id: string | null
           animal_id: string
           aprobado_en: string | null
           chip: string | null
@@ -6326,6 +6334,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          consecutivo_crg_id?: number | null
+          consecutivo_crg_numero?: string | null
+          consecutivo_nacimiento_id?: number | null
+          consecutivo_nacimiento_numero?: string | null
+          consecutivo_servicio_id?: number | null
+          consecutivo_servicio_numero?: string | null
+          formulario_servicio?: string | null
+          parto_id?: string | null
           animal_id: string
           aprobado_en?: string | null
           chip?: string | null
@@ -6342,6 +6358,14 @@ export type Database = {
           version_politica?: string | null
         }
         Update: {
+          consecutivo_crg_id?: number | null
+          consecutivo_crg_numero?: string | null
+          consecutivo_nacimiento_id?: number | null
+          consecutivo_nacimiento_numero?: string | null
+          consecutivo_servicio_id?: number | null
+          consecutivo_servicio_numero?: string | null
+          formulario_servicio?: string | null
+          parto_id?: string | null
           animal_id?: string
           aprobado_en?: string | null
           chip?: string | null
