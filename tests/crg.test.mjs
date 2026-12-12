@@ -66,3 +66,9 @@ test("ningún nacido va sin chip: sin chips libres se avisa; la base lo exige y 
   assert.match(sql, /origen_registro text not null default 'migracion'/);
   assert.match(sql, /v_padre, v_madre, v_padre_chip, v_madre_chip/);
 });
+
+test("el chip se marca usado al aprobar la solicitud (no al pedirla): a nombre del solicitante, estado 1 y homologado «N»", () => {
+  const sql = readFileSync(new URL("../supabase/migrations/20261212112058_chip_se_marca_al_aprobar.sql", import.meta.url), "utf8");
+  assert.match(sql, /update public\.chips set nid_propietario = t\.nid_propietario, estado = 1, homologado = 'N'/);
+  assert.equal(sql.match(/update public\.chips/g).length, 1);
+});
