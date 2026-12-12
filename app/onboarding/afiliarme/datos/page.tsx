@@ -52,7 +52,7 @@ export default async function PaginaDatosAfiliadoNuevo({ searchParams }: { searc
   if (!data) redirect("/onboarding/afiliarme");
   const guardado = data as unknown as Guardado;
   const siguiente = pasoSiguiente(guardado);
-  if (!siguiente && !pedido) redirect("/onboarding/plan");
+  if (!siguiente && !pedido) redirect("/onboarding/afiliarme/entrar");
 
   const indiceMax = siguiente ? PASOS_AFILIADO_NUEVO.indexOf(siguiente) : PASOS_AFILIADO_NUEVO.length - 1;
   const pedidoValido = PASOS_AFILIADO_NUEVO.find((p) => p === pedido);

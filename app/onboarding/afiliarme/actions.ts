@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { obtenerUsuario } from "@/lib/contexto";
+import { crearFincaDelAfiliado } from "@/lib/finca-afiliado";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
 import { comprobanteValido } from "@/lib/afiliacion";
 import { CLAVES_INVENTARIO } from "@/lib/afiliado-nuevo";
@@ -97,6 +98,9 @@ export async function guardarInventarioAfiliado(form: FormData): Promise<Resulta
   const supabase = await crearClienteServidor();
   const { error } = await supabase.rpc("guardar_inventario_inicial_afiliado", { p_razas: razas, p_cantidades: cantidades });
   if (error) return { ok: false, error: mensajeAmigable(error.message) };
-  revalidatePath("/onboarding/afiliarme/datos");
+  // Con toda la información guardada, su finca queda lista y entra a la app.
+  const sinFinca = await crearFincaDelAfiliado(supabase);
+  if (sinFinca) return { ok: false, error: sinFinca };
+  revalidatePath("/", "layout");
   return { ok: true };
 }

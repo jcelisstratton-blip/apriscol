@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Handshake } from "lucide-react";
-import { Aviso } from "@/components/Aviso";
-import { EnlaceBoton } from "@/components/Boton";
 import { PantallaAuth } from "@/components/PantallaAuth";
 import { TarjetaSalir } from "@/components/TarjetaSalir";
 import { Planes } from "@/components/presentacion/Planes";
@@ -19,30 +18,20 @@ export const metadata: Metadata = { title: "Elige tu plan" };
  */
 export default async function PaginaElegirPlan() {
   const cambio = await pesosPorDolar();
-  // El afiliado nuevo llega aquí al terminar sus datos: ve el prefijo que se le asignó y puede volver al paso anterior.
+  // El afiliado nuevo con sus datos completos no elige plan: entra directo a la app.
   const supabase = await crearClienteServidor();
   const { data } = await supabase.rpc("mis_datos_afiliado_nuevo");
-  const afiliado = data as { criadero?: { prefijo?: string | null } | null; inventario?: unknown } | null;
+  if ((data as { inventario?: unknown } | null)?.inventario) redirect("/onboarding/afiliarme/entrar");
   return (
     <PantallaAuth ancho titulo="Elige tu plan" subtitulo="Se cobra por los servicios que usas, nunca por número de animales. Puedes cambiar de plan cuando quieras.">
-      {afiliado?.criadero?.prefijo ? (
-        <Aviso tipo="exito">
-          El prefijo de tu criadero es <span className="font-semibold">{afiliado.criadero.prefijo}</span>.
-        </Aviso>
-      ) : null}
       <Planes hrefCrear="/onboarding" prefijoPlan="/onboarding?plan=" cambio={cambio} conPeriodo={false} />
-      <div className="space-y-3 lg:max-w-2xl">
+      <div className="lg:max-w-2xl">
         <RecuadroTarjetas compacto>
           <div className="grid grid-cols-1 gap-2.5 min-[640px]:grid-cols-2">
             <TarjetaOpcion tamano="normal" escena={escena(Handshake, "arcilla")} titulo="Afiliarme a FEDEANCO" detalle="Si eres afiliado a la federación, paga tu afiliación y trae tus animales." href="/onboarding/afiliarme" />
             <TarjetaSalir />
           </div>
         </RecuadroTarjetas>
-        {afiliado?.inventario ? (
-          <EnlaceBoton href="/onboarding/afiliarme/datos?paso=inventario" variante="secundario">
-            Volver
-          </EnlaceBoton>
-        ) : null}
       </div>
     </PantallaAuth>
   );

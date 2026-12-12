@@ -1911,6 +1911,7 @@ export type Database = {
       enviar_soporte_afiliacion: { Args: { p_ruta: string }; Returns: undefined };
       datos_afiliado_federacion: { Args: Record<string, never>; Returns: DatosAfiliadoFederacion };
       consecutivos_para_crg: { Args: { p_parto: string }; Returns: ConsecutivosCrg };
+      crear_mi_finca_afiliado: { Args: { p_departamento: string; p_municipio: string }; Returns: string };
       mis_consecutivos: { Args: Record<string, never>; Returns: MisConsecutivos };
       solicitar_consecutivos: { Args: { p_formulario: string; p_cantidad: number }; Returns: string };
       solicitar_crg: { Args: { p_parto: string; p_animal: string; p_consecutivos: number[]; p_version: string }; Returns: { solicitud_id: string; ya_existia: boolean } };
