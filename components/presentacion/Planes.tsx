@@ -4,12 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { PLANES, pesos, precioMes, usd } from "@/lib/planes";
-import type { PlanId } from "@/lib/tipos";
+
 
 /** Los cuatro planes con el cambio mensual / anual. `hrefCrear` lleva a crear la cuenta. */
 /** `cambio`: pesos por dólar (TRM del día), si se conoce; con él cada precio lleva su equivalente en pesos colombianos. */
-/** `hrefPlan`: si se da, cada plan lleva a su propio enlace (pantalla de elegir plan al registrarse). `conPeriodo`: false oculta el cambio mensual / anual (solo mensual). */
-export function Planes({ hrefCrear, cambio = null, hrefPlan, conPeriodo = true }: { hrefCrear: string; cambio?: number | null; hrefPlan?: (id: PlanId) => string; conPeriodo?: boolean }) {
+/** `prefijoPlan`: si se da, cada plan lleva a `prefijoPlan + id` (pantalla de elegir plan al registrarse; texto y no función, porque lo recibe un componente de cliente desde una página de servidor). `conPeriodo`: false oculta el cambio mensual / anual (solo mensual). */
+export function Planes({ hrefCrear, cambio = null, prefijoPlan, conPeriodo = true }: { hrefCrear: string; cambio?: number | null; prefijoPlan?: string; conPeriodo?: boolean }) {
   const [anual, setAnual] = useState(false);
   const boton = (activo: boolean) =>
     `inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold ring-1 transition ${activo ? "bg-musgo text-sobre-musgo ring-musgo" : "bg-papel text-tinta ring-arena hover:ring-musgo/40"}`;
@@ -46,7 +46,7 @@ export function Planes({ hrefCrear, cambio = null, hrefPlan, conPeriodo = true }
               <p className="mt-1 font-mono text-xs text-humo">{conPeriodo && anual ? `Pagando cada año · ${usd(mes * 12)}${cambio ? ` (≈ ${pesos(mes * 12 * cambio)} COP)` : ""} al año` : "Pagando cada mes"}</p>
 
               <Link
-                href={hrefPlan ? hrefPlan(p.id) : hrefCrear}
+                href={prefijoPlan ? `${prefijoPlan}${p.id}` : hrefCrear}
                 className={`mt-4 inline-flex min-h-12 items-center justify-center rounded-2xl px-5 text-base font-semibold transition active:scale-[0.98] ${p.recomendado ? "bg-musgo text-sobre-musgo hover:brightness-110" : "text-musgo ring-1 ring-musgo/40 hover:bg-musgo/5"}`}
               >
                 Elegir {p.nombre}
