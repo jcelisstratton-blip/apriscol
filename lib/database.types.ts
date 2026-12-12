@@ -6113,6 +6113,31 @@ export type Database = {
           },
         ]
       }
+      solicitudes_afiliacion_soporte: {
+        Row: {
+          created_at: string
+          estado: string
+          id: string
+          ruta: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          estado?: string
+          id?: string
+          ruta: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          estado?: string
+          id?: string
+          ruta?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       solicitudes_plan: {
         Row: {
           atendida_en: string | null
@@ -8897,6 +8922,7 @@ export type Database = {
         }[]
       }
       mi_correo_esta_en_terceros: { Args: never; Returns: boolean }
+      enviar_soporte_afiliacion: { Args: { p_ruta: string }; Returns: undefined }
       mover_animales: {
         Args: {
           p_animales: string[]

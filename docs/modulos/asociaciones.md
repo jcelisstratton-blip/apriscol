@@ -37,3 +37,7 @@ Catálogo global de solo lectura (regla 12) con las tarifas de FEDEANCO en **pes
 ## Cuenta de pago (`cuentas_pago_fedeanco`) y pantalla «Afiliarme a FEDEANCO»
 
 Catálogo global de solo lectura: banco, tipo y número de cuenta (y titular, opcional) a la que se paga cada concepto (hoy solo `afiliacion`). Una sola fila `activa` por concepto (índice único parcial): para cambiar de cuenta se desactiva la anterior y se agrega otra, sin tocar el código. `/onboarding/afiliarme` muestra el valor de la fila «FORMULARIO DE AFILIACION» de `tarifas_afiliacion` y la cuenta activa (`PagoTransferencia`); todavía no recibe comprobante. Ya no existe `AFILIACION_MANUAL`.
+
+### Soporte de pago en «Afiliarme»
+
+Debajo de la cuenta, la persona adjunta el soporte (foto o PDF, hasta 5 MB; mismo `FormComprobante` que usa el afiliado, con otra acción). El archivo va a `comprobantes-pago/<user_id>/<uuid>.<ext>` (política `comprobantes_pago_subir_solicitud`: solo su carpeta, máximo 5 archivos) y `enviar_soporte_afiliacion` deja el registro en `solicitudes_afiliacion_soporte` (la persona ve lo suyo, el superadmin todo). Quien ya envió ve «Recibimos tu soporte». Aún no hay pantalla de revisión ni aprobación para el equipo: queda pendiente definirla.
