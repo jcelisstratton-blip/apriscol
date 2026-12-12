@@ -52,6 +52,17 @@ Estados que devuelve la ruta (`RespuestaChat`): `ok`, `tope`, `pedir_celular`, `
 - **Límites contra el abuso, en memoria por instancia** (como el del MCP; no son exactos entre instancias, el cupo de verdad es el de la base): `lib/asistente/limite.ts` — 80 mensajes por hora por IP (alto a propósito: una red móvil comparte IP) y **5 celulares distintos por hora por IP** (sin esto se podrían inventar números para ganar 5 preguntas gratis cada uno). `/api/asistente` es pública en `lib/supabase/proxy.ts` (reconoce la sesión por su cuenta, sin exigirla). Si algún día hace falta un freno global, sería una tabla o Redis; hoy el peor caso por contacto está acotado por el cupo.
 - **CSP:** el chat solo llama a su propio origen (`connect-src 'self'`); el webhook lo llama el servidor. No cambia la política.
 
+## Datos en vivo y videos
+
+Con cada pregunta el servidor manda al flujo, además del historial:
+
+- `datos` (`lib/asistente/datos.ts`, lectura en `servidor.ts#datosEnVivo`, con la llave secreta): los **formularios** de FEDEANCO (`formularios`: código, nombre, valor, año; el más reciente de cada código, y cada texto de observaciones una sola vez, sin HTML) y el valor del **formulario de afiliación** (`tarifas_afiliacion`). Lo que la federación cambie lo sabe el bot en la siguiente pregunta. Si la lectura falla se pregunta sin `datos` y el bot dice que no lo puede confirmar. Estos datos **no se escriben en la base de conocimiento fija**.
+- `videos`: número, título y resumen de los tutoriales publicados (`lib/tutoriales.ts`), sin direcciones.
+
+La IA puede cerrar con `[[VIDEO:n]]`; la web quita la marca y devuelve `video: { titulo, url }`, que el chat muestra como botón «Ver el video» (abre YouTube en otra pestaña, dentro de la lista del canal). La dirección sale siempre de nuestra lista, nunca de la IA; quien abra el video ve la dirección en YouTube (no es un control de acceso). No se ofrece video si el caso es de una persona.
+
+Un flujo anterior de n8n ignora `datos` y `videos`. El flujo nuevo necesita esta versión de la app: **primero se publica la app y después se importa el flujo**.
+
 ## Aviso de datos personales (Ley 1581) — PENDIENTE DE REVISIÓN LEGAL
 
 El texto **no está escrito**. `lib/asistente/aviso.ts` tiene `AVISO_TEXTO` (un marcador entre corchetes que la persona vería bajo el campo del celular) y `AVISO_VERSION = "pendiente-revision-legal"`, que es lo único que queda como **constancia** en `bot_contactos.aviso_version` (con fecha y canal), y solo cuando la persona dio su celular. Cuando llegue el texto legal: reemplazar `AVISO_TEXTO`, cambiar `AVISO_VERSION` a una versión nueva (p. ej. `2026-12-xx`) y poner `AVISO_ES_MARCADOR` en falso. **No encender el chat con el marcador.**
@@ -61,7 +72,7 @@ El texto **no está escrito**. `lib/asistente/aviso.ts` tiene `AVISO_TEXTO` (un 
 El servidor no sabe qué modelo responde. Llama a un proveedor `{ responder(pedido) → { texto, pasarAPersona } }`; hoy hay uno, el **webhook de n8n**: `POST ASISTENTE_WEBHOOK_URL` (solo `https`, o `http` en localhost) con la cabecera `x-apriscol-clave: ASISTENTE_WEBHOOK_CLAVE`, sin seguir redirecciones, con 25 s de espera (la ruta tiene `maxDuration = 30`).
 
 ```
-entrada  { "canal": "web", "conversacion": "<uuid>", "pregunta": "…", "historial": [{ "rol": "usuario" | "asistente", "texto": "…" }] }
+entrada  { "canal": "web", "conversacion": "<uuid>", "pregunta": "…", "historial": [{ "rol": "usuario" | "asistente", "texto": "…" }], "datos": {…}, "videos": […] }
 salida   { "respuesta": "…", "pasar_a_persona": false }      // pasar_a_persona es opcional
 ```
 

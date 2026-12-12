@@ -1,6 +1,7 @@
 import "server-only";
 import { clienteServicio } from "@/lib/notificaciones/servidor";
 import type { EstadoBot, ReservaBot } from "@/lib/asistente/crm";
+import { CATEGORIA_FORMULARIO_AFILIACION, armarDatosVivos, type DatosVivos } from "@/lib/asistente/datos";
 
 /**
  * Lo que usa el servidor del asistente (el chat de la web; después WhatsApp) para registrar contactos y preguntas en el CRM. Corre con la llave secreta
@@ -60,4 +61,16 @@ export async function guardarRespuesta(mensajeId: string, respuesta: string | nu
 export async function pasarAPersona(contactoId: string, motivo: string): Promise<void> {
   const { error } = await cliente().rpc("bot_pasar_a_persona", { p_contacto: contactoId, p_motivo: motivo });
   if (error) throw new Error(`[apriscol:asistente] pasar a persona: ${error.message}`);
+}
+
+/** Los formularios de FEDEANCO y el valor de la afiliación, como están ahora. Son datos de la federación, no de una persona ni de una finca. */
+export async function datosEnVivo(): Promise<DatosVivos> {
+  const supabase = cliente();
+  const [formularios, afiliacion] = await Promise.all([
+    supabase.from("formularios").select("codigo, descripcion, observaciones, valor, anio").order("codigo").limit(200),
+    supabase.from("tarifas_afiliacion").select("afiliacion").eq("categoria", CATEGORIA_FORMULARIO_AFILIACION).maybeSingle(),
+  ]);
+  const error = formularios.error ?? afiliacion.error;
+  if (error) throw new Error(`[apriscol:asistente] formularios: ${error.message}`);
+  return armarDatosVivos(formularios.data ?? [], afiliacion.data?.afiliacion ?? null);
 }

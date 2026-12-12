@@ -8,12 +8,15 @@ import {
   mensajeTope,
   mensajeTopeGenerico,
   separarMarcaPersona,
+  separarMarcaVideo,
   limpiarTexto,
   type CupoChat,
   type EntradaChat,
   type RespuestaChat,
+  type VideoChat,
 } from "@/lib/asistente/chat";
-import type { ProveedorIA } from "@/lib/asistente/ia";
+import { videoPorNumero, videosParaIA, type DatosVivos } from "@/lib/asistente/datos";
+import type { PedidoIA, ProveedorIA } from "@/lib/asistente/ia";
 
 /**
  * Lo que pasa con cada mensaje del chat, sin saber de HTTP: la ruta (`app/api/asistente/route.ts`) le pasa la entrada ya validada, el usuario de la sesión
@@ -31,6 +34,8 @@ export type Dependencias = {
   /** ¿La persona de esta sesión (ya verificada) administra la plataforma? Si es así pregunta sin tope y sin pasar por el CRM. */
   esAdministrador?(userId: string): Promise<boolean>;
   ia: ProveedorIA;
+  /** Formularios y valores de la federación leídos en el momento. Si falla, se pregunta sin ellos. */
+  datos?(): Promise<DatosVivos>;
   /** Registro de lo que falló (sin el contenido de la conversación). */
   registrar?(marca: string, detalle: string): void;
 };
@@ -47,6 +52,24 @@ export function cupoVisible(e: Pick<EstadoBot, "restantes" | "tope" | "periodo">
 
 const textoTope = (e: Pick<EstadoBot, "con_plan" | "tope" | "periodo">, conSesion: boolean) =>
   conSesion ? mensajeTope({ con_plan: e.con_plan, tope: e.tope, periodo: e.periodo }) : mensajeTopeGenerico();
+
+/** Pregunta a la IA con los datos del momento y separa las marcas de la respuesta. `null` si no dijo nada. */
+async function preguntarIA(pedido: PedidoIA, d: Dependencias): Promise<{ texto: string; persona: boolean; video: VideoChat | null } | null> {
+  let datos: DatosVivos | undefined;
+  try {
+    datos = await d.datos?.();
+  } catch (e) {
+    d.registrar?.("[apriscol:asistente] datos en vivo", e instanceof Error ? e.message : String(e));
+  }
+  const r = await d.ia.responder({ ...pedido, ...(datos ? { datos } : {}), videos: videosParaIA() });
+  const sinVideo = separarMarcaVideo(limpiarTexto(r.texto));
+  const sep = separarMarcaPersona(sinVideo.texto.slice(0, MAX_RESPUESTA + 20));
+  const texto = sep.texto.slice(0, MAX_RESPUESTA);
+  if (!texto) return null;
+  const persona = sep.persona || r.pasarAPersona;
+  // Quien pasa a una persona (reclamo, pagos…) no necesita un video.
+  return { texto, persona, video: persona || sinVideo.video === null ? null : videoPorNumero(sinVideo.video) };
+}
 
 export async function atender(entrada: EntradaChat, userId: string | null, d: Dependencias): Promise<RespuestaChat> {
   const aviso = (m: string, e: unknown) => d.registrar?.(m, e instanceof Error ? e.message : String(e));
@@ -69,10 +92,8 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
   const responderSinGuardar = async (): Promise<RespuestaChat> => {
     if (!pregunta) return { estado: "error", mensaje: MENSAJE_ERROR };
     try {
-      const r = await d.ia.responder({ canal: "web", conversacion: pregunta.conversacion, pregunta: pregunta.mensaje, historial: pregunta.historial });
-      const sep = separarMarcaPersona(limpiarTexto(r.texto).slice(0, MAX_RESPUESTA + 20));
-      const t = sep.texto.slice(0, MAX_RESPUESTA);
-      if (t) return { estado: "ok", respuesta: t, persona: sep.persona || r.pasarAPersona, cupo: cupoVisible({ restantes: 0, tope: 0, periodo: "total", ilimitado: true }, true) };
+      const s = await preguntarIA({ canal: "web", conversacion: pregunta.conversacion, pregunta: pregunta.mensaje, historial: pregunta.historial }, d);
+      if (s) return { estado: "ok", respuesta: s.texto, persona: s.persona, video: s.video ?? undefined, cupo: cupoVisible({ restantes: 0, tope: 0, periodo: "total", ilimitado: true }, true) };
     } catch (e) {
       aviso("[apriscol:asistente] la IA falló (administrador)", e);
     }
@@ -119,13 +140,9 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
   if (reserva.repetida) return { estado: "en_curso", mensaje: MENSAJE_EN_CURSO };
 
   // 4. La IA. Si falla, la pregunta vuelve al cupo y el caso pasa a una persona.
-  let salida: { texto: string; persona: boolean } | null = null;
+  let salida: Awaited<ReturnType<typeof preguntarIA>> = null;
   try {
-    const r = await d.ia.responder({ canal: "web", conversacion: entrada.conversacion, pregunta: entrada.mensaje, historial: entrada.historial });
-    const limpio = limpiarTexto(r.texto).slice(0, MAX_RESPUESTA + 20);
-    const sep = separarMarcaPersona(limpio);
-    const texto = sep.texto.slice(0, MAX_RESPUESTA);
-    if (texto) salida = { texto, persona: sep.persona || r.pasarAPersona };
+    salida = await preguntarIA({ canal: "web", conversacion: entrada.conversacion, pregunta: entrada.mensaje, historial: entrada.historial }, d);
   } catch (e) {
     aviso("[apriscol:asistente] la IA falló", e);
   }
@@ -144,5 +161,5 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
   });
   if (salida.persona && !admin) await d.pasarAPersona(estado.contacto_id, "El asistente indicó que el caso es de una persona.").catch((e) => aviso("[apriscol:asistente] pasar a persona", e));
   const cupo = admin ? cupoVisible({ restantes: 0, tope: 0, periodo: "total", ilimitado: true }, true) : cupoVisible(reserva, conSesion);
-  return { estado: "ok", respuesta: salida.texto, persona: salida.persona, cupo };
+  return { estado: "ok", respuesta: salida.texto, persona: salida.persona, video: salida.video ?? undefined, cupo };
 }

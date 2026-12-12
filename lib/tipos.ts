@@ -1672,6 +1672,7 @@ export type NotificacionEnvio = {
   created_at: string;
 };
 
+export type Formulario = { id: number; codigo: string; descripcion: string; observaciones: string | null; valor: number; anio: number; aplicativo: string; perfil: number };
 export type TarifaAfiliacion = { id: number; categoria: string; tipo: string | null; afiliacion: number; sostenimiento_trimestral: number | null; orden: number; created_at: string };
 export type CuentaPagoFedeanco = { id: number; concepto: "afiliacion"; banco: string; tipo_cuenta: "Ahorros" | "Corriente"; numero_cuenta: string; titular: string | null; activa: boolean; created_at: string };
 
@@ -1730,6 +1731,7 @@ export type Database = {
       telegram_vinculos: Tabla<TelegramVinculo, "finca_id" | "user_id">;
       solicitudes_afiliacion_soporte: Tabla<SolicitudAfiliacionSoporte, "user_id" | "ruta">;
       inventario_inicial_afiliado: Tabla<InventarioInicialAfiliado, "user_id">;
+      formularios: Tabla<Formulario, "codigo" | "descripcion" | "valor" | "anio">;
       tarifas_afiliacion: Tabla<TarifaAfiliacion, "categoria" | "afiliacion" | "orden">;
       cuentas_pago_fedeanco: Tabla<CuentaPagoFedeanco, "banco" | "tipo_cuenta" | "numero_cuenta">;
       tokens_ia: Tabla<TokenIa, "finca_id" | "user_id" | "nombre" | "prefijo" | "huella">;

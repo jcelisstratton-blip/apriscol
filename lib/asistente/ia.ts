@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_RESPUESTA, type TurnoChat } from "@/lib/asistente/chat";
+import type { DatosVivos, VideoIA } from "@/lib/asistente/datos";
 
 /**
  * El puente con la IA del asistente. El servidor de la web no sabe qué modelo responde: llama a un **proveedor** con la pregunta y los turnos anteriores y recibe un
@@ -8,11 +9,11 @@ import { MAX_RESPUESTA, type TurnoChat } from "@/lib/asistente/chat";
  *
  * A la IA NO viaja nada que identifique a la persona (ni celular, ni cuenta, ni correo): solo la pregunta, los turnos anteriores y el id de la conversación (un uuid al azar).
  * Contrato del webhook (POST, JSON) — ver `docs/modulos/asistente-chat.md`:
- *   entrada  { canal: "web", conversacion, pregunta, historial: [{ rol: "usuario" | "asistente", texto }] }
+ *   entrada  { canal: "web", conversacion, pregunta, historial: [{ rol: "usuario" | "asistente", texto }], datos?, videos? }  (ver `datos.ts`)
  *   salida   { respuesta: string, pasar_a_persona?: boolean }
  */
 
-export type PedidoIA = { canal: "web" | "whatsapp"; conversacion: string; pregunta: string; historial: TurnoChat[] };
+export type PedidoIA = { canal: "web" | "whatsapp"; conversacion: string; pregunta: string; historial: TurnoChat[]; datos?: DatosVivos; videos?: VideoIA[] };
 export type RespuestaIA = { texto: string; pasarAPersona: boolean };
 export type ProveedorIA = { responder(pedido: PedidoIA): Promise<RespuestaIA> };
 

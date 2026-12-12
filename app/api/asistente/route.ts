@@ -3,7 +3,7 @@ import { EntradaChat, MENSAJE_DEMASIADAS, MENSAJE_NO_DISPONIBLE, type RespuestaC
 import { normalizarCelular } from "@/lib/asistente/crm";
 import { proveedorDesdeEntorno } from "@/lib/asistente/ia";
 import { crearLimiteCelulares, crearLimiteMensajes, ipDe, origenPermitido } from "@/lib/asistente/limite";
-import { guardarRespuesta, identificar, pasarAPersona, reservarPregunta } from "@/lib/asistente/servidor";
+import { datosEnVivo, guardarRespuesta, identificar, pasarAPersona, reservarPregunta } from "@/lib/asistente/servidor";
 import { esAdministrador, usuarioDeLaSesion } from "@/lib/asistente/sesion";
 
 export const dynamic = "force-dynamic";
@@ -61,6 +61,7 @@ export async function POST(req: Request) {
       pasarAPersona,
       esAdministrador,
       ia,
+      datos: datosEnVivo,
       // Sin el contenido de la conversación: solo la marca y el motivo técnico.
       registrar: (marca, detalle) => console.error(marca, detalle.slice(0, 200)),
     };
