@@ -64,3 +64,23 @@ function revalidarFederacion(animalId: string) {
   revalidatePath("/mas/federacion");
   revalidatePath(`/hato/${animalId}`);
 }
+
+/**
+ * «Solicitar CRG» de una cría nacida en un parto, con los consecutivos que la persona eligió (uno de cada formulario que le toca). La base (`solicitar_crg`)
+ * lo hace todo en una transacción: comprueba que son suyos y están disponibles (estado 0), los pasa a usado (estado 1) y crea la solicitud de registro. Un doble
+ * toque no gasta nada. Solo para afiliados a FEDEANCO; quien gestiona la finca.
+ */
+export async function solicitarCRG(partoId: string, animalId: string, consecutivos: number[]): Promise<ResultadoFederacion> {
+  if (!UUID.test(partoId)) return { ok: false, error: "No encontramos ese parto." };
+  if (!Array.isArray(consecutivos) || consecutivos.length === 0 || consecutivos.length > 6 || !consecutivos.every((n) => Number.isInteger(n) && n > 0)) {
+    return { ok: false, error: "Elige un consecutivo de cada formulario." };
+  }
+  const ctx = await contextoDeGestion(animalId);
+  if ("error" in ctx) return { ok: false, error: ctx.error };
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("solicitar_crg", { p_parto: partoId, p_animal: animalId, p_consecutivos: consecutivos, p_version: VERSION_TEXTO_FEDERACION });
+  if (error) return { ok: false, error: mensajeAmigable(error.message) };
+  revalidarFederacion(animalId);
+  revalidatePath(`/reproduccion/partos/${partoId}`);
+  return { ok: true };
+}

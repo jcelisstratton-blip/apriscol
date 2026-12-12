@@ -1075,6 +1075,7 @@ export type Database = {
           numero: string
           observaciones: string | null
           sigla: string | null
+          solicitud_registro_id: string | null
           tercero_id: string | null
         }
         ComputedFields: never
@@ -1093,6 +1094,7 @@ export type Database = {
           numero: string
           observaciones?: string | null
           sigla?: string | null
+          solicitud_registro_id?: string | null
           tercero_id?: string | null
         }
         Update: {
@@ -8558,6 +8560,14 @@ export type Database = {
           origen_consumo: string
           rubro: string
         }[]
+      }
+      consecutivos_para_crg: {
+        Args: { p_parto: string }
+        Returns: Json
+      }
+      solicitar_crg: {
+        Args: { p_animal: string; p_consecutivos: number[]; p_parto: string; p_version: string }
+        Returns: Json
       }
       datos_afiliado_federacion: {
         Args: Record<PropertyKey, never>
