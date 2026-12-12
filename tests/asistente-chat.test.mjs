@@ -15,8 +15,10 @@ import {
   mensajeTopeGenerico,
   partirEnParrafos,
   separarMarcaPersona,
+  separarMarcaVideo,
   textoRestantes,
 } from "../lib/asistente/chat.ts";
+import { armarDatosVivos, textoPlano, videoPorNumero, videosParaIA } from "../lib/asistente/datos.ts";
 import { proveedorWebhook, urlWebhookValida } from "../lib/asistente/ia.ts";
 import { crearLimiteCelulares, crearLimiteMensajes, ipDe, origenPermitido } from "../lib/asistente/limite.ts";
 import { TOPE_ADMINISTRADOR, TOPE_CON_PLAN_DIA, TOPE_SIN_PLAN, normalizarCelular } from "../lib/asistente/crm.ts";
@@ -128,7 +130,7 @@ test("Chat: con celular, responde, guarda y descuenta del cupo de 5; la IA no re
   assert.equal(w.contactos[0].celular, "+573001234567");
   assert.equal(w.contactos[0].aviso, AVISO_VERSION);
   assert.equal(w.mensajes[0].resultado, "respondida");
-  assert.deepEqual(Object.keys(w.llamadasIA[0]).sort(), ["canal", "conversacion", "historial", "pregunta"]);
+  assert.deepEqual(Object.keys(w.llamadasIA[0]).sort(), ["canal", "conversacion", "historial", "pregunta", "videos"]);
   assert.ok(!JSON.stringify(w.llamadasIA[0]).includes("3001234567"));
 });
 
@@ -449,4 +451,40 @@ test("Chat: si guardar la respuesta falla una vez, se reintenta y la conversaci�
   const deps2 = { ...w2.deps, guardarRespuesta: async () => { throw new Error("red"); } };
   assert.equal((await atender(pregunta("hola", { celular: "3001234567" }), null, deps2)).estado, "ok");
   assert.equal(w2.mensajes[0].resultado, "pendiente");
+});
+
+test("Formularios en vivo: queda el año más reciente, las observaciones repetidas se juntan y el HTML sale limpio", () => {
+  assert.equal(textoPlano("<p><strong>Art&iacute;culo 70. </strong>Uno</p>\r\n<p>Dos&nbsp;m&aacute;s</p>"), "Artículo 70. Uno\nDos más");
+  const fila = (codigo, anio, valor, observaciones = "<p>Sanciones</p>") => ({ codigo, descripcion: `FORMULARIO  ${codigo}`, observaciones, valor, anio });
+  const d = armarDatosVivos([fila("A05", 2026, 80000), fila("A01", 2025, 1), fila("A01", 2026, 4100)], 127000);
+  assert.deepEqual(d.formularios, [
+    { codigo: "A01", nombre: "FORMULARIO A01", valor: 4100, anio: 2026 },
+    { codigo: "A05", nombre: "FORMULARIO A05", valor: 80000, anio: 2026 },
+  ]);
+  assert.deepEqual(d.observaciones, [{ formularios: ["A01", "A05"], texto: "Sanciones" }]);
+  assert.equal(d.afiliacion, 127000);
+});
+
+test("Videos: la marca se quita siempre y la dirección sale de nuestra lista, con la serie del canal", () => {
+  assert.deepEqual(separarMarcaVideo("Así se ordeña. [[VIDEO:5]]"), { texto: "Así se ordeña.", video: 5 });
+  assert.deepEqual(separarMarcaVideo("Nada [[VIDEO:https://otro.sitio]]"), { texto: "Nada", video: null });
+  assert.match(videoPorNumero(5).url, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}&list=PL/);
+  assert.equal(videoPorNumero(999), null);
+  assert.ok(videosParaIA().every((v) => !("youtube" in v) && !JSON.stringify(v).includes("http")));
+});
+
+test("Chat: la IA recibe los formularios del momento y el video vuelve como botón; si la base falla, responde igual", async () => {
+  const datos = armarDatosVivos([{ codigo: "A05", descripcion: "CRG", observaciones: null, valor: 80000, anio: 2026 }], 127000);
+  const pedir = () => pregunta("¿Cómo anoto el ordeño?", { celular: "3001234567" });
+  const m = mundo({ ia: () => ({ texto: "Se anota en Leche.\n\n[[VIDEO:5]]", pasarAPersona: false }) });
+  m.deps.datos = async () => datos;
+  const r = await atender(pedir(), null, m.deps);
+  assert.equal(r.respuesta, "Se anota en Leche.");
+  assert.equal(r.video.titulo, "Ordeño y leche");
+  assert.deepEqual(m.llamadasIA[0].datos, datos);
+  m.deps.datos = async () => {
+    throw new Error("sin base");
+  };
+  assert.equal((await atender(pedir(), null, m.deps)).estado, "ok");
+  assert.equal("datos" in m.llamadasIA[1], false);
 });

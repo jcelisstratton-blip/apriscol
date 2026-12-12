@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Headset, Mail, MessageCircle, Mic, SendHorizontal, Trash2, X } from "lucide-react";
+import { Headset, Mail, MessageCircle, Mic, Play, SendHorizontal, Trash2, X } from "lucide-react";
 import { Boton } from "@/components/Boton";
 import { Aviso } from "@/components/Aviso";
 import { Campo, CLASE_INPUT } from "@/components/Campo";
@@ -21,13 +21,14 @@ import {
   type RespuestaChat,
   type RespuestaVoz,
   type TurnoChat,
+  type VideoChat,
 } from "@/lib/asistente/chat";
 import { normalizarCelular } from "@/lib/asistente/crm";
 import { useGrabadora } from "@/lib/asistente/useGrabadora";
 import { duracionLegible } from "@/lib/asistente/voz";
 import { mensajeAmigable } from "@/lib/mensaje-amigable";
 
-type Burbuja = { id: string; rol: "usuario" | "asistente"; texto: string; tipo: "normal" | "aviso" | "persona"; audio?: boolean };
+type Burbuja = { id: string; rol: "usuario" | "asistente"; texto: string; tipo: "normal" | "aviso" | "persona"; audio?: boolean; video?: VideoChat };
 type Fase = "cargando" | "celular" | "chat";
 
 const CLAVE_CELULAR = "apriscol-asistente-celular";
@@ -187,7 +188,7 @@ export function AsistenteChat({ disponible, conAudio = false }: { disponible: bo
         setErrorCelular(d.motivo === "invalido" ? "Ese celular no parece válido. Revísalo." : "");
         setFase("celular");
       } else if (d.estado === "ok") {
-        agregar({ rol: "asistente", texto: d.respuesta, tipo: "normal" });
+        agregar({ rol: "asistente", texto: d.respuesta, tipo: "normal", video: d.video });
         if (d.persona) agregar({ rol: "asistente", texto: "", tipo: "persona" });
         setCupo(d.cupo);
       } else if (d.estado === "tope") {
@@ -390,7 +391,10 @@ export function AsistenteChat({ disponible, conAudio = false }: { disponible: bo
                   {b.texto}
                 </Aviso>
               ) : (
-                <Mensaje key={b.id} rol={b.rol} texto={b.texto} audio={b.audio} />
+                <Fragment key={b.id}>
+                  <Mensaje rol={b.rol} texto={b.texto} audio={b.audio} />
+                  {b.video ? <BotonVideo video={b.video} /> : null}
+                </Fragment>
               ),
             )}
             {transcribiendo ? (
@@ -430,6 +434,26 @@ function Mensaje({ rol, texto, audio }: { rol: "usuario" | "asistente"; texto: s
       ) : null}
       {mio ? texto : partirEnParrafos(texto)}
     </div>
+  );
+}
+
+/** El tutorial que acompaña una respuesta: un botón con su título (la dirección no se escribe) que abre YouTube en otra pestaña. */
+function BotonVideo({ video }: { video: VideoChat }) {
+  return (
+    <a
+      href={video.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex min-h-11 max-w-[85%] items-center gap-2.5 self-start rounded-2xl border border-arena bg-papel py-2 pl-2 pr-3.5 text-sm leading-snug text-tinta active:scale-[0.98]"
+    >
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-musgo text-sobre-musgo">
+        <Play className="size-4" strokeWidth={2} aria-hidden="true" />
+      </span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        <span className="block font-semibold text-musgo">Ver el video</span>
+        {video.titulo}
+      </span>
+    </a>
   );
 }
 

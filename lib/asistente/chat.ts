@@ -46,8 +46,11 @@ export type EntradaChat = z.infer<typeof EntradaChat>;
 /** El cupo que se le dice a quien chatea. Solo con sesión se detalla (tope y periodo); con el celular solo cuántas le quedan. */
 export type CupoChat = { restantes: number; tope?: number; periodo?: "dia" | "total"; ilimitado?: boolean };
 
+/** Un video que acompaña la respuesta: se muestra como botón, sin escribir la dirección. */
+export type VideoChat = { titulo: string; url: string };
+
 export type RespuestaChat =
-  | { estado: "ok"; respuesta: string; persona: boolean; cupo: CupoChat }
+  | { estado: "ok"; respuesta: string; persona: boolean; cupo: CupoChat; video?: VideoChat }
   | { estado: "tope"; mensaje: string; cupo: CupoChat }
   | { estado: "pedir_celular"; motivo: "falta" | "invalido" }
   | { estado: "persona"; mensaje: string }
@@ -99,6 +102,12 @@ export const MARCA_PERSONA = "[[PERSONA]]";
 export function separarMarcaPersona(t: string): { texto: string; persona: boolean } {
   const persona = t.includes(MARCA_PERSONA);
   return { texto: t.split(MARCA_PERSONA).join("").trim(), persona };
+}
+
+/** La IA puede añadir `[[VIDEO:n]]` para acompañar la respuesta con el tutorial número n. Se quita siempre; vale la primera. */
+export function separarMarcaVideo(t: string): { texto: string; video: number | null } {
+  const primera = /\[\[VIDEO:\s*(\d{1,3})\s*\]\]/.exec(t);
+  return { texto: t.replace(/\[\[VIDEO:[^\]]*\]\]/g, "").trim(), video: primera ? Number(primera[1]) : null };
 }
 
 /**
