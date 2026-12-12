@@ -182,6 +182,8 @@ test("quien no es afiliado elige su plan antes de crear la finca y, si pide uno 
   assert.match(pagina, /!tieneFincas && !eligio\) redirect\("\/onboarding\/plan"\)/);
   const plan = leer("app/onboarding/plan/page.tsx");
   assert.match(plan, /prefijoPlan="\/onboarding\?plan="/);
+  assert.ok(plan.includes("<TarjetaSalir"), "la pantalla de elegir plan tiene su tarjeta Salir");
+  assert.match(leer("components/TarjetaSalir.tsx"), /cerrarSesion/, "Salir cierra la sesión (y cerrarSesion lleva a /login)");
   assert.ok(plan.includes("<Planes"), "ofrece los cuatro planes con el mismo componente de la pantalla de entrada");
   const acciones = leer("app/onboarding/actions.ts");
   assert.match(acciones, /rangoPlan\(elegido\.id\) > rangoPlan\("cria"\)\) redirect\(`\/mas\/plan\?elegido=/);
