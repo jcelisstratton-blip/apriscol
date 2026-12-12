@@ -3443,6 +3443,55 @@ export type Database = {
           },
         ]
       }
+      inventario_inicial_afiliado: {
+        Row: {
+          borregos: number
+          cabras_adultas: number
+          cabras_hembras_cabretonas: number
+          cabros_adultos: number
+          cabros_jovenes: number
+          cabros_reproductores: number
+          carneros: number
+          ovejas_adultas: number
+          ovejas_hembras_borregas: number
+          created_at: string
+          razas: number[]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          borregos?: number
+          cabras_adultas?: number
+          cabras_hembras_cabretonas?: number
+          cabros_adultos?: number
+          cabros_jovenes?: number
+          cabros_reproductores?: number
+          carneros?: number
+          ovejas_adultas?: number
+          ovejas_hembras_borregas?: number
+          created_at?: string
+          razas?: number[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          borregos?: number
+          cabras_adultas?: number
+          cabras_hembras_cabretonas?: number
+          cabros_adultos?: number
+          cabros_jovenes?: number
+          cabros_reproductores?: number
+          carneros?: number
+          ovejas_adultas?: number
+          ovejas_hembras_borregas?: number
+          created_at?: string
+          razas?: number[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       intentos_reclamo: {
         Row: {
           created_at: string
@@ -6427,6 +6476,9 @@ export type Database = {
       }
       terceros: {
         Row: {
+          cuenta_user_id: string | null
+          fecha_nacimiento: string | null
+          lugar_nacimiento: string | null
           consecutivo_origen: number | null
           correo: string | null
           created_at: string
@@ -6458,6 +6510,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cuenta_user_id?: string | null
+          fecha_nacimiento?: string | null
+          lugar_nacimiento?: string | null
           consecutivo_origen?: number | null
           correo?: string | null
           created_at?: string
@@ -6488,6 +6543,9 @@ export type Database = {
           url?: string | null
         }
         Update: {
+          cuenta_user_id?: string | null
+          fecha_nacimiento?: string | null
+          lugar_nacimiento?: string | null
           consecutivo_origen?: number | null
           correo?: string | null
           created_at?: string
@@ -8123,6 +8181,39 @@ export type Database = {
           tarifa: string
           tercero_nombre: string
         }[]
+      }
+      guardar_mis_datos_afiliado: {
+        Args: { p_departamento_dane: string; p_direccion: string; p_documento: string; p_documento_tipo: string; p_fecha_nacimiento: string; p_lugar_nacimiento: string; p_municipio_dane: string; p_nombre: string; p_profesion: string; p_telefonos: string; p_url: string }
+        Returns: string
+      }
+      guardar_mi_criadero_afiliado: {
+        Args: { p_criadero: string; p_departamento_dane: string; p_direccion: string; p_municipio_dane: string; p_prefijo1: string; p_prefijo2: string; p_prefijo3: string }
+        Returns: string
+      }
+      guardar_inventario_inicial_afiliado: {
+        Args: { p_cantidades: Json; p_razas: number[] }
+        Returns: undefined
+      }
+      mis_datos_afiliado_nuevo: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      admin_listar_soportes_afiliacion: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          correo: string
+          created_at: string
+          estado: string
+          id: string
+          motivo_rechazo: string
+          nombre: string
+          revisado_en: string
+          ruta: string
+        }[]
+      }
+      admin_resolver_soporte_afiliacion: {
+        Args: { p_aprobar: boolean; p_id: string; p_motivo?: string }
+        Returns: undefined
       }
       admin_listar_auditoria: {
         Args: { p_cantidad?: number; p_desde?: number }

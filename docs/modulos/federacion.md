@@ -44,7 +44,7 @@ Una cuenta creada antes del flujo de afiliación no tiene fila en `afiliaciones_
 
 Si el correo del registro no está en `terceros`, no hay afiliación y la cuenta sin fincas va a `/onboarding`, que la manda primero a `/onboarding/plan` (los cuatro planes de `lib/planes.ts`). El plan elegido viaja como `?plan=` y como campo oculto `plan` de `FormFinca`; `crearFinca` crea la finca (siempre en Cría) y, si el plan es superior, lleva a `/mas/plan?elegido=<plan>`, donde está «Mejorar mi plan» con el pago por Nequi (la base vuelve a comprobar que solo se suba). Si elige Cría sigue a «¿Cómo quieres empezar?». El afiliado nunca pasa por aquí: `crearFinca` lo manda al pago antes. «Agregar otra finca» no cambia.
 
-Debajo de los planes hay un botón «Afiliarme a FEDEANCO» que lleva a `/onboarding/afiliarme`: el valor y la cuenta de pago salen de la base y se adjunta el soporte (ver [`asociaciones.md`](asociaciones.md)). Falta definir cómo aprueba el equipo a quien no está en terceros.
+Debajo de los planes hay un botón «Afiliarme a FEDEANCO» que lleva a `/onboarding/afiliarme`: el valor y la cuenta de pago salen de la base y se adjunta el soporte (ver [`asociaciones.md`](asociaciones.md)). Lo aprueba FEDEANCO o el superadmin, y después llena sus datos (ver [`asociaciones.md`](asociaciones.md)).
 
 ## Solicitar CRG desde un nacimiento
 
@@ -52,4 +52,4 @@ El botón «Solicitar CRG» (o «Afiliarse a FEDEANCO» si la persona no es afil
 
 ### En qué va el pago de quien no está en terceros
 
-`/onboarding/afiliarme` lee `solicitudes_afiliacion_soporte` (`estadoSoporte` en `lib/afiliacion.ts`): sin envíos o `rechazado` muestra cuánto pagar y el adjunto (con el motivo); `enviado` muestra «en revisión» y «Revisar si ya me aprobaron»; `aprobado` manda sobre cualquier otro y ofrece «Crear mi finca» (`/onboarding?plan=cria`). Una cuenta sin fincas con algún soporte vuelve a esta pantalla y no a la elección de plan. La aprobación de FEDEANCO (`federacion_aprobaciones_afiliacion`) pasa sola la solicitud a `aprobado` (disparador `federacion_aprobacion_marca_soporte`); el superadmin también puede resolverla en la base con `admin_resolver_soporte_afiliacion`.
+`/onboarding/afiliarme` lee `solicitudes_afiliacion_soporte` (`estadoSoporte` en `lib/afiliacion.ts`): sin envíos o `rechazado` muestra cuánto pagar y el adjunto (con el motivo); `enviado` muestra «en revisión» y «Revisar verificación de pago»; `aprobado` manda sobre cualquier otro y lleva a `/onboarding/afiliarme/datos`. Una cuenta sin fincas con algún soporte vuelve a esta pantalla y no a la elección de plan. La aprobación de FEDEANCO (`federacion_aprobaciones_afiliacion`) pasa sola la solicitud a `aprobado` (disparador `federacion_aprobacion_marca_soporte`); el superadmin también puede resolverla en la base con `admin_resolver_soporte_afiliacion`.
