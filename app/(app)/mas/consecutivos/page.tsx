@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { AnexarSoporte } from "@/components/AnexarSoporte";
+import { Aviso } from "@/components/Aviso";
 import { EnlaceBoton } from "@/components/Boton";
 import { Encabezado } from "@/components/Encabezado";
 import { FormConsecutivos } from "@/components/FormConsecutivos";
@@ -13,6 +14,7 @@ import { obtenerContexto } from "@/lib/contexto";
 import { RUTA_AFILIARME } from "@/lib/crg";
 import { FEDERACION } from "@/lib/federacion";
 import { formatoFecha } from "@/lib/fechas";
+import { NOTA_SOPORTE_CONSECUTIVOS } from "@/lib/formularios";
 import { dinero } from "@/lib/moneda";
 import { puedeGestionar } from "@/lib/permisos";
 import { crearClienteServidor } from "@/lib/supabase/server";
@@ -58,6 +60,7 @@ export default async function PaginaConsecutivos() {
               <PagoTransferencia titulo="Pago de tus solicitudes pendientes" monto={dinero(porPagar)} cuenta={cuenta} referencia="Consecutivos FEDEANCO" />
             ) : null}
             <Tarjeta titulo="Tus solicitudes">
+              {c.solicitudes.some((s) => !s.con_soporte && !s.aprobada_en) ? <Aviso tipo="info" className="mb-2">{NOTA_SOPORTE_CONSECUTIVOS}</Aviso> : null}
               {c.solicitudes.length === 0 ? (
                 <p className="text-[0.9375rem] text-humo">Ninguna todavía.</p>
               ) : (

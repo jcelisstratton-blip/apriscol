@@ -38,3 +38,6 @@ export function parrafos(html: string | null | undefined): string[] {
     )
     .filter(Boolean);
 }
+
+/** Aclaración junto al soporte de los consecutivos: cada formulario pedido lleva su documento, aunque el pago haya sido uno solo. */
+export const NOTA_SOPORTE_CONSECUTIVOS = "Si hiciste un solo pago, adjunta ese mismo documento en todos los formularios que pediste; si pagaste por separado, adjunta en cada formulario el comprobante de su pago.";

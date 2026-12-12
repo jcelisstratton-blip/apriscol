@@ -11,7 +11,7 @@ import { PagoTransferencia } from "@/components/PagoTransferencia";
 import { pedirConsecutivos, prepararSoporteConsecutivos } from "@/app/(app)/mas/consecutivos/actions";
 import { BUCKET_SOPORTES_CONSECUTIVOS } from "@/lib/afiliacion";
 import { leerNumero } from "@/lib/numeros";
-import { nombreFormulario, parrafos } from "@/lib/formularios";
+import { NOTA_SOPORTE_CONSECUTIVOS, nombreFormulario, parrafos } from "@/lib/formularios";
 import { dinero } from "@/lib/moneda";
 import type { CuentaPagoFedeanco, FormularioConsecutivo } from "@/lib/tipos";
 
@@ -95,6 +95,7 @@ export function FormConsecutivos({ formularios, cuenta }: { formularios: Formula
       <div className="space-y-2">
         <span className="block text-sm font-semibold">Documento soporte</span>
         <p className="text-[0.9375rem] leading-relaxed text-humo">Debes adjuntar el documento soporte de tu solicitud (el comprobante del pago por este valor). Sin él no se puede enviar.</p>
+        <Aviso tipo="info">{NOTA_SOPORTE_CONSECUTIVOS}</Aviso>
         <ElegirSoporte bucket={BUCKET_SOPORTES_CONSECUTIVOS} preparar={prepararSoporteConsecutivos} ruta={soporte} onRuta={setSoporte} onSubiendo={setSubiendo} rotulo="Adjuntar documento soporte" deshabilitado={pendiente} />
       </div>
       {error ? <Aviso tipo="error">{error}</Aviso> : null}
