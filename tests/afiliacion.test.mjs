@@ -198,3 +198,10 @@ test("«Afiliarme a FEDEANCO» muestra el valor y la cuenta que salen de la base
   assert.match(pagina, /\.eq\("activa", true\)/, "solo la cuenta activa");
   assert.ok(!/03386803411|127000/.test(pagina + leer("lib/afiliacion.ts")), "ni la cuenta ni el valor van escritos en el código");
 });
+
+test("«Afiliarme a FEDEANCO» deja adjuntar el soporte de pago y lo registra con la función de la base", () => {
+  const pagina = leer("app/onboarding/afiliarme/page.tsx");
+  assert.ok(pagina.includes("<FormComprobante") && pagina.includes("enviarSoporteAfiliacion"), "la pantalla ofrece adjuntar el soporte");
+  assert.match(leer("app/onboarding/afiliarme/actions.ts"), /rpc\("enviar_soporte_afiliacion"/);
+  assert.match(leer("app/onboarding/afiliarme/actions.ts"), /comprobanteValido\(ruta, user\.id\)/, "el servidor vuelve a validar la ruta");
+});

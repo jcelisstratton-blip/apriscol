@@ -1639,6 +1639,8 @@ export type NotificacionEnvio = {
 export type TarifaAfiliacion = { id: number; categoria: string; tipo: string | null; afiliacion: number; sostenimiento_trimestral: number | null; orden: number; created_at: string };
 export type CuentaPagoFedeanco = { id: number; concepto: "afiliacion"; banco: string; tipo_cuenta: "Ahorros" | "Corriente"; numero_cuenta: string; titular: string | null; activa: boolean; created_at: string };
 
+export type SolicitudAfiliacionSoporte = { id: string; user_id: string; ruta: string; estado: "enviado" | "aprobado" | "rechazado"; created_at: string };
+
 export type Database = {
   __InternalSupabase: { PostgrestVersion: "14.18" };
   public: {
@@ -1690,6 +1692,7 @@ export type Database = {
       inventario_alimento_movimientos: Tabla<InventarioAlimentoMovimiento, "finca_id" | "producto_id" | "tipo" | "fecha" | "cantidad">;
       inventario_movimientos: Tabla<InventarioMovimiento, "finca_id" | "producto_vet_id" | "tipo" | "fecha" | "cantidad">;
       telegram_vinculos: Tabla<TelegramVinculo, "finca_id" | "user_id">;
+      solicitudes_afiliacion_soporte: Tabla<SolicitudAfiliacionSoporte, "user_id" | "ruta">;
       tarifas_afiliacion: Tabla<TarifaAfiliacion, "categoria" | "afiliacion" | "orden">;
       cuentas_pago_fedeanco: Tabla<CuentaPagoFedeanco, "banco" | "tipo_cuenta" | "numero_cuenta">;
       tokens_ia: Tabla<TokenIa, "finca_id" | "user_id" | "nombre" | "prefijo" | "huella">;
@@ -1887,6 +1890,7 @@ export type Database = {
       marcar_tarifa_afiliado: { Args: { p_finca: string }; Returns: boolean };
       confirmar_correo_afiliado: { Args: Record<string, never>; Returns: string | null };
       enviar_comprobante_afiliacion: { Args: { p_ruta: string }; Returns: undefined };
+      enviar_soporte_afiliacion: { Args: { p_ruta: string }; Returns: undefined };
       datos_afiliado_federacion: { Args: Record<string, never>; Returns: DatosAfiliadoFederacion };
       vincular_datos_federacion: { Args: { p_finca: string; p_documento: string; p_chip: string }; Returns: { encontrado: boolean } };
       admin_listar_afiliaciones: { Args: Record<string, never>; Returns: FilaAfiliacionAdmin[] };
