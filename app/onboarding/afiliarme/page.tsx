@@ -5,12 +5,14 @@ import { EnlaceBoton } from "@/components/Boton";
 import { FormComprobante } from "@/components/FormComprobante";
 import { PagoTransferencia } from "@/components/PagoTransferencia";
 import { PantallaAuth } from "@/components/PantallaAuth";
+import { BeneficioAfiliado } from "@/components/BeneficioAfiliado";
 import { RevisarSoporteAprobado } from "@/components/RevisarSoporteAprobado";
 import { TarjetaSalir } from "@/components/TarjetaSalir";
 import { RecuadroTarjetas } from "@/components/TarjetaOpcion";
 import { estadoSoporte } from "@/lib/afiliacion";
 import { obtenerUsuario } from "@/lib/contexto";
-import { pesos } from "@/lib/planes";
+import { pesosPorDolar } from "@/lib/pago-manual";
+import { PRECIO_AFILIADO_FEDEANCO, pesos, planPorId } from "@/lib/planes";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { enviarSoporteAfiliacion } from "./actions";
 
@@ -33,6 +35,7 @@ export default async function PaginaAfiliarme() {
     supabase.from("solicitudes_afiliacion_soporte").select("estado, motivo_rechazo").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20),
   ]);
   const soporte = estadoSoporte(soportes);
+  const cambio = await pesosPorDolar();
   // Aprobado: sigue a llenar sus datos. En revisión: no se vuelve a cobrar ni a ofrecer planes. Sin envíos o rechazado: paga y adjunta.
   if (soporte?.estado === "aprobado") redirect("/onboarding/afiliarme/datos");
   const enRevision = soporte?.estado === "enviado";
@@ -45,6 +48,7 @@ export default async function PaginaAfiliarme() {
           : "Paga el formulario de afiliación por transferencia bancaria. Si prefieres, también puedes empezar con un plan y afiliarte después."
       }
     >
+      <BeneficioAfiliado sinAfiliarse={planPorId("hacienda").mensual} afiliado={PRECIO_AFILIADO_FEDEANCO} cambio={cambio} />
       {enRevision ? (
         <>
           <Aviso tipo="exito">Recibimos tu soporte de pago. El equipo lo verifica; cuando lo apruebe, toca el botón de abajo para seguir con tus datos.</Aviso>

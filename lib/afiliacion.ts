@@ -11,6 +11,8 @@ import { PRECIO_AFILIADO_FEDEANCO } from "@/lib/planes";
  */
 export type EstadoAfiliacion = "correo_pendiente" | "correo_verificado" | "pago_enviado" | "aprobada";
 
+/** Documento soporte de las solicitudes de consecutivos (carpeta de la persona). */
+export const BUCKET_SOPORTES_CONSECUTIVOS = "soportes-consecutivos";
 export const BUCKET_COMPROBANTES = "comprobantes-pago" as const;
 export const TIPOS_COMPROBANTE: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
 /** Lo que acepta el bucket (5 MB). Las fotos se reducen en el navegador antes de subir. */
