@@ -49,3 +49,7 @@ Debajo de los planes hay un botón «Afiliarme a FEDEANCO» que lleva a `/onboar
 ## Solicitar CRG desde un nacimiento
 
 El botón «Solicitar CRG» (o «Afiliarse a FEDEANCO» si la persona no es afiliada) está en el parto de cada cría y valida los consecutivos en estado 0 del servicio de la hembra (A01, A01a, A02 o A03) y A04, deja elegir uno de cada uno y los marca usados (estado 1) al crear la solicitud. Detalle en [`reproduccion.md`](reproduccion.md#solicitar-crg-en-un-nacimiento). Nota: «Solicitar registro con FEDEANCO» desde la ficha del animal sigue sin esa validación (la regla del dueño es solo para nacimientos).
+
+### En qué va el pago de quien no está en terceros
+
+`/onboarding/afiliarme` lee `solicitudes_afiliacion_soporte` (`estadoSoporte` en `lib/afiliacion.ts`): sin envíos o `rechazado` muestra cuánto pagar y el adjunto (con el motivo); `enviado` muestra «en revisión» y «Revisar si ya me aprobaron»; `aprobado` manda sobre cualquier otro y ofrece «Crear mi finca» (`/onboarding?plan=cria`). Una cuenta sin fincas con algún soporte vuelve a esta pantalla y no a la elección de plan. La aprobación de FEDEANCO (`federacion_aprobaciones_afiliacion`) pasa sola la solicitud a `aprobado` (disparador `federacion_aprobacion_marca_soporte`); el superadmin también puede resolverla en la base con `admin_resolver_soporte_afiliacion`.

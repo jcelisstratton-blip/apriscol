@@ -30,3 +30,13 @@ export const PASOS_AFILIACION: Record<EstadoAfiliacion, { titulo: string; detall
   pago_enviado: { titulo: "Revisando tu comprobante", detalle: "El equipo de Apriscol revisa tu pago. Cuando lo apruebe, vuelves a entrar con tu usuario y tu contraseña y sigues con tus animales y tus datos." },
   aprobada: { titulo: "Afiliación aprobada", detalle: `Tu plan Hacienda con tarifa de afiliado ya está activo. Falta traer tus animales de ${FEDERACION} y revisar tus datos.` },
 };
+
+export type EstadoSoporte = "enviado" | "aprobado" | "rechazado";
+/**
+ * En qué va el pago de quien se afilia sin estar en terceros (`solicitudes_afiliacion_soporte`). `filas` viene de la más nueva a la más vieja: un pago aprobado
+ * manda sobre cualquier otro envío (nunca se le vuelve a cobrar); si no hay ninguno aprobado, vale el último. `null` = todavía no ha enviado nada.
+ */
+export function estadoSoporte(filas: readonly { estado: string; motivo_rechazo?: string | null }[] | null): { estado: EstadoSoporte; motivo: string | null } | null {
+  const fila = filas?.find((f) => f.estado === "aprobado") ?? filas?.[0];
+  return fila ? { estado: fila.estado as EstadoSoporte, motivo: fila.motivo_rechazo ?? null } : null;
+}

@@ -179,7 +179,7 @@ test("las funciones viejas de la afiliación se quitaron y nada las llama", () =
 
 test("quien no es afiliado elige su plan antes de crear la finca y, si pide uno superior, la app lo lleva a pedirlo", () => {
   const pagina = leer("app/onboarding/page.tsx");
-  assert.match(pagina, /!tieneFincas && !eligio\) redirect\("\/onboarding\/plan"\)/);
+  assert.match(pagina, /redirect\(soportes\?\.length \? "\/onboarding\/afiliarme" : "\/onboarding\/plan"\)/);
   const plan = leer("app/onboarding/plan/page.tsx");
   assert.match(plan, /prefijoPlan="\/onboarding\?plan="/);
   assert.ok(plan.includes("<TarjetaSalir"), "la pantalla de elegir plan tiene su tarjeta Salir");
@@ -204,4 +204,14 @@ test("«Afiliarme a FEDEANCO» deja adjuntar el soporte de pago y lo registra co
   assert.ok(pagina.includes("<FormComprobante") && pagina.includes("enviarSoporteAfiliacion"), "la pantalla ofrece adjuntar el soporte");
   assert.match(leer("app/onboarding/afiliarme/actions.ts"), /rpc\("enviar_soporte_afiliacion"/);
   assert.match(leer("app/onboarding/afiliarme/actions.ts"), /comprobanteValido\(ruta, user\.id\)/, "el servidor vuelve a validar la ruta");
+});
+
+test("soporte de afiliación: un pago enviado o aprobado no se vuelve a cobrar", async () => {
+  const { estadoSoporte } = await import("../lib/afiliacion.ts");
+  assert.equal(estadoSoporte([]), null);
+  assert.equal(estadoSoporte(null), null);
+  assert.equal(estadoSoporte([{ estado: "enviado" }]).estado, "enviado");
+  // Un aprobado manda aunque después haya otro envío.
+  assert.equal(estadoSoporte([{ estado: "enviado" }, { estado: "aprobado" }]).estado, "aprobado");
+  assert.deepEqual(estadoSoporte([{ estado: "rechazado", motivo_rechazo: "ilegible" }]), { estado: "rechazado", motivo: "ilegible" });
 });

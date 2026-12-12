@@ -6120,6 +6120,9 @@ export type Database = {
           created_at: string
           estado: string
           id: string
+          motivo_rechazo: string | null
+          revisado_en: string | null
+          revisado_por: string | null
           ruta: string
           user_id: string
         }
@@ -6128,6 +6131,9 @@ export type Database = {
           created_at?: string
           estado?: string
           id?: string
+          motivo_rechazo?: string | null
+          revisado_en?: string | null
+          revisado_por?: string | null
           ruta: string
           user_id: string
         }
@@ -6135,6 +6141,9 @@ export type Database = {
           created_at?: string
           estado?: string
           id?: string
+          motivo_rechazo?: string | null
+          revisado_en?: string | null
+          revisado_por?: string | null
           ruta?: string
           user_id?: string
         }

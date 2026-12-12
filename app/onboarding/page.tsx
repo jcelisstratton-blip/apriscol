@@ -21,7 +21,11 @@ export default async function PaginaOnboarding({ searchParams }: { searchParams:
   const tieneFincas = (count ?? 0) > 0;
   // Primera finca de una cuenta que no es de un afiliado: primero elige el plan que quiere usar (la finca arranca en Cría y, si pidió otro, la app la lleva a pedirlo).
   const eligio = PLANES.some((p) => p.id === planElegido);
-  if (!tieneFincas && !eligio) redirect("/onboarding/plan");
+  if (!tieneFincas && !eligio) {
+    // Quien ya envió el pago de su afiliación vuelve a ver en qué va (no la elección de plan ni el cobro otra vez).
+    const { data: soportes } = await supabase.from("solicitudes_afiliacion_soporte").select("estado").eq("user_id", user.id).limit(1);
+    redirect(soportes?.length ? "/onboarding/afiliarme" : "/onboarding/plan");
+  }
   const { data: roles } = await supabase.from("finca_miembros").select("rol").eq("user_id", user.id);
   if (!puedeAgregarFinca((roles ?? []).map((m) => m.rol as RolFinca))) redirect("/mas");
   // Desde la segunda finca propia hay costo y la finca se activa al confirmar el pago (las cuentas de pruebas no pagan).

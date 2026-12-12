@@ -21,10 +21,14 @@ export async function prepararSubidaComprobante(tipoMime: string): Promise<{ pat
 
 /** ¿Ya aprobaron el pago? Consulta el estado de la afiliación de quien llama (la base lo lee con su sesión). */
 export async function consultarAprobacion(): Promise<{ aprobada: boolean }> {
-  await obtenerUsuario();
+  const user = await obtenerUsuario();
   const supabase = await crearClienteServidor();
-  const { data } = await supabase.from("afiliaciones_federacion").select("estado").maybeSingle();
-  return { aprobada: data?.estado === "aprobada" };
+  const [{ data }, { data: soportes }] = await Promise.all([
+    supabase.from("afiliaciones_federacion").select("estado").maybeSingle(),
+    // Quien no está en terceros no tiene afiliación: su pago vive en los soportes.
+    supabase.from("solicitudes_afiliacion_soporte").select("estado").eq("user_id", user.id).eq("estado", "aprobado").limit(1),
+  ]);
+  return { aprobada: data?.estado === "aprobada" || Boolean(soportes?.length) };
 }
 
 export type EstadoEnvio = { ok: true } | { ok: false; error: string };
