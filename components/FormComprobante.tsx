@@ -6,7 +6,7 @@ import { FileText, Paperclip } from "lucide-react";
 import { Aviso } from "@/components/Aviso";
 import { Boton } from "@/components/Boton";
 import { Cargando } from "@/components/Cargando";
-import { enviarComprobante, prepararSubidaComprobante } from "@/app/onboarding/afiliacion/actions";
+import { enviarComprobante, prepararSubidaComprobante, type EstadoEnvio } from "@/app/onboarding/afiliacion/actions";
 import { BUCKET_COMPROBANTES, TAMANO_MAXIMO_COMPROBANTE, TIPOS_COMPROBANTE } from "@/lib/afiliacion";
 import { comprimirImagen } from "@/lib/imagen-cliente";
 import { crearClienteNavegador } from "@/lib/supabase/client";
@@ -15,7 +15,8 @@ import { crearClienteNavegador } from "@/lib/supabase/client";
  * Adjuntar el comprobante del pago (foto o PDF) y enviarlo al equipo. El archivo va directo a Storage con un permiso de un solo uso que arma el servidor,
  * en la carpeta de la finca; la foto se reduce antes de subirla. Con `onSubmit`-equivalente: si algo falla, lo elegido no se pierde.
  */
-export function FormComprobante({ reenvio }: { reenvio?: boolean }) {
+/** `enviar`: acción de servidor que registra la ruta subida (por defecto, el comprobante de un afiliado); `textos` cambia los rótulos (por ejemplo «soporte»). */
+export function FormComprobante({ reenvio, enviar: registrar = enviarComprobante, textos }: { reenvio?: boolean; enviar?: (ruta: string) => Promise<EstadoEnvio>; textos?: { adjuntar: string; enviar: string } }) {
   const router = useRouter();
   const entrada = useRef<HTMLInputElement>(null);
   const [ruta, setRuta] = useState("");
@@ -53,7 +54,7 @@ export function FormComprobante({ reenvio }: { reenvio?: boolean }) {
     setError(null);
     setEnviando(true);
     try {
-      const r = await enviarComprobante(ruta);
+      const r = await registrar(ruta);
       if (!r.ok) return setError(r.error);
       router.refresh();
     } catch {
@@ -86,7 +87,7 @@ export function FormComprobante({ reenvio }: { reenvio?: boolean }) {
           <>
             <Paperclip className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             <span className="text-left">
-              <span className="block font-semibold text-tinta">{reenvio ? "Adjuntar otro comprobante" : "Adjuntar comprobante"}</span>
+              <span className="block font-semibold text-tinta">{reenvio ? `${textos?.adjuntar ?? "Adjuntar comprobante"} (otro)` : (textos?.adjuntar ?? "Adjuntar comprobante")}</span>
               <span className="block text-sm">Foto o PDF, hasta 5 MB</span>
             </span>
           </>
@@ -94,7 +95,7 @@ export function FormComprobante({ reenvio }: { reenvio?: boolean }) {
       </button>
       {error ? <Aviso tipo="error">{error}</Aviso> : null}
       <Boton type="button" onClick={enviar} pendiente={enviando} cargando="Enviando…" disabled={!ruta || subiendo}>
-        Enviar comprobante
+        {textos?.enviar ?? "Enviar comprobante"}
       </Boton>
     </div>
   );

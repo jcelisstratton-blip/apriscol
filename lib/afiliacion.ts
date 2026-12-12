@@ -30,9 +30,3 @@ export const PASOS_AFILIACION: Record<EstadoAfiliacion, { titulo: string; detall
   pago_enviado: { titulo: "Revisando tu comprobante", detalle: "El equipo de Apriscol revisa tu pago. Cuando lo apruebe, vuelves a entrar con tu usuario y tu contraseña y sigues con tus animales y tus datos." },
   aprobada: { titulo: "Afiliación aprobada", detalle: `Tu plan Hacienda con tarifa de afiliado ya está activo. Falta traer tus animales de ${FEDERACION} y revisar tus datos.` },
 };
-
-/**
- * PROVISIONAL (se reemplaza cuando el dueño del producto dé los valores reales): lo que paga por Nequi quien pide afiliarse a FEDEANCO desde
- * «Elige tu plan», sin que su correo esté en terceros. Va quemado aquí a propósito, en un solo lugar.
- */
-export const AFILIACION_MANUAL = { pesos: 127000, nequi: "3014998201" } as const;

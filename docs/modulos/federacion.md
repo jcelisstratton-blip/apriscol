@@ -44,7 +44,7 @@ Una cuenta creada antes del flujo de afiliación no tiene fila en `afiliaciones_
 
 Si el correo del registro no está en `terceros`, no hay afiliación y la cuenta sin fincas va a `/onboarding`, que la manda primero a `/onboarding/plan` (los cuatro planes de `lib/planes.ts`). El plan elegido viaja como `?plan=` y como campo oculto `plan` de `FormFinca`; `crearFinca` crea la finca (siempre en Cría) y, si el plan es superior, lleva a `/mas/plan?elegido=<plan>`, donde está «Mejorar mi plan» con el pago por Nequi (la base vuelve a comprobar que solo se suba). Si elige Cría sigue a «¿Cómo quieres empezar?». El afiliado nunca pasa por aquí: `crearFinca` lo manda al pago antes. «Agregar otra finca» no cambia.
 
-Debajo de los planes hay un botón «Afiliarme a FEDEANCO» que lleva a `/onboarding/afiliarme`: muestra cuánto y a dónde pagar por Nequi. **Valores provisionales y quemados** en `AFILIACION_MANUAL` (`lib/afiliacion.ts`: 127.000 pesos, Nequi 3014998201) hasta que el dueño del producto dé los reales. Todavía **no recibe comprobante**: `afiliaciones_federacion.tercero_id` es obligatorio, así que quien no está en terceros no tiene fila; falta definir cómo se aprueba.
+Debajo de los planes hay un botón «Afiliarme a FEDEANCO» que lleva a `/onboarding/afiliarme`: el valor y la cuenta de pago salen de la base y se adjunta el soporte (ver [`asociaciones.md`](asociaciones.md)). Falta definir cómo aprueba el equipo a quien no está en terceros.
 
 ## Solicitar CRG desde un nacimiento
 

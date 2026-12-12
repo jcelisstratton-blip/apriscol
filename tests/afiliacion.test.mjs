@@ -181,11 +181,27 @@ test("quien no es afiliado elige su plan antes de crear la finca y, si pide uno 
   const pagina = leer("app/onboarding/page.tsx");
   assert.match(pagina, /!tieneFincas && !eligio\) redirect\("\/onboarding\/plan"\)/);
   const plan = leer("app/onboarding/plan/page.tsx");
-  assert.match(plan, /href=\{`\/onboarding\?plan=\$\{p\.id\}`\}/);
-  assert.ok(plan.includes("PLANES.map"), "ofrece los cuatro planes");
+  assert.match(plan, /prefijoPlan="\/onboarding\?plan="/);
+  assert.ok(plan.includes("<TarjetaSalir"), "la pantalla de elegir plan tiene su tarjeta Salir");
+  assert.match(leer("components/TarjetaSalir.tsx"), /cerrarSesion/, "Salir cierra la sesión (y cerrarSesion lleva a /login)");
+  assert.ok(plan.includes("<Planes"), "ofrece los cuatro planes con el mismo componente de la pantalla de entrada");
   const acciones = leer("app/onboarding/actions.ts");
   assert.match(acciones, /rangoPlan\(elegido\.id\) > rangoPlan\("cria"\)\) redirect\(`\/mas\/plan\?elegido=/);
   // El afiliado no pasa por aquí: va al pago (la base y el contexto lo mandan a /onboarding/afiliacion).
   assert.ok(acciones.indexOf('redirect("/onboarding/afiliacion")') < acciones.indexOf("elegido.id"), "el afiliado va primero al pago");
   assert.match(leer("components/FormFinca.tsx"), /name="plan"/);
+});
+
+test("«Afiliarme a FEDEANCO» muestra el valor y la cuenta que salen de la base, sin nada quemado en el código", () => {
+  const pagina = leer("app/onboarding/afiliarme/page.tsx");
+  assert.ok(pagina.includes('from("tarifas_afiliacion")') && pagina.includes('from("cuentas_pago_fedeanco")'), "lee la tarifa y la cuenta de la base");
+  assert.match(pagina, /\.eq\("activa", true\)/, "solo la cuenta activa");
+  assert.ok(!/03386803411|127000/.test(pagina + leer("lib/afiliacion.ts")), "ni la cuenta ni el valor van escritos en el código");
+});
+
+test("«Afiliarme a FEDEANCO» deja adjuntar el soporte de pago y lo registra con la función de la base", () => {
+  const pagina = leer("app/onboarding/afiliarme/page.tsx");
+  assert.ok(pagina.includes("<FormComprobante") && pagina.includes("enviarSoporteAfiliacion"), "la pantalla ofrece adjuntar el soporte");
+  assert.match(leer("app/onboarding/afiliarme/actions.ts"), /rpc\("enviar_soporte_afiliacion"/);
+  assert.match(leer("app/onboarding/afiliarme/actions.ts"), /comprobanteValido\(ruta, user\.id\)/, "el servidor vuelve a validar la ruta");
 });
