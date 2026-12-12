@@ -1387,6 +1387,9 @@ export type Database = {
       }
       crias: {
         Row: {
+          consecutivo_servicio_numero: string | null
+          formulario_servicio: string | null
+          formulario_servicio_nombre: string | null
           animal_id: string | null
           created_at: string
           finca_id: string
@@ -1400,6 +1403,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          consecutivo_servicio_numero?: string | null
+          formulario_servicio?: string | null
+          formulario_servicio_nombre?: string | null
           animal_id?: string | null
           created_at?: string
           finca_id: string
@@ -1412,6 +1418,9 @@ export type Database = {
           vivo?: boolean
         }
         Update: {
+          consecutivo_servicio_numero?: string | null
+          formulario_servicio?: string | null
+          formulario_servicio_nombre?: string | null
           animal_id?: string | null
           created_at?: string
           finca_id?: string
@@ -3836,6 +3845,7 @@ export type Database = {
       }
       libro_genealogico: {
         Row: {
+          consecutivo_servicio: string | null
           chip: string
           color: string | null
           composicion: string | null
@@ -3874,6 +3884,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          consecutivo_servicio?: string | null
           chip: string
           color?: string | null
           composicion?: string | null
@@ -3911,6 +3922,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          consecutivo_servicio?: string | null
           chip?: string
           color?: string | null
           composicion?: string | null
