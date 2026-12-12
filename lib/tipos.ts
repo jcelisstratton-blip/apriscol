@@ -393,6 +393,13 @@ export type FilaAfiliacionAdmin = {
   tarifa: string | null;
 };
 
+export type FilaSoporteAfiliacionAdmin = { id: string; correo: string; nombre: string | null; estado: "enviado" | "aprobado" | "rechazado"; ruta: string; motivo_rechazo: string | null; created_at: string; revisado_en: string | null };
+
+export type InventarioInicialAfiliado = {
+  user_id: string; razas: number[]; cabras_hembras_cabretonas: number; cabras_adultas: number; cabros_reproductores: number; cabros_adultos: number; cabros_jovenes: number;
+  ovejas_hembras_borregas: number; ovejas_adultas: number; carneros: number; borregos: number; created_at: string; updated_at: string;
+};
+
 export type SolicitudRegistroFederacion = {
   id: string;
   finca_id: string;
@@ -1695,6 +1702,7 @@ export type Database = {
       inventario_movimientos: Tabla<InventarioMovimiento, "finca_id" | "producto_vet_id" | "tipo" | "fecha" | "cantidad">;
       telegram_vinculos: Tabla<TelegramVinculo, "finca_id" | "user_id">;
       solicitudes_afiliacion_soporte: Tabla<SolicitudAfiliacionSoporte, "user_id" | "ruta">;
+      inventario_inicial_afiliado: Tabla<InventarioInicialAfiliado, "user_id">;
       tarifas_afiliacion: Tabla<TarifaAfiliacion, "categoria" | "afiliacion" | "orden">;
       cuentas_pago_fedeanco: Tabla<CuentaPagoFedeanco, "banco" | "tipo_cuenta" | "numero_cuenta">;
       tokens_ia: Tabla<TokenIa, "finca_id" | "user_id" | "nombre" | "prefijo" | "huella">;
@@ -1899,6 +1907,12 @@ export type Database = {
       vincular_datos_federacion: { Args: { p_finca: string; p_documento: string; p_chip: string }; Returns: { encontrado: boolean } };
       admin_listar_afiliaciones: { Args: Record<string, never>; Returns: FilaAfiliacionAdmin[] };
       admin_aprobar_afiliacion: { Args: { p_id: string; p_monto_cop?: number | null; p_referencia?: string | null }; Returns: string };
+      admin_listar_soportes_afiliacion: { Args: Record<string, never>; Returns: FilaSoporteAfiliacionAdmin[] };
+      admin_resolver_soporte_afiliacion: { Args: { p_id: string; p_aprobar: boolean; p_motivo?: string | null }; Returns: undefined };
+      mis_datos_afiliado_nuevo: { Args: Record<string, never>; Returns: unknown };
+      guardar_mis_datos_afiliado: { Args: { p_documento_tipo: string; p_documento: string; p_nombre: string; p_telefonos: string; p_direccion: string; p_departamento_dane: string; p_municipio_dane: string; p_profesion: string; p_url: string; p_fecha_nacimiento: string; p_lugar_nacimiento: string }; Returns: string | null };
+      guardar_mi_criadero_afiliado: { Args: { p_criadero: string; p_departamento_dane: string; p_municipio_dane: string; p_direccion: string; p_prefijo1: string; p_prefijo2: string; p_prefijo3: string }; Returns: string };
+      guardar_inventario_inicial_afiliado: { Args: { p_razas: number[]; p_cantidades: Record<string, number> }; Returns: undefined };
       admin_rechazar_afiliacion: { Args: { p_id: string; p_motivo: string }; Returns: undefined };
       admin_tarifas_fincas: { Args: Record<string, never>; Returns: { finca_id: string; tarifa: string }[] };
       marcar_cobro_venta: { Args: { p_finca: string; p_origen: OrigenVenta; p_id: string; p_fecha: string | null }; Returns: undefined };

@@ -215,3 +215,18 @@ test("soporte de afiliación: un pago enviado o aprobado no se vuelve a cobrar",
   assert.equal(estadoSoporte([{ estado: "enviado" }, { estado: "aprobado" }]).estado, "aprobado");
   assert.deepEqual(estadoSoporte([{ estado: "rechazado", motivo_rechazo: "ilegible" }]), { estado: "rechazado", motivo: "ilegible" });
 });
+
+test("afiliado nuevo: con el soporte en revisión no se cobra de nuevo, y aprobado sigue a sus datos", () => {
+  const pagina = leer("app/onboarding/afiliarme/page.tsx");
+  assert.match(pagina, /estado === "aprobado"\) redirect\("\/onboarding\/afiliarme\/datos"\)/);
+  assert.ok(pagina.indexOf("enRevision ? (") < pagina.indexOf("<PagoTransferencia"), "el cobro solo aparece en la rama sin envío o rechazado");
+  assert.match(leer("app/onboarding/afiliarme/actions.ts"), /if \(!id\) return \{ ok: false/, "documento repetido: la base devuelve null");
+});
+
+test("afiliado nuevo: los pasos van en orden", async () => {
+  const { pasoSiguiente } = await import("../lib/afiliado-nuevo.ts");
+  assert.equal(pasoSiguiente(null), "persona");
+  assert.equal(pasoSiguiente({ tercero: {}, criadero: null, inventario: null }), "criadero");
+  assert.equal(pasoSiguiente({ tercero: {}, criadero: {}, inventario: null }), "inventario");
+  assert.equal(pasoSiguiente({ tercero: {}, criadero: {}, inventario: {} }), null);
+});
