@@ -1,7 +1,8 @@
 import "server-only";
 import { clienteServicio } from "@/lib/notificaciones/servidor";
 import type { EstadoBot, ReservaBot } from "@/lib/asistente/crm";
-import { CATEGORIA_FORMULARIO_AFILIACION, armarDatosVivos, type DatosVivos } from "@/lib/asistente/datos";
+import { CATEGORIA_FORMULARIO_AFILIACION, armarDatosVivos, limpiarReglamento, type DatosVivos, type ReglamentoIA } from "@/lib/asistente/datos";
+import { crearClienteServidor } from "@/lib/supabase/server";
 
 /**
  * Lo que usa el servidor del asistente (el chat de la web; después WhatsApp) para registrar contactos y preguntas en el CRM. Corre con la llave secreta
@@ -63,14 +64,41 @@ export async function pasarAPersona(contactoId: string, motivo: string): Promise
   if (error) throw new Error(`[apriscol:asistente] pasar a persona: ${error.message}`);
 }
 
-/** Los formularios de FEDEANCO y el valor de la afiliación, como están ahora. Son datos de la federación, no de una persona ni de una finca. */
-export async function datosEnVivo(): Promise<DatosVivos> {
+/**
+ * ¿Esta persona (con su sesión verificada) tiene una finca afiliada a FEDEANCO? Solo así el asistente le cuenta las sanciones del Reglamento. Con solo el celular, nunca:
+ * el celular no se verifica.
+ */
+export async function esAfiliadoFedeanco(userId: string | null): Promise<boolean> {
+  if (!userId) return false;
+  const { data } = await (await crearClienteServidor()).from("fincas").select("id").eq("tarifa", "afiliado_fedeanco").limit(1);
+  return (data?.length ?? 0) > 0;
+}
+
+/**
+ * Lo que dice el Reglamento de FEDEANCO de esta pregunta, leído de la base con `reglamento_para_bot` (solo servidor). Si la función no existe en esta base
+ * o falla, el asistente sigue sin esa parte: `undefined`.
+ */
+async function reglamentoDe(pregunta: string, afiliado: boolean): Promise<ReglamentoIA | undefined> {
+  // La función vive en la base de FEDEANCO y aún no está en los tipos generados.
+  const sb = cliente() as unknown as { rpc(n: string, a: object): PromiseLike<{ data: unknown; error: { message: string } | null }> };
+  const { data, error } = await sb.rpc("reglamento_para_bot", { p_pregunta: pregunta.slice(0, 700), p_afiliado: afiliado, p_limite: 6 });
+  if (error) throw new Error(`[apriscol:asistente] reglamento: ${error.message}`);
+  return limpiarReglamento(data);
+}
+
+/** Los formularios de FEDEANCO, el valor de la afiliación y lo que el Reglamento dice de la pregunta, como están ahora. Son datos de la federación, no de una persona ni de una finca. */
+export async function datosEnVivo(ctx?: { pregunta: string; userId: string | null }): Promise<DatosVivos> {
   const supabase = cliente();
+  const reglamento = ctx?.pregunta
+    ? esAfiliadoFedeanco(ctx.userId).catch(() => false).then((a) => reglamentoDe(ctx.pregunta, a)).catch((e) => { console.error(String(e instanceof Error ? e.message : e).slice(0, 200)); return undefined; })
+    : Promise.resolve(undefined);
   const [formularios, afiliacion] = await Promise.all([
     supabase.from("formularios").select("codigo, descripcion, observaciones, valor, anio").order("codigo").limit(200),
     supabase.from("tarifas_afiliacion").select("afiliacion").eq("categoria", CATEGORIA_FORMULARIO_AFILIACION).maybeSingle(),
   ]);
   const error = formularios.error ?? afiliacion.error;
   if (error) throw new Error(`[apriscol:asistente] formularios: ${error.message}`);
-  return armarDatosVivos(formularios.data ?? [], afiliacion.data?.afiliacion ?? null);
+  const datos = armarDatosVivos(formularios.data ?? [], afiliacion.data?.afiliacion ?? null);
+  const r = await reglamento;
+  return r ? { ...datos, reglamento: r } : datos;
 }
