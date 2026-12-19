@@ -35,7 +35,7 @@ export type Dependencias = {
   esAdministrador?(userId: string): Promise<boolean>;
   ia: ProveedorIA;
   /** Formularios y valores de la federación leídos en el momento. Si falla, se pregunta sin ellos. */
-  datos?(): Promise<DatosVivos>;
+  datos?(ctx: { pregunta: string; userId: string | null }): Promise<DatosVivos>;
   /** Registro de lo que falló (sin el contenido de la conversación). */
   registrar?(marca: string, detalle: string): void;
 };
@@ -54,10 +54,10 @@ const textoTope = (e: Pick<EstadoBot, "con_plan" | "tope" | "periodo">, conSesio
   conSesion ? mensajeTope({ con_plan: e.con_plan, tope: e.tope, periodo: e.periodo }) : mensajeTopeGenerico();
 
 /** Pregunta a la IA con los datos del momento y separa las marcas de la respuesta. `null` si no dijo nada. */
-async function preguntarIA(pedido: PedidoIA, d: Dependencias): Promise<{ texto: string; persona: boolean; video: VideoChat | null } | null> {
+async function preguntarIA(pedido: PedidoIA, d: Dependencias, userId: string | null): Promise<{ texto: string; persona: boolean; video: VideoChat | null } | null> {
   let datos: DatosVivos | undefined;
   try {
-    datos = await d.datos?.();
+    datos = await d.datos?.({ pregunta: pedido.pregunta, userId });
   } catch (e) {
     d.registrar?.("[apriscol:asistente] datos en vivo", e instanceof Error ? e.message : String(e));
   }
@@ -92,7 +92,7 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
   const responderSinGuardar = async (): Promise<RespuestaChat> => {
     if (!pregunta) return { estado: "error", mensaje: MENSAJE_ERROR };
     try {
-      const s = await preguntarIA({ canal: "web", conversacion: pregunta.conversacion, pregunta: pregunta.mensaje, historial: pregunta.historial }, d);
+      const s = await preguntarIA({ canal: "web", conversacion: pregunta.conversacion, pregunta: pregunta.mensaje, historial: pregunta.historial }, d, userId);
       if (s) return { estado: "ok", respuesta: s.texto, persona: s.persona, video: s.video ?? undefined, cupo: cupoVisible({ restantes: 0, tope: 0, periodo: "total", ilimitado: true }, true) };
     } catch (e) {
       aviso("[apriscol:asistente] la IA falló (administrador)", e);
@@ -142,7 +142,7 @@ export async function atender(entrada: EntradaChat, userId: string | null, d: De
   // 4. La IA. Si falla, la pregunta vuelve al cupo y el caso pasa a una persona.
   let salida: Awaited<ReturnType<typeof preguntarIA>> = null;
   try {
-    salida = await preguntarIA({ canal: "web", conversacion: entrada.conversacion, pregunta: entrada.mensaje, historial: entrada.historial }, d);
+    salida = await preguntarIA({ canal: "web", conversacion: entrada.conversacion, pregunta: entrada.mensaje, historial: entrada.historial }, d, userId);
   } catch (e) {
     aviso("[apriscol:asistente] la IA falló", e);
   }

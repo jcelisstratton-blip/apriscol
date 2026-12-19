@@ -18,7 +18,7 @@ import {
   separarMarcaVideo,
   textoRestantes,
 } from "../lib/asistente/chat.ts";
-import { armarDatosVivos, textoPlano, videoPorNumero, videosParaIA } from "../lib/asistente/datos.ts";
+import { armarDatosVivos, limpiarReglamento, textoPlano, videoPorNumero, videosParaIA } from "../lib/asistente/datos.ts";
 import { proveedorWebhook, urlWebhookValida } from "../lib/asistente/ia.ts";
 import { crearLimiteCelulares, crearLimiteMensajes, ipDe, origenPermitido } from "../lib/asistente/limite.ts";
 import { TOPE_ADMINISTRADOR, TOPE_CON_PLAN_DIA, TOPE_SIN_PLAN, normalizarCelular } from "../lib/asistente/crm.ts";
@@ -487,4 +487,25 @@ test("Chat: la IA recibe los formularios del momento y el video vuelve como bot�
   };
   assert.equal((await atender(pedir(), null, m.deps)).estado, "ok");
   assert.equal("datos" in m.llamadasIA[1], false);
+});
+
+test("limpiarReglamento: deja solo texto y listas cortas, y descarta lo que no sirve", () => {
+  assert.equal(limpiarReglamento(null), undefined);
+  assert.equal(limpiarReglamento("x"), undefined);
+  const r = limpiarReglamento({
+    fichas: [
+      { titulo: "  Denuncia   de nacimiento ", resumen: "Se envía en 30 días.", cita: "Art. 34", plazo: "30 días", quien: null, estado: "vigente", nota: null, siguientes: ["¿Y si me paso?", "", 5], del_mismo_tema: ["Otro tema"] },
+      { titulo: "", resumen: "sin título" },
+      { titulo: "sin resumen" },
+    ],
+    hay_mas_para_afiliados: true,
+    indice: ["Plazos", "Multas"],
+    contacto: { nombre: "FEDEANCO", correo: "a@b.co", celular: null },
+  });
+  assert.equal(r.fichas.length, 1);
+  assert.equal(r.fichas[0].titulo, "Denuncia de nacimiento");
+  assert.deepEqual(r.fichas[0].siguientes, ["¿Y si me paso?"]);
+  assert.equal(r.hay_mas_para_afiliados, true);
+  assert.deepEqual(r.contacto, { nombre: "FEDEANCO", correo: "a@b.co", celular: null });
+  assert.deepEqual(limpiarReglamento({}).fichas, []);
 });

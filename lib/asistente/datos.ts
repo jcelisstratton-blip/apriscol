@@ -19,7 +19,38 @@ export type DatosVivos = {
   observaciones: { formularios: string[]; texto: string }[];
   /** Valor en pesos del formulario de afiliación. */
   afiliacion: number | null;
+  /** Lo que el Reglamento de FEDEANCO dice de la pregunta (lo edita la federación en su panel; aquí no hay nada escrito). Falta si la base no lo tiene o falla. */
+  reglamento?: ReglamentoIA;
 };
+
+/** Lo que devuelve la función `reglamento_para_bot` de la base: las reglas más cercanas a la pregunta, el índice de temas y el contacto de FEDEANCO. */
+export type ReglamentoIA = {
+  fichas: {
+    titulo: string; resumen: string; cita: string; plazo: string | null; quien: string | null;
+    /** `vigente`, `por_definir`, `con_error` o `sin_aclarar`. */
+    estado: string; nota: string | null; siguientes: string[]; del_mismo_tema: string[];
+  }[];
+  /** Hay reglas de sanciones que solo ven los afiliados y esta persona no lo es. */
+  hay_mas_para_afiliados: boolean;
+  indice: string[];
+  contacto: { nombre: string | null; correo: string | null; celular: string | null } | null;
+};
+
+/** Limpia lo que llegó de la base antes de mandarlo al flujo: solo texto y listas cortas. `undefined` si no sirve. */
+export function limpiarReglamento(crudo: unknown): ReglamentoIA | undefined {
+  if (!crudo || typeof crudo !== "object") return undefined;
+  const r = crudo as Record<string, unknown>;
+  const t = (v: unknown, max = 700) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+  const tn = (v: unknown, max = 700) => t(v, max) || null;
+  const lista = (v: unknown, n: number, max = 200) => (Array.isArray(v) ? v.map((x) => t(x, max)).filter(Boolean).slice(0, n) : []);
+  const fichas = (Array.isArray(r.fichas) ? r.fichas : []).slice(0, 8).flatMap((x) => {
+    const f = x && typeof x === "object" ? (x as Record<string, unknown>) : null;
+    if (!f || !t(f.titulo) || !t(f.resumen, 1500)) return [];
+    return [{ titulo: t(f.titulo, 160), resumen: t(f.resumen, 1500), cita: t(f.cita, 200), plazo: tn(f.plazo, 200), quien: tn(f.quien, 200), estado: t(f.estado, 20), nota: tn(f.nota, 1500), siguientes: lista(f.siguientes, 5), del_mismo_tema: lista(f.del_mismo_tema, 3, 160) }];
+  });
+  const c = r.contacto && typeof r.contacto === "object" ? (r.contacto as Record<string, unknown>) : null;
+  return { fichas, hay_mas_para_afiliados: r.hay_mas_para_afiliados === true, indice: lista(r.indice, 30, 80), contacto: c ? { nombre: tn(c.nombre, 120), correo: tn(c.correo, 120), celular: tn(c.celular, 60) } : null };
+}
 
 export type VideoIA = { numero: number; titulo: string; resumen: string };
 
